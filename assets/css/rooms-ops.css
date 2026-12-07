@@ -120,11 +120,4 @@ button,.btn,.chip,.tile,.chatrow{transition:transform .09s ease,filter .12s ease
 main>*,.chatgrid>*,.cols>*{min-width:0}
 .sk{border-radius:var(--r);background:linear-gradient(90deg,var(--card) 25%,var(--sage-bg) 50%,var(--card) 75%);background-size:300% 100%;animation:ocSk 1.2s ease-in-out infinite}
 @keyframes ocSk{from{background-position:100% 0}to{background-position:0 0}}
-@media (max-width:700px){
-  .cats{position:fixed;bottom:0;inset-inline:0;z-index:40;margin:0;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08);overflow-x:auto}
-  .cats button{flex:1 0 auto;background:transparent;box-shadow:none;border-radius:12px;font-size:13px;padding:6px 8px;min-height:44px;color:var(--muted)}
-  .cats button[aria-current=page]{background:var(--sage-bg);color:var(--sage)}
-  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
-  .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
-}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
