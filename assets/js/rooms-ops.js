@@ -10,6 +10,7 @@
 
   const T = {
     hu: {
+      avOn: '🟢 Elérhető vagy – a vendégek ezt látják', avOff: '🟡 Nem vagy elérhető · vissza: {t}', setOff: 'Nem vagyok elérhető', setOn: 'Újra elérhető vagyok', backT: 'Mikor jössz vissza?', m30: '30 perc', h1: '1 óra', h2: '2 óra', morning: 'Holnap 8:00', backAt: 'Pontos idő',
       title: 'Ozora Camp – Katalin', login: 'Belépés', email: 'E-mail', pw: 'Jelszó', badLogin: 'Hibás e-mail vagy jelszó.', notStaff: 'Ehhez a fiókhoz nincs hozzáférés.', logout: 'Kilépés',
       tOrders: 'Rendelések', tPre: 'Előrendelések', tChat: 'Üzenetek', tRooms: 'Szobák', tMenu: 'Étlap',
       soundOn: '🔔 Koppints ide a hang és az értesítések bekapcsolásához', awake: 'Képernyő ébren', noOrders: 'Nincs nyitott rendelés.', noPre: 'Nincs előrendelés.',
@@ -23,6 +24,7 @@
       saved: 'Mentve ✓', err: 'Hiba történt, próbáld újra.', none: '—', by: 'Feladó', staffName: 'Katalin', adminName: 'Aviel', sysName: 'Rendszer', today: 'Ma', tomorrow: 'Holnap', edited: 'módosítva'
     },
     he: {
+      avOn: '🟢 קטלין זמינה', avOff: '🟡 קטלין לא זמינה · חוזרת ב־{t}',
       title: 'Ozora Camp – חדרים', login: 'כניסה', email: 'מייל', pw: 'סיסמה', badLogin: 'המייל או הסיסמה שגויים.', notStaff: 'לחשבון הזה אין הרשאה.', logout: 'יציאה',
       tOrders: 'הזמנות', tPre: 'הזמנות מראש', tChat: 'שיחות', tRooms: 'חדרים', tMenu: 'תפריט', tSettings: 'הגדרות', tQR: 'קודי QR',
       soundOn: '🔔 לחצו כאן כדי להפעיל צליל והתראות', awake: 'מסך ער', noOrders: 'אין הזמנות פתוחות.', noPre: 'אין הזמנות מראש.',
@@ -86,15 +88,16 @@
   async function load() {
     const { data: stays } = await sb.from('room_stays').select('*').is('ended_at', null);
     const ids = (stays || []).map(s => s.id); const inIds = ids.length ? ids : ['00000000-0000-0000-0000-000000000000'];
-    const [g, o, m, p, mn, st] = await Promise.all([
+    const [g, o, m, p, mn, st, ks] = await Promise.all([
       sb.from('room_guests').select('*').in('stay_id', inIds).order('created_at'),
       sb.from('room_orders').select('*').in('stay_id', inIds).order('created_at', { ascending: false }),
       sb.from('room_messages').select('*').in('stay_id', inIds).order('created_at'),
       sb.from('room_payments').select('*').in('stay_id', inIds).order('created_at'),
       ADMIN ? sb.from('menu_items').select('*').order('category').order('sort').order('name_he') : sb.from('menu_items').select('*').eq('active', true).order('category').order('sort'),
-      sb.from('app_settings').select('value').eq('key', 'room_info').maybeSingle()
+      sb.from('app_settings').select('value').eq('key', 'room_info').maybeSingle(),
+      sb.from('app_settings').select('value').eq('key', 'katalin_status').maybeSingle()
     ]);
-    D = { stays: stays || [], guests: g.data || [], orders: o.data || [], messages: m.data || [], payments: p.data || [], menu: mn.data || [], info: (st.data && st.data.value) || {} };
+    D = { stays: stays || [], guests: g.data || [], orders: o.data || [], messages: m.data || [], payments: p.data || [], menu: mn.data || [], info: (st.data && st.data.value) || {}, status: (ks && ks.data && ks.data.value) || null };
     alerts(); render();
   }
   let reloadT = null; const reload = () => { clearTimeout(reloadT); reloadT = setTimeout(load, 250); };
@@ -172,12 +175,33 @@
     $('sub').textContent = D.stays.length + ' / ' + UNITS.length + ' · ' + new Date().toLocaleDateString(LG === 'he' ? 'he-IL' : 'hu-HU', { weekday: 'long', day: 'numeric', month: 'long' });
     let top = '';
     if (!soundOk && !(('Notification' in window) && Notification.permission === 'granted')) top += `<button class="banner" id="soundBtn" style="width:100%;border:0;text-align:start">${esc(t('soundOn'))}</button>`;
-    top += emergencyBanner() + (ADMIN ? newGuestBanner() + lateBanner() : '');
+    top += statusBar() + emergencyBanner() + (ADMIN ? newGuestBanner() + lateBanner() : '');
     const views = { orders: vOrders, pre: vPre, chat: vChat, rooms: vRooms, menu: ADMIN ? vMenuAdmin : vMenu, settings: vSettings, qr: vQR };
     OC.keepUI($('app'), () => { $('app').innerHTML = top + '<div id="v"></div>'; views[view]($('v')); });
     const sbn = $('soundBtn'); if (sbn) sbn.onclick = enableSound;
+    const stb = $('stBtn'); if (stb) stb.onclick = () => available() ? awayModal() : setStatus(true, null);
     bindEmergency();
     if (ADMIN) bindNewGuest();
+  }
+  /* ---------- Katalin: available / back at ---------- */
+  const available = () => { const st = D.status; return !st || st.available || (st.back_at && new Date(st.back_at) <= new Date()); };
+  const fBack = iso => { const d = new Date(iso); return (d.toDateString() === new Date().toDateString() ? '' : d.toLocaleDateString(LG === 'he' ? 'he-IL' : 'hu-HU', { weekday: 'short' }) + ' ') + fTime(iso); };
+  function statusBar() {
+    const on = available();
+    return `<div class="status ${on ? 'on' : 'off'}"><span style="flex:1">${esc(on ? t('avOn') : t('avOff', { t: fBack(D.status.back_at) }))}</span>${ADMIN ? '' : `<button class="btn b-ghost b-sm" id="stBtn">${esc(on ? t('setOff') : t('setOn'))}</button>`}</div>`;
+  }
+  async function setStatus(av, backAt) {
+    D.status = { available: av, back_at: backAt }; closeModal(); render();
+    const { error } = await sb.rpc('set_staff_status', { p_available: av, p_back_at: backAt }); if (error) toast(t('err'), true);
+  }
+  function awayModal() {
+    const now = Date.now(); const morning = new Date(); morning.setDate(morning.getDate() + 1); morning.setHours(8, 0, 0, 0);
+    const opts = [['m30', now + 30 * 60e3], ['h1', now + 60 * 60e3], ['h2', now + 120 * 60e3], ['morning', morning.getTime()]];
+    modal(t('backT'), `<div class="chips">${opts.map(([k, v]) => `<button class="chip" data-back="${v}">${esc(t(k))}</button>`).join('')}</div>
+      <label class="field">${esc(t('backAt'))}<input class="in" type="time" name="bt"></label><button class="btn b-sage" id="btSave" style="margin-top:12px;width:100%">${esc(t('save'))}</button>`, ov => {
+      ov.querySelectorAll('[data-back]').forEach(b => b.onclick = () => setStatus(false, new Date(+b.dataset.back).toISOString()));
+      ov.querySelector('#btSave').onclick = () => { const v = ov.querySelector('[name=bt]').value; if (!v) return; const [h, m] = v.split(':').map(Number); const d = new Date(); d.setHours(h, m, 0, 0); if (d < new Date()) d.setDate(d.getDate() + 1); setStatus(false, d.toISOString()); };
+    });
   }
   function emergencyBanner() {
     const list = D.orders.filter(o => o.kind === 'emergency' && o.status !== 'cancelled' && (!o.seen_at || Date.now() - new Date(o.created_at) < 20 * 60e3));

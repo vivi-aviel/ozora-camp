@@ -121,3 +121,6 @@ main>*,.chatgrid>*,.cols>*{min-width:0}
 .sk{border-radius:var(--r);background:linear-gradient(90deg,var(--card) 25%,var(--sage-bg) 50%,var(--card) 75%);background-size:300% 100%;animation:ocSk 1.2s ease-in-out infinite}
 @keyframes ocSk{from{background-position:100% 0}to{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.status{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-radius:14px;padding:8px 12px;font-size:15px}
+.status.on{background:var(--ok-bg);color:var(--ok)}
+.status.off{background:var(--amber-bg);color:var(--amber)}

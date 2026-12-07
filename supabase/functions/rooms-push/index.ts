@@ -123,6 +123,10 @@ Deno.serve(async (req) => {
   } else if (table === "push_events" && op === "INSERT") {
     const o = record.payload || {};
     if (record.kind === "late") await send(await adminSubs(), () => ({ title: `⏱ קטלין עוד לא ראתה · ${unitHe(o.unit_id)}`, body: `${orderHe(o)} · מחכה 15 דק׳`, tag: "al" + o.id, url: "./admin/rooms.html" }));
+    const when = (iso: string) => new Date(iso).toLocaleString("hu-HU", { timeZone: "Europe/Budapest", weekday: "short", hour: "2-digit", minute: "2-digit" });
+    const preBody = () => `${o.kind === "menu" || o.kind === "room" ? itemsText(o.items) : (KIND_HU[o.kind] || "")} · ${when(o.scheduled_for)}`;
+    if (record.kind === "pre_soon") await send(await staffSubs(), () => ({ title: `⏰ 1 óra múlva · ${unitLabel(o.unit_id)}`, body: preBody(), tag: "ps" + o.id, url: "./staff.html" }));
+    if (record.kind === "pre_unseen") await send(await staffSubs(), () => ({ title: `⏰ Előrendelés – még nem láttad · ${unitLabel(o.unit_id)}`, body: preBody(), tag: "pu" + o.id, url: "./staff.html" }));
     if (record.kind === "em_late") await send(await adminSubs(), () => ({ title: `🚨 קטלין לא אישרה חירום · ${unitHe(o.unit_id)}`, body: EMERG_HE[o.subtype] || EMERG_HE.urgent, urgent: true, tag: "ael" + o.id, url: "./admin/rooms.html" }));
   }
   return new Response("ok");
