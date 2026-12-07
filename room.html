@@ -123,13 +123,13 @@ textarea.in{min-height:76px;resize:vertical}
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/js/rooms-common.js?v=1796720000"></script>
+<script src="assets/js/rooms-common.js?v=1796730000"></script>
 <script>
 const {sb,esc,eur,huf,itemName,STATUS,KIND,ROOM_ITEMS,INTEREST,EMERG,translateAll}=OC;
 const T={
 he:{dir:'rtl',fillJoin:'נא למלא שם וטלפון.',hi:'שלום {n} 👋',sub:'מה אפשר להביא לכם?',joinT:'ברוכים הבאים ל{room}',joinP:'כמה פרטים, ואתם בפנים. ככה קטלין ואביאל יודעים מי בחדר.',name:'שם',people:'כמה אנשים בחדר',phone:'טלפון (וואטסאפ)',lang:'שפה',enter:'כניסה',badRoom:'קוד QR לא תקין. סרקו שוב את הקוד שבחדר.',
 nHome:'החדר שלי',nOrders:'הזמנות',nTab:'חשבון',nChat:'צ׳אט',nInfo:'מידע',
-tMenu:'אוכל ושתייה',tMenuS:'תפריט ומחירים',tLaundry:'כביסה',tLaundryS:'המחיר אחרי הכביסה',tRoom:'לחדר',tRoomS:'מגבות, נייר, ניקיון',tPre:'הזמנה מראש',tPreS:'למחר או לשעה מסוימת',tChat:'צ׳אט עם קטלין',tChatS:'מתורגם אוטומטית',tInfo:'מידע',tInfoS:'Wi‑Fi, הגעה, מידע שימושי',optP:'בחרו תוספות (לא חובה)',forAll:'מזמינים לכל החדר? בחרו כמות לכל פריט, אחד יכול להזמין לכולם. אפשר לכתוב בהערה מה למי.',
+tMenu:'אוכל ושתייה',tMenuS:'תפריט ומחירים',tLaundry:'כביסה',tLaundryS:'המחיר אחרי הכביסה',tRoom:'לחדר',tRoomS:'מגבות, נייר, ניקיון',tPre:'הזמנה מראש',tPreS:'למחר או לשעה מסוימת',tChat:'צ׳אט עם קטלין',tChatS:'מתורגם אוטומטית',tInfo:'מידע',tInfoS:'Wi‑Fi, הגעה, מידע שימושי',optP:'בחרו תוספות (לא חובה)',pushBtn:'הפעילו התראות',pushP:'קבלו עדכון מיד כשקטלין עונה או ההזמנה מוכנה.',pushOn:'ההתראות פעילות ✓',pushNo:'ההתראות חסומות בטלפון. אפשר לשנות בהגדרות.',forAll:'מזמינים לכל החדר? בחרו כמות לכל פריט, אחד יכול להזמין לכולם. אפשר לכתוב בהערה מה למי.',
 active:'בטיפול עכשיו',noActive:'אין הזמנות פתוחות',seen:'קטלין ראתה ✓',notSeen:'עוד לא נראה',
 cat_food:'אוכל',cat_drink:'שתייה',cat_snack:'חטיפים',cat_extra:'אקסטרות',out:'אזל',note:'הערה (לא חובה)',when:'מתי?',now:'עכשיו',date:'יום',time:'שעה',send:'שליחה',total:'סה״כ',
 preT:'הזמנה מראש',preP:'בחרו יום ושעה – קטלין תכין בדיוק לזמן הזה.',laundryP:'השאירו את הכביסה בחדר או אצל קטלין. המחיר יתווסף לחשבון אחרי הכביסה.',roomP:'מה להביא לחדר?',
@@ -144,7 +144,7 @@ iosT:'שמרו את האפליקציה במסך הבית',iosP:'כך תקבלו 
 removed:'החדר אופס או שהוסרתם. סרקו שוב את הקוד שבחדר.',staffSender:'קטלין',adminSender:'אביאל',sysSender:'Ozora Camp',unitRoom:'חדר',unitCaravan:'קרוואן'},
 en:{dir:'ltr',fillJoin:'Please fill in your name and phone.',hi:'Hi {n} 👋',sub:'What can we bring you?',joinT:'Welcome to {room}',joinP:'A few details and you are in. This way Katalin and Aviel know who is in the room.',name:'Name',people:'People in the room',phone:'Phone (WhatsApp)',lang:'Language',enter:'Enter',badRoom:'Invalid QR code. Please scan the code in your room again.',
 nHome:'My room',nOrders:'Orders',nTab:'Bill',nChat:'Chat',nInfo:'Info',
-tMenu:'Food & drinks',tMenuS:'Menu and prices',tLaundry:'Laundry',tLaundryS:'Priced after washing',tRoom:'For the room',tRoomS:'Towels, paper, cleaning',tPre:'Order ahead',tPreS:'For tomorrow or a set time',tChat:'Chat with Katalin',tChatS:'Auto-translated',tInfo:'Info',tInfoS:'Wi‑Fi, directions, useful info',optP:'Choose add-ons (optional)',forAll:'Ordering for the whole room? Choose a quantity for each item – one person can order for everyone. Use the note to say what is for whom.',
+tMenu:'Food & drinks',tMenuS:'Menu and prices',tLaundry:'Laundry',tLaundryS:'Priced after washing',tRoom:'For the room',tRoomS:'Towels, paper, cleaning',tPre:'Order ahead',tPreS:'For tomorrow or a set time',tChat:'Chat with Katalin',tChatS:'Auto-translated',tInfo:'Info',tInfoS:'Wi‑Fi, directions, useful info',optP:'Choose add-ons (optional)',pushBtn:'Turn on notifications',pushP:'Get an alert as soon as Katalin replies or your order is ready.',pushOn:'Notifications are on ✓',pushNo:'Notifications are blocked on this phone. You can change it in settings.',forAll:'Ordering for the whole room? Choose a quantity for each item – one person can order for everyone. Use the note to say what is for whom.',
 active:'In progress now',noActive:'No open orders',seen:'Katalin has seen it ✓',notSeen:'Not seen yet',
 cat_food:'Food',cat_drink:'Drinks',cat_snack:'Snacks',cat_extra:'Extras',out:'Sold out',note:'Note (optional)',when:'When?',now:'Now',date:'Day',time:'Time',send:'Send',total:'Total',
 preT:'Order ahead',preP:'Pick a day and time – Katalin will have it ready right then.',laundryP:'Leave your laundry in the room or with Katalin. The price is added to your bill after washing.',roomP:'What should we bring?',
@@ -159,7 +159,7 @@ iosT:'Add the app to your home screen',iosP:'To get updates and open it with one
 removed:'The room was reset or you were removed. Please scan the code in your room again.',staffSender:'Katalin',adminSender:'Aviel',sysSender:'Ozora Camp',unitRoom:'Room',unitCaravan:'Caravan'},
 es:{dir:'ltr',fillJoin:'Escribe tu nombre y teléfono.',hi:'Hola {n} 👋',sub:'¿Qué te podemos traer?',joinT:'Bienvenidos a {room}',joinP:'Unos datos y listo. Así Katalin y Aviel saben quién está en la habitación.',name:'Nombre',people:'Personas en la habitación',phone:'Teléfono (WhatsApp)',lang:'Idioma',enter:'Entrar',badRoom:'Código QR no válido. Escanea de nuevo el código de tu habitación.',
 nHome:'Mi habitación',nOrders:'Pedidos',nTab:'Cuenta',nChat:'Chat',nInfo:'Info',
-tMenu:'Comida y bebida',tMenuS:'Menú y precios',tLaundry:'Lavandería',tLaundryS:'Precio después del lavado',tRoom:'Para la habitación',tRoomS:'Toallas, papel, limpieza',tPre:'Pedir con antelación',tPreS:'Para mañana o una hora',tChat:'Chat con Katalin',tChatS:'Traducción automática',tInfo:'Info',tInfoS:'Wi‑Fi, cómo llegar, info útil',optP:'Elige extras (opcional)',forAll:'¿Pides para toda la habitación? Elige la cantidad de cada producto: una persona puede pedir para todos. En la nota puedes indicar qué es para quién.',
+tMenu:'Comida y bebida',tMenuS:'Menú y precios',tLaundry:'Lavandería',tLaundryS:'Precio después del lavado',tRoom:'Para la habitación',tRoomS:'Toallas, papel, limpieza',tPre:'Pedir con antelación',tPreS:'Para mañana o una hora',tChat:'Chat con Katalin',tChatS:'Traducción automática',tInfo:'Info',tInfoS:'Wi‑Fi, cómo llegar, info útil',optP:'Elige extras (opcional)',pushBtn:'Activar avisos',pushP:'Recibe un aviso en cuanto Katalin responda o tu pedido esté listo.',pushOn:'Avisos activados ✓',pushNo:'Los avisos están bloqueados en este teléfono. Puedes cambiarlo en ajustes.',forAll:'¿Pides para toda la habitación? Elige la cantidad de cada producto: una persona puede pedir para todos. En la nota puedes indicar qué es para quién.',
 active:'En curso ahora',noActive:'No hay pedidos abiertos',seen:'Katalin lo ha visto ✓',notSeen:'Aún no visto',
 cat_food:'Comida',cat_drink:'Bebidas',cat_snack:'Snacks',cat_extra:'Extras',out:'Agotado',note:'Nota (opcional)',when:'¿Cuándo?',now:'Ahora',date:'Día',time:'Hora',send:'Enviar',total:'Total',
 preT:'Pedir con antelación',preP:'Elige día y hora – Katalin lo tendrá listo a esa hora.',laundryP:'Deja la ropa en la habitación o con Katalin. El precio se añade a tu cuenta después del lavado.',roomP:'¿Qué te llevamos?',
@@ -207,6 +207,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 function renderBanners(){
   const b=[];
   if(!navigator.onLine)b.push(`<div class="banner">📶 ${esc(t('offline'))}</div>`);
+  if(token&&OC.pushOK()&&Notification.permission==='default'&&(standalone||!isIOS))b.push(`<div class="banner"><span style="flex:1">🔔 ${esc(t('pushP'))}</span><button class="btn b-sage b-sm" id="pushBtn">${esc(t('pushBtn'))}</button></div>`);
   if(!standalone){
     if(inApp)b.push(`<div class="banner">ℹ️ ${esc(t('inApp'))}</div>`);
     else if(isIOS)b.push(`<div class="banner"><span style="flex:1">📲 ${esc(t('iosT'))}</span><button class="btn b-sage b-sm" id="iosBtn">${esc(t('howTo'))}</button></div>`);
@@ -214,6 +215,7 @@ function renderBanners(){
   }
   $('banners').innerHTML=b.join('');
   const ob=$('iosBtn');if(ob)ob.onclick=()=>iosGuide(true);
+  const pb=$('pushBtn');if(pb)pb.onclick=pushEnable;
   const ib=$('instBtn');if(ib)ib.onclick=async()=>{deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;renderBanners()};
 }
 function iosGuide(force){
@@ -260,15 +262,18 @@ async function load(){
     const d=await rpc('room_state',{p_token:token});
     if(!d||!d.ok){forget();toast(t('removed'),true);return}
     notifyChanges(d);S=d;try{localStorage.setItem(K_STATE,JSON.stringify(d))}catch(e){}
+    if(OC.pushOK()&&Notification.permission==='granted')OC.enablePush(pushSave).catch(()=>{});
     if(d.me&&d.me.lang&&d.me.lang!==L&&!localStorage.getItem(K_LANG)){L=d.me.lang;applyLang()}
   }catch(e){/* offline: keep cached state */}
   render();renderBanners();
 }
+async function pushSave(endpoint,p256dh,auth){await rpc('push_save_guest',{p_token:token,p_endpoint:endpoint,p_p256dh:p256dh,p_auth:auth})}
+async function pushEnable(){try{const r=await OC.enablePush(pushSave);if(r==='granted'){toast(t('pushOn'));renderBanners()}else if(r==='denied'){toast(t('pushNo'),true)}}catch(e){toast(t('err'),true)}}
 function forget(){token=null;S=null;try{localStorage.removeItem(K_TOKEN);localStorage.removeItem(K_STATE);if(unit)history.replaceState(null,'','room.html?r='+encodeURIComponent(unit))}catch(e){}render()}
 function notifyChanges(d){
   if(!S)return;
   for(const o of d.orders||[]){const prev=knownStatus[o.id];if(prev&&prev!==o.status){toast(`${t('nOrders')}: ${STATUS[o.status][L]}`);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}}
-  const n=(d.messages||[]).filter(m=>m.sender!=='guest').length;if(n>knownMsgs&&knownMsgs>0&&view!=='chat'){toast('💬 '+t('staffSender'));try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}}
+  const n=(d.messages||[]).filter(m=>m.sender!=='guest').length;if(n>knownMsgs&&view!=='chat'){toast('💬 '+t('staffSender'));try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}}
 }
 function remember(d){knownStatus={};for(const o of (d&&d.orders)||[])knownStatus[o.id]=o.status;knownMsgs=((d&&d.messages)||[]).filter(m=>m.sender!=='guest').length}
 

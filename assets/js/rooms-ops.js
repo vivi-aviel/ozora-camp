@@ -413,8 +413,10 @@
   async function enableSound() {
     unlockAudio(); soundOk = true; chime();
     try { if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); } catch (e) { }
+    try { if (OC.pushOK() && Notification.permission === 'granted') await OC.enablePush(pushSaveStaff); } catch (e) { }
     keepAwake(); render();
   }
+  async function pushSaveStaff(endpoint, p256dh, auth) { const { error } = await sb.rpc('push_save_staff', { p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth }); if (error) throw error; }
   async function keepAwake() { try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } } catch (e) { } }
 
   /* ---------- start ---------- */
@@ -426,6 +428,7 @@
       ['room_orders', 'room_messages', 'room_guests', 'room_stays', 'room_payments', 'menu_items'].forEach(tb => ch.on('postgres_changes', { event: '*', schema: 'public', table: tb }, reload));
       ch.subscribe();
     } catch (e) { }
+    if (OC.pushOK() && Notification.permission === 'granted') OC.enablePush(pushSaveStaff).catch(() => { });
     setInterval(() => { if (document.visibilityState === 'visible') load(); }, 20000);
     setInterval(() => { if (document.visibilityState !== 'visible') load(); }, 30000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); load(); } });

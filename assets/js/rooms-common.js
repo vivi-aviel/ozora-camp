@@ -3,6 +3,22 @@ window.OC = (function () {
   const SUPABASE_URL = 'https://agihjbqthsdcnandfxmm.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_ACfHU3z5UXEioXVqwsK4DQ_XGJyfDTx';
   const CAMP = { lat: 46.758056, lng: 18.546444 };
+  const VAPID_PUBLIC = 'BNi74_myAiSRbm-9d0R2BR4Pj2uabQe3S3APdkIW9_SYH_wy0fPELTEbQmpiDlbix_keOx1pJi2PDgyrgKbR-yI';
+
+  /* push: subscribe this device and store it (save = function(endpoint, p256dh, auth)) */
+  const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!VAPID_PUBLIC;
+  const b64ToU8 = s => { const pad = '='.repeat((4 - s.length % 4) % 4); const b = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+  async function enablePush(save) {
+    if (!pushOK()) return 'unsupported';
+    const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+    if (perm !== 'granted') return perm;
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(VAPID_PUBLIC) });
+    const j = sub.toJSON();
+    await save(j.endpoint, j.keys.p256dh, j.keys.auth);
+    return 'granted';
+  }
 
   const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
@@ -117,5 +133,5 @@ window.OC = (function () {
   const siren = () => { for (let i = 0; i < 6; i++) beep(i % 2 ? 700 : 1100, .25, i * .27, .45); };
   const unlockAudio = () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { } };
 
-  return { sb, CAMP, translate, translateAll, ROOM_ITEMS, INTEREST, STATUS, KIND, EMERG, SYS, sysTr, fill, esc, eur, huf, itemName, optText, keepUI, chime, siren, unlockAudio };
+  return { sb, CAMP, pushOK, enablePush, translate, translateAll, ROOM_ITEMS, INTEREST, STATUS, KIND, EMERG, SYS, sysTr, fill, esc, eur, huf, itemName, optText, keepUI, chime, siren, unlockAudio };
 })();

@@ -9,3 +9,6 @@ self.addEventListener('fetch',e=>{
   e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})));
 });
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window'}).then(cs=>{for(const c of cs){if('focus' in c)return c.focus()}return self.clients.openWindow(e.notification.data&&e.notification.data.url||'staff.html')}))});
+/* push from the server: shows a system notification (also when the app is closed) */
+self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){d={title:'Ozora Camp',body:''}}
+  e.waitUntil(self.registration.showNotification(d.title||'Ozora Camp',{body:d.body||'',tag:d.tag||('oc'+Date.now()),renotify:true,requireInteraction:!!d.urgent,vibrate:d.urgent?[400,150,400,150,400]:[200,100,200],icon:'assets/icons/icon-192.png',badge:'assets/icons/icon-192.png',data:{url:d.url||'./'}}))});
