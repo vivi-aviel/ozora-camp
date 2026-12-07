@@ -118,6 +118,7 @@ Deno.serve(async (req) => {
       }));
     }
   } else if (table === "room_guests" && op === "INSERT") {
+    await send(await staffSubs(), () => ({ title: `👤 Új vendég · ${unitLabel(record.unit_id)}`, body: `${record.name || ""} · ${record.people || 1} fő · ${record.phone || ""}`, tag: "g" + record.id, url: "./staff.html" }));
     await send(await adminSubs(), () => ({ title: `👤 אורח חדש · ${unitHe(record.unit_id)}`, body: `${record.name || ""} · ${record.people || 1} · ${record.phone || ""}`, tag: "ag" + record.id, url: "./admin/rooms.html" }));
   } else if (table === "push_events" && op === "INSERT") {
     const o = record.payload || {};
