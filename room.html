@@ -206,7 +206,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 function renderBanners(){
   const b=[];
   if(!navigator.onLine)b.push(`<div class="banner">📶 ${esc(t('offline'))}</div>`);
-  if(token&&OC.pushOK()&&Notification.permission==='default'&&(standalone||!isIOS))b.push(`<div class="banner"><span style="flex:1">🔔 ${esc(t('pushP'))}</span><button class="btn b-sage b-sm" id="pushBtn">${esc(t('pushBtn'))}</button></div>`);
+  if(token&&OC.pushOK()&&Notification.permission!=='denied'&&(standalone||!isIOS))b.push(`<div class="banner"><span style="flex:1">🔔 ${esc(t('pushP'))}</span><button class="btn b-sage b-sm" id="pushBtn">${esc(t('pushBtn'))}</button></div>`);
   if(!standalone){
     if(inApp)b.push(`<div class="banner">ℹ️ ${esc(t('inApp'))}</div>`);
     else if(isIOS)b.push(`<div class="banner"><span style="flex:1">📲 ${esc(t('iosT'))}</span><button class="btn b-sage b-sm" id="iosBtn">${esc(t('howTo'))}</button></div>`);
