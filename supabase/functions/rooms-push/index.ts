@@ -48,6 +48,19 @@ async function guestSubs(stayId: string) {
   (data ?? []).forEach((s: any) => console.log("[push]   guest endpoint", short(s.endpoint)));
   return data ?? [];
 }
+// ---------- Aviel (admin): Hebrew, only what needs him ----------
+const EMERG_HE: Record<string, string> = { key: "איבד מפתח / לא יכול להיכנס", urgent: "מקרה חירום" };
+const ROOM_HE: Record<string, string> = { toilet_paper: "נייר טואלט", towels: "מגבות", blanket: "שמיכה נוספת", sheets: "החלפת מצעים", cleaning: "ניקוי חדר", other: "אחר" };
+const KIND_HE: Record<string, string> = { menu: "אוכל ושתייה", laundry: "כביסה", room: "לחדר", checkout: "צ׳ק־אאוט", interest: "התעניינות", emergency: "חירום" };
+const unitHe = (id: string) => { const n = (id || "").replace(/\D/g, ""); return id?.startsWith("c") ? `קרוואן ${n}` : `חדר ${n}`; };
+const itemsHe = (items: any[]) => (items || []).filter((i) => !i.out).map((i) => `${i.key ? ROOM_HE[i.key] : (i.he || i.en || "")}${i.qty > 1 ? " × " + i.qty : ""}`).join(", ");
+const orderHe = (o: any) => (o.kind === "menu" || o.kind === "room") ? itemsHe(o.items) : (KIND_HE[o.kind] || "");
+async function adminSubs() {
+  const { data, error } = await sb.from("push_subscriptions").select("*").eq("role", "admin");
+  console.log("[push] admin subs:", data?.length ?? 0, error ? "DB ERROR " + JSON.stringify(error) : "");
+  return data ?? [];
+}
+
 async function send(subs: any[], build: (lang: string) => any) {
   await Promise.all(subs.map(async (s) => {
     try {
@@ -77,10 +90,12 @@ Deno.serve(async (req) => {
     const unit = unitLabel(record.unit_id);
     if (record.kind === "emergency") {
       await send(await staffSubs(), () => ({ title: `🚨 VÉSZHELYZET · ${unit}`, body: EMERG_HU[record.subtype] || EMERG_HU.urgent, urgent: true, tag: "em", url: "./staff.html" }));
+      await send(await adminSubs(), () => ({ title: `🚨 חירום · ${unitHe(record.unit_id)}`, body: EMERG_HE[record.subtype] || EMERG_HE.urgent, urgent: true, tag: "aem" + record.id, url: "./admin/rooms.html" }));
     } else {
       const body = record.kind === "menu" ? itemsText(record.items) : record.kind === "room" ? itemsText(record.items) : (KIND_HU[record.kind] || "");
       const note = record.note ? ` · ${record.note}` : "";
       await send(await staffSubs(), () => ({ title: `🔔 ${unit} · ${KIND_HU[record.kind] || ""}`, body: body + note, tag: "o" + record.id, url: "./staff.html" }));
+      if (record.kind === "checkout") await send(await adminSubs(), () => ({ title: `🧾 בקשת צ׳ק־אאוט · ${unitHe(record.unit_id)}`, body: "האורחים ביקשו לסגור חשבון", tag: "aco" + record.id, url: "./admin/rooms.html" }));
     }
   } else if (table === "room_orders" && op === "UPDATE") {
     if (record.kind === "emergency" || !STATUS[record.status]) return new Response("ok");
@@ -102,6 +117,12 @@ Deno.serve(async (req) => {
         url: "./room.html",
       }));
     }
+  } else if (table === "room_guests" && op === "INSERT") {
+    await send(await adminSubs(), () => ({ title: `👤 אורח חדש · ${unitHe(record.unit_id)}`, body: `${record.name || ""} · ${record.people || 1} · ${record.phone || ""}`, tag: "ag" + record.id, url: "./admin/rooms.html" }));
+  } else if (table === "push_events" && op === "INSERT") {
+    const o = record.payload || {};
+    if (record.kind === "late") await send(await adminSubs(), () => ({ title: `⏱ קטלין עוד לא ראתה · ${unitHe(o.unit_id)}`, body: `${orderHe(o)} · מחכה 15 דק׳`, tag: "al" + o.id, url: "./admin/rooms.html" }));
+    if (record.kind === "em_late") await send(await adminSubs(), () => ({ title: `🚨 קטלין לא אישרה חירום · ${unitHe(o.unit_id)}`, body: EMERG_HE[o.subtype] || EMERG_HE.urgent, urgent: true, tag: "ael" + o.id, url: "./admin/rooms.html" }));
   }
   return new Response("ok");
 });

@@ -442,7 +442,8 @@
     try { if (OC.pushOK() && Notification.permission === 'granted') await OC.enablePush(pushSaveStaff); } catch (e) { }
     keepAwake(); render();
   }
-  async function pushSaveStaff(endpoint, p256dh, auth) { const { error } = await sb.rpc('push_save_staff', { p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth }); if (error) throw error; }
+  /* Katalin's devices get her alerts; Aviel's (admin page) get only his Hebrew alerts */
+  async function pushSaveStaff(endpoint, p256dh, auth) { const { error } = await sb.rpc(ADMIN ? 'push_save_admin' : 'push_save_staff', { p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth }); if (error) throw error; }
   async function keepAwake() { try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } } catch (e) { } }
 
   /* ---------- start ---------- */
