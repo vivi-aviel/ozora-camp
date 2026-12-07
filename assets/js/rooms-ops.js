@@ -16,7 +16,7 @@
       room: '{n}. szoba', caravan: '{n}. lakókocsi', seenBtn: '👁 Láttam', progress: 'Folyamatban', ready: 'Kész ✓', outBtn: 'Elfogyott', backIn: 'Újra van',
       editTotal: 'Összeg módosítása', laundryPrice: 'Mosás ára', priceEur: 'Ár (€)', priceHuf: 'Ár (Ft)', save: 'Mentés', cancel: 'Mégse', origWas: 'eredeti: {o}',
       note: 'Megjegyzés', origNote: 'eredeti', for: 'Mikorra', ordered: 'Rendelte', phone: 'Telefon', total: 'Összesen',
-      optLbl: 'Kiegészítők', chatPh: 'Írj üzenetet…', send: 'Küldés', quick: ['Máris viszem! 👍', '10 perc és kész.', 'Rendben ✓', 'Sajnos ez most nincs.', 'Hamarosan ott vagyok.'],
+      optLbl: 'Kiegészítők', chatPh: 'Írj üzenetet…', send: 'Küldés', quick: ['Máris viszem! 👍', '10 perc és kész.', 'Rendben ✓', 'Rendben, most intézem.', 'Hamarosan ott vagyok.', 'A mosás kész.', 'A meleg víz működik, kb. 10 percet kell várni.', 'Sajnos ez most nincs.', 'Köszönöm, szép napot! ☀️'],
       guests: 'Vendégek', bill: 'Számla', toPay: 'Fizetendő', paidLbl: 'Fizetve', payStatus: 'Fizetés', pay_owing: 'Tartozik', pay_partial: 'Részben fizetve', pay_paid: 'Fizetve',
       addPay: 'Befizetés rögzítése', amount: 'Összeg', currency: 'Pénznem', method: 'Mód', cash: 'Készpénz', card: 'Kártya', transfer: 'Átutalás', checkoutReq: 'Kijelentkezést kért',
       empty: 'Üres', available: 'Elérhető', soldOut: 'Elfogyott', emergency: 'VÉSZHELYZET', emAck: 'Láttam – megyek', newGuest: 'Új vendég', chatWith: 'Beszélgetés',
@@ -55,6 +55,9 @@
     const ov = r.firstElementChild; ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-close]')) r.innerHTML = ''; }); if (onMount) onMount(ov);
   }
   const closeModal = () => $('modal').innerHTML = '';
+  /* in-app question instead of the browser's pop-up */
+  const ask = (text, okLabel) => new Promise(res => modal('', `<p style="margin:2px 0 16px;font-size:17px;font-weight:400">${esc(text)}</p><div class="two"><button class="btn b-ghost" data-close>${esc(t('cancel'))}</button><button class="btn b-red" id="askOk">${esc(okLabel)}</button></div>`, ov => { ov.querySelector('#askOk').onclick = () => { closeModal(); res(true); }; }));
+  function setBadge(n) { try { if (!('setAppBadge' in navigator)) return; n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) { } }
 
   /* ---------- auth ---------- */
   async function boot() {
@@ -64,6 +67,7 @@
     if (!data.session) return loginView();
     const { data: ok } = await sb.rpc(ADMIN ? 'is_admin' : 'is_staff');
     if (!ok) { await sb.auth.signOut(); return loginView(t('notStaff')); }
+    $('app').innerHTML = '<div class="sk" style="height:56px"></div><div class="sk" style="height:150px"></div><div class="sk" style="height:150px"></div><div class="sk" style="height:150px"></div>';
     start();
   }
   function loginView(msg) {
@@ -161,6 +165,7 @@
   function render() {
     const nav = $('nav'); nav.hidden = false;
     const preCount = D.orders.filter(o => o.scheduled_for && ['sent', 'in_progress'].includes(o.status)).length;
+    setBadge(D.orders.filter(o => o.status === 'sent' && !o.seen_at).length + D.messages.filter(m => m.sender === 'guest' && 'read_at' in m && !m.read_at).length);
     const newMsgs = D.messages.filter(m => m.sender === 'guest' && Date.now() - new Date(m.created_at) < 15 * 60e3).length;
     nav.innerHTML = navItems().map(([k, l]) => `<button data-v="${k}" ${view === k ? 'aria-current="page"' : ''}>${esc(l)}${k === 'pre' && preCount ? ` <span class="cnt">${preCount}</span>` : ''}${k === 'chat' && newMsgs ? ` <span class="cnt">${newMsgs}</span>` : ''}</button>`).join('');
     nav.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; render(); scrollTo({ top: 0 }); const a = $('app'); a.classList.remove('enter'); void a.offsetWidth; a.classList.add('enter'); clearTimeout(render._t); render._t = setTimeout(() => a.classList.remove('enter'), 260); });
@@ -196,7 +201,7 @@
   }
   function bindNewGuest() {
     document.querySelectorAll('[data-gok]').forEach(b => b.onclick = async () => { await upd('room_guests', b.dataset.gok, { seen_by_admin: true }); load(); });
-    document.querySelectorAll('[data-gdel]').forEach(b => b.onclick = async () => { if (!confirm(t('removeQ', { n: b.dataset.n }))) return; await upd('room_guests', b.dataset.gdel, { removed: true, seen_by_admin: true }); load(); });
+    document.querySelectorAll('[data-gdel]').forEach(b => b.onclick = async () => { if (!await ask(t('removeQ', { n: b.dataset.n }), t('removeGuest'))) return; await upd('room_guests', b.dataset.gdel, { removed: true, seen_by_admin: true }); load(); });
   }
 
   /* ---------- order card ---------- */
@@ -334,8 +339,8 @@
     }).join('');
     el.querySelectorAll('[data-pay]').forEach(b => b.onclick = async () => { const st = stayById(b.dataset.pay); if (st) { st.pay_status = b.dataset.k; render(); } try { await upd('room_stays', b.dataset.pay, { pay_status: b.dataset.k }); } catch (e) { } load(); });
     el.querySelectorAll('[data-addpay]').forEach(b => b.onclick = () => payModal(b.dataset.addpay));
-    el.querySelectorAll('[data-gdel]').forEach(b => b.onclick = async () => { if (!confirm(t('removeQ', { n: b.dataset.n }))) return; await upd('room_guests', b.dataset.gdel, { removed: true, seen_by_admin: true }); load(); });
-    el.querySelectorAll('[data-reset]').forEach(b => b.onclick = async () => { if (!confirm(t('resetQ', { r: unitName(b.dataset.reset) }))) return; const { error } = await sb.rpc('room_reset', { p_unit: b.dataset.reset }); if (error) return toast(t('err'), true); toast(t('saved')); load(); });
+    el.querySelectorAll('[data-gdel]').forEach(b => b.onclick = async () => { if (!await ask(t('removeQ', { n: b.dataset.n }), t('removeGuest'))) return; await upd('room_guests', b.dataset.gdel, { removed: true, seen_by_admin: true }); load(); });
+    el.querySelectorAll('[data-reset]').forEach(b => b.onclick = async () => { if (!await ask(t('resetQ', { r: unitName(b.dataset.reset) }), t('reset'))) return; const { error } = await sb.rpc('room_reset', { p_unit: b.dataset.reset }); if (error) return toast(t('err'), true); toast(t('saved')); load(); });
   }
   function payModal(stayId) {
     modal(t('addPay'), `<div class="card"><div class="two"><label class="field">${esc(t('amount'))}<input class="in" name="a" type="number" step="0.5" min="0" inputmode="decimal"></label><label class="field">${esc(t('currency'))}<select class="in" name="c"><option>EUR</option><option>HUF</option></select></label></div>

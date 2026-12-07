@@ -128,6 +128,35 @@ button,.btn,.chip,.tile,.chatrow{transition:transform .09s ease,filter .12s ease
 @keyframes ocUp{from{transform:translateY(40px);opacity:.4}}
 @keyframes ocIn{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){.sheet,.sheet .pane,.enter>*{animation:none}:is(button,.btn,.chip,.tile,.chatrow):active{transform:none}}
+
+/* ---------- modern: dark mode, bottom tab bar on phones, loading skeleton ---------- */
+:root{--card:#fff;color-scheme:light dark}
+.card,.tile,.m.them,.chip,.x,.qty button,.b-ghost,.compose .in,.em{background-color:var(--card)}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#E6ECE8;--muted:#A3B0A9;--line:#33403A;--sand:#111714;--card:#1A231F;--sage:#5B806C;--sage-bg:#22302A;--amber:#F0C873;--amber-bg:#332914;--ok:#8BD3A6;--ok-bg:#1B3325;--bad-bg:#3A1C19}
+  .card,.tile,.em{box-shadow:0 1px 0 rgba(255,255,255,.04)}
+  .tag.st-cancelled,.tag.st-out_of_stock,.pay-owing{color:#F4A49B}
+  .msgs{background:#0D120F}
+  .chip[aria-pressed=true]{color:#fff}
+  .in{background:#0D120F}
+  .toast{background:#2A3630}
+  .sys{color:var(--amber)}
+  .m .who{color:#9FD3B4}
+  .cats button{background:var(--card)}
+  .lang button[aria-pressed=true]{color:#22302B}
+}
+main>*,.chatgrid>*,.cols>*{min-width:0}
+.sk{border-radius:var(--r);background:linear-gradient(90deg,var(--card) 25%,var(--sage-bg) 50%,var(--card) 75%);background-size:300% 100%;animation:ocSk 1.2s ease-in-out infinite}
+@keyframes ocSk{from{background-position:100% 0}to{background-position:0 0}}
+@media (max-width:700px){
+  .cats{position:fixed;bottom:0;inset-inline:0;z-index:40;margin:0;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08);overflow-x:auto}
+  .cats button{flex:1 0 auto;background:transparent;box-shadow:none;border-radius:12px;font-size:13px;padding:6px 8px;min-height:44px;color:var(--muted)}
+  .cats button[aria-current=page]{background:var(--sage-bg);color:var(--sage)}
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+@media (max-width:700px) and (prefers-color-scheme:dark){.cats button[aria-current=page]{color:#9FD3B4}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
 </style>
 </head>
 <body>
@@ -146,7 +175,7 @@ button,.btn,.chip,.tile,.chatrow{transition:transform .09s ease,filter .12s ease
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/js/rooms-common.js?v=1796750000"></script>
+<script src="assets/js/rooms-common.js?v=1796760000"></script>
 <script>
 const {sb,esc,eur,huf,itemName,STATUS,KIND,ROOM_ITEMS,INTEREST,EMERG,translateAll}=OC;
 const T={
@@ -254,6 +283,9 @@ function sheet(title,html,onMount){
   if(onMount)onMount(ov);
 }
 function closeSheet(){$('sheetRoot').innerHTML=''}
+/* in-app question instead of the browser's pop-up */
+function ask(text,okLabel){return new Promise(res=>sheet('',`<p style="margin:2px 0 16px;font-size:17px;font-weight:400">${esc(text)}</p><div class="two"><button class="btn b-ghost" data-close>${esc(t('cancel'))}</button><button class="btn b-sage" id="askOk">${esc(okLabel)}</button></div>`,ov=>{ov.querySelector('#askOk').onclick=()=>{closeSheet();res(true)}}))}
+function setBadge(n){try{if(!('setAppBadge' in navigator))return;n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}
 
 /* ---------------- join ---------------- */
 function renderJoin(){
@@ -307,10 +339,12 @@ function go(v){view=v;render();scrollTo({top:0});const a=$('app');a.classList.re
 function render(){
   if(holding){pendingDraw=true;return}
   applyLang();
+  if(token&&!S){$('app').innerHTML=`<div class="sk" style="height:110px"></div><div class="tiles"><div class="sk" style="height:104px"></div><div class="sk" style="height:104px"></div><div class="sk" style="height:104px"></div><div class="sk" style="height:104px"></div></div><div class="sk" style="height:160px"></div>`;return}
   if(!token||!S){renderJoin();return}
   remember(S);
   $('nav').hidden=false;
   const unread=(S.messages||[]).filter(m=>m.sender!=='guest').length>Number(localStorage.getItem('oc_seen_msgs')||0);
+  setBadge(view==='chat'?0:(S.messages||[]).filter(m=>m.sender!=='guest'&&m.sender!=='system'&&m.read===false).length);
   $('nav').innerHTML=NAV.map(([k,lab])=>`<button data-v="${k}" ${view===k?'aria-current="page"':''}>${esc(t(lab))}${k==='chat'&&unread&&view!=='chat'?'<span class="dot"></span>':''}</button>`).join('');
   $('nav').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
   const others=(S.guests||[]).filter(g=>g.id!==S.me.id).map(g=>g.name);
@@ -382,7 +416,7 @@ function tabSummary(compact){
   <div class="ln" style="font-size:17px;border:0"><b style="font-weight:500">${esc(t('toPay'))}</b><span class="num" style="font-size:18px">${eur(x.dueEur)} · ${huf(x.dueHuf)}</span></div>
   ${S.stay&&S.stay.checkout_requested_at?`<div class="small" style="color:var(--ok)">${esc(t('checkoutSent'))}</div>`:`<button class="btn b-ghost" id="coBtn" style="margin-top:8px">${esc(t('checkout'))}</button>`}</div>`;
 }
-function bindTab(){const b=$('coBtn');if(b)b.onclick=async()=>{if(!confirm(t('checkoutQ')))return;await send('checkout',[],null,'',null)}}
+function bindTab(){const b=$('coBtn');if(b)b.onclick=async()=>{if(!await ask(t('checkoutQ'),t('checkout')))return;await send('checkout',[],null,'',null)}}
 function vTab(){
   $('app').innerHTML=tabSummary(false);bindTab();
 }
@@ -464,6 +498,7 @@ const CLOCK='<svg aria-label="sending" width="11" height="11" viewBox="0 0 12 12
 const SEND_IC='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>';
 function dayLabel(d){const n=new Date();const a=new Date(d).toDateString();if(a===n.toDateString())return {he:'היום',en:'Today',es:'Hoy'}[L];if(a===new Date(n-864e5).toDateString())return {he:'אתמול',en:'Yesterday',es:'Ayer'}[L];return new Date(d).toLocaleDateString(L==='he'?'he-IL':L==='es'?'es-ES':'en-GB',{weekday:'long',day:'numeric',month:'numeric'})}
 let pendingMsgs=[];
+const QUICK={"he": ["תודה רבה! 🙏", "עוד כמה זמן האוכל מוכן?", "את נמצאת במתחם?", "מתי אפשר לעשות צ׳ק־אאוט?", "אפשר לנקות את החדר?", "אנחנו חוזרים מאוחר הלילה", "יש בעיה עם המים החמים", "איך מגיעים לפסטיבל?"], "en": ["Thank you! 🙏", "How long until the food is ready?", "Are you at the camp?", "When can we check out?", "Can you clean the room?", "We will be back late tonight", "There is a problem with the hot water", "How do we get to the festival?"], "es": ["¡Muchas gracias! 🙏", "¿Cuánto falta para la comida?", "¿Estás en el camping?", "¿Cuándo podemos hacer el check-out?", "¿Puedes limpiar la habitación?", "Volvemos tarde esta noche", "Hay un problema con el agua caliente", "¿Cómo llegamos al festival?"]};
 function markRead(){const un=(S.messages||[]).some(m=>m.sender!=='guest'&&m.read===false);if(un&&token&&document.visibilityState==='visible'){for(const m of S.messages)if(m.sender!=='guest')m.read=true;rpc('room_read',{p_token:token}).catch(()=>{})}}
 function vChat(){
   const msgs=(S.messages||[]).concat(pendingMsgs);try{localStorage.setItem('oc_seen_msgs',String(msgs.filter(m=>m.sender!=='guest').length))}catch(e){}
@@ -479,15 +514,19 @@ function vChat(){
     return h+`<div class="m ${mine?'me':'them'} ${m.pending?'pending':''} ${showWho?'gap':''}">${showWho?`<div class="who">${esc(who)}</div>`:''}${esc(shown)}${shown!==m.body?`<div class="o">${esc(t('orig'))}: ${esc(m.body)}</div>`:''}<div class="meta">${tick}<span>${ftime(m.created_at)}</span></div></div>`}).join('');
   $('app').innerHTML=`<div class="card"><h2>${esc(t('chatT'))}</h2><p class="small muted" style="margin:0 0 8px">${esc(t('chatP'))}</p>
   <div class="msgs" id="msgs">${msgs.length?rows:`<div class="empty">${esc(t('noMsgs'))}</div>`}</div>
+  <div class="qreq">${QUICK[L].map((q,i)=>`<button type="button" class="chip" data-qm="${i}">${esc(q)}</button>`).join('')}</div>
   <div class="qreq"><button type="button" class="chip" data-qr="menu">🍽 ${esc(t('tMenu'))}</button><button type="button" class="chip" data-qr="room">🧺 ${esc(t('tRoom'))}</button><button type="button" class="chip" data-qr="laundry">👕 ${esc(t('tLaundry'))}</button></div>
   <form class="compose" id="cf"><input class="in" name="msg" placeholder="${esc(t('write'))}" maxlength="2000" autocomplete="off" enterkeyhint="send"><button class="send" aria-label="${esc(t('send'))}">${SEND_IC}</button></form></div>`;
   $('app').querySelectorAll('[data-qr]').forEach(b=>b.onclick=()=>({menu:()=>menuSheet(false),room:roomSheet,laundry:laundrySheet})[b.dataset.qr]());
-  $('cf').addEventListener('submit',async e=>{e.preventDefault();const inp=e.target.msg;const txt=inp.value.trim();if(!txt)return;inp.value='';inp.focus();
+  $('app').querySelectorAll('[data-qm]').forEach(b=>b.onclick=()=>sendText(QUICK[L][+b.dataset.qm]));
+  $('cf').addEventListener('submit',e=>{e.preventDefault();const inp=e.target.msg;const txt=inp.value.trim();if(!txt)return;inp.value='';inp.focus();sendText(txt)});
+}
+async function sendText(txt){
     const tmp={id:'tmp'+Date.now(),sender:'guest',by:S.me.name,body:txt,lang:L,tr:{},created_at:new Date().toISOString(),pending:true};
     pendingMsgs.push(tmp);render();const box=$('msgs');if(box)box.scrollTop=box.scrollHeight;
     const tr=await translateAll(txt,L,['hu','he','en','es']);
     try{await rpc('room_message',{p_token:token,p_body:txt,p_lang:L,p_tr:tr});pendingMsgs=pendingMsgs.filter(x=>x!==tmp);await load()}
-    catch(x){pendingMsgs=pendingMsgs.filter(x2=>x2!==tmp);render();toast(isOffline(x)?t('offline'):t('err'),true);const f=$('cf');if(f&&!f.msg.value)f.msg.value=txt}});
+    catch(x){pendingMsgs=pendingMsgs.filter(x2=>x2!==tmp);render();toast(isOffline(x)?t('offline'):t('err'),true);const f=$('cf');if(f&&!f.msg.value)f.msg.value=txt}
 }
 
 /* ---------------- info ---------------- */
