@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="hu" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#4E6B5C">
+<link rel="manifest" href="staff.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<title>Ozora Camp – Katalin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/rooms-ops.css">
+</head>
+<body>
+<div class="hero"><img src="assets/img/lake-sm.jpg" alt="">
+  <div class="top"><div class="row1"><span class="brand">Ozora Camp · Katalin</span><button class="lo" id="logout" hidden>Kilépés</button></div><nav class="cats" id="nav" hidden></nav></div>
+  <div class="htxt"><h1>Szobák</h1><p id="sub"></p></div>
+</div>
+<main id="app"></main>
+<div id="modal"></div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+<script>window.OPS_MODE='staff'</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/rooms-common.js"></script>
+<script src="assets/js/rooms-ops.js"></script>
+</body>
+</html>

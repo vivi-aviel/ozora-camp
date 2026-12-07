@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#4E6B5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ozora Camp">
+<link rel="manifest" href="room.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<title>Ozora Camp – החדר שלי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#22302B;--muted:#6E7B74;--line:#DDE3DC;--sand:#F6F7F3;--sage:#4E6B5C;--sage-bg:#E9EEE8;--bad:#B42318;--bad-bg:#FDECEA;--amber:#8A5D0B;--amber-bg:#FBF1DC;--ok:#2F6B47;--ok-bg:#E3F0E6;--r:18px}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sand);color:var(--ink);font-family:Heebo,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:300;font-size:16px;line-height:1.5;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+.hero{position:relative;height:230px;color:#fff;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.38),rgba(0,0,0,0) 40%,rgba(0,0,0,.58))}
+.top{position:absolute;top:0;inset-inline:0;z-index:2;padding:calc(10px + env(safe-area-inset-top)) 16px 0}
+.row1{display:flex;align-items:center;gap:10px}
+.brand{flex:1;font-weight:500;letter-spacing:2px}
+.lang{display:inline-flex;border:1px solid #fff;border-radius:999px;overflow:hidden}
+.lang button{border:0;background:transparent;color:#fff;font-size:13px;padding:6px 10px;min-height:34px}
+.lang button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.cats{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;border:0;background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;font-size:14.5px;font-weight:500;min-height:38px;box-shadow:0 1px 3px rgba(0,0,0,.15);position:relative}
+.cats button[aria-current=page]{background:var(--sage);color:#fff}
+.cats .dot{position:absolute;top:2px;inset-inline-end:4px;width:9px;height:9px;border-radius:50%;background:var(--bad)}
+.htxt{position:absolute;bottom:16px;inset-inline:20px;z-index:2}
+.eye{display:inline-block;font-size:12.5px;letter-spacing:.5px;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:3px 10px}
+.htxt h1{font-weight:300;font-size:34px;margin:6px 0 0;letter-spacing:-1px;line-height:1.1}
+.htxt p{margin:2px 0 0;font-size:15.5px}
+main{max-width:560px;margin:0 auto;padding:14px 16px 32px;display:grid;gap:12px}
+.card{background:#fff;border-radius:var(--r);box-shadow:0 10px 30px rgba(34,48,43,.08);padding:14px 16px}
+h2{font-weight:400;font-size:20px;margin:0 0 8px;letter-spacing:-.3px}
+h3{font-weight:500;font-size:16px;margin:12px 0 6px}
+.muted{color:var(--muted)}.small{font-size:13.5px}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.st-sent{background:var(--sage-bg);color:var(--sage)}.st-in_progress{background:var(--amber-bg);color:var(--amber)}.st-ready{background:var(--ok-bg);color:var(--ok)}.st-cancelled,.st-out_of_stock{background:var(--bad-bg);color:var(--bad)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;min-height:48px;font-weight:500;font-size:15.5px;border:0;padding:0 16px;width:100%;text-decoration:none}
+.b-sage{background:var(--sage);color:#fff}.b-ghost{border:1.5px solid var(--line);background:#fff;color:var(--ink)}.b-red{background:var(--bad);color:#fff}.b-sm{min-height:38px;font-size:14px;width:auto}
+.btn:disabled{opacity:.55}
+.ln{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid #EEF1EC;font-size:15px}
+.ln:last-child{border-bottom:0}
+.num{direction:ltr;unicode-bidi:isolate;font-weight:500;white-space:nowrap}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border:0;text-align:start;border-radius:var(--r);box-shadow:0 10px 30px rgba(34,48,43,.08);padding:14px;display:grid;gap:4px;min-height:104px;align-content:start}
+.tile .ic{width:40px;height:40px;border-radius:12px;background:var(--sage-bg);color:var(--sage);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.tile b{font-weight:500;font-size:16px}.tile span{font-size:13px;color:var(--muted)}
+.tile.pre{background:var(--sage);color:#fff}.tile.pre .ic{background:rgba(255,255,255,.18);color:#fff}.tile.pre span{color:rgba(255,255,255,.85)}
+.steps{display:flex;gap:6px;margin-top:8px}.steps i{flex:1;height:6px;border-radius:9px;background:var(--line)}.steps i.on{background:var(--sage)}
+.field{display:grid;gap:5px;font-weight:500;font-size:15px;margin-top:10px}
+.in{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-height:46px;background:var(--sand);font-weight:300}
+textarea.in{min-height:76px;resize:vertical}
+.in:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-bg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mi{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #EEF1EC}
+.mi:last-child{border-bottom:0}
+.mi .nm{flex:1}.mi .nm b{font-weight:500;display:block}
+.mi.na{opacity:.5}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:20px;line-height:1}
+.qty output{min-width:20px;text-align:center;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;min-height:40px;font-size:14.5px}
+.chip[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(20,28,25,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet .pane{background:var(--sand);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.x{width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:20px}
+.sum{position:sticky;bottom:-20px;background:var(--sand);padding:10px 0 0;margin-top:8px}
+.msgs{display:grid;gap:8px;max-height:52vh;overflow:auto;padding:2px}
+.m{max-width:85%;background:#fff;border-radius:14px;padding:8px 11px;box-shadow:0 2px 8px rgba(34,48,43,.06);font-size:15px}
+.m.me{justify-self:start;background:var(--sage);color:#fff}
+.m.them{justify-self:end}
+.m .o{font-size:12.5px;opacity:.75;margin-top:3px}
+.m .who{font-size:12px;opacity:.75}
+.sys{justify-self:center;background:var(--amber-bg);color:var(--amber);border-radius:12px;padding:6px 10px;font-size:14px;max-width:92%}
+.compose{display:flex;gap:8px;margin-top:10px}
+.compose .in{flex:1}
+.em{background:#fff;border-radius:var(--r);box-shadow:0 10px 30px rgba(34,48,43,.08);padding:14px 16px;display:grid;gap:8px}
+.hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;min-height:56px;font-size:17px}
+.hold .fill{position:absolute;inset:0;background:rgba(255,255,255,.28);transform:scaleX(0);transform-origin:right;transition:none}
+[dir=ltr] .hold .fill{transform-origin:left}
+.callrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline:16px;z-index:60;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.err{background:var(--bad)}
+.banner{background:var(--amber-bg);color:var(--amber);border-radius:14px;padding:10px 12px;font-size:14.5px;display:flex;gap:10px;align-items:center}
+.banner .btn{width:auto}
+.ios ol{margin:6px 0 0;padding-inline-start:22px}.ios li{margin:6px 0}
+.info{display:grid;gap:2px}
+.wifi{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--sand);border-radius:12px;padding:10px 12px}
+.join{max-width:520px;margin:0 auto;padding:16px}
+.strike{text-decoration:line-through;opacity:.6}
+.right{text-align:end}
+.empty{color:var(--muted);text-align:center;padding:14px}
+</style>
+</head>
+<body>
+<div class="hero"><img src="assets/img/compound-sm.jpg" alt="">
+  <div class="top">
+    <div class="row1"><span class="brand">Ozora Camp</span>
+      <div class="lang" role="group" aria-label="Language"><button data-l="he" aria-pressed="true">עב</button><button data-l="en" aria-pressed="false">EN</button><button data-l="es" aria-pressed="false">ES</button></div></div>
+    <nav class="cats" id="nav" hidden></nav>
+  </div>
+  <div class="htxt"><span class="eye" id="eye"></span><h1 id="hi"></h1><p id="sub"></p></div>
+</div>
+
+<div id="banners" style="max-width:560px;margin:12px auto 0;padding:0 16px;display:grid;gap:8px"></div>
+<main id="app"></main>
+<div id="sheetRoot"></div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/rooms-common.js"></script>
+<script>
+const {sb,esc,eur,huf,itemName,STATUS,KIND,ROOM_ITEMS,INTEREST,EMERG,translateAll}=OC;
+const T={
+he:{dir:'rtl',fillJoin:'נא למלא שם וטלפון.',hi:'שלום {n} 👋',sub:'מה אפשר להביא לכם?',joinT:'ברוכים הבאים ל{room}',joinP:'כמה פרטים, ואתם בפנים. ככה קטלין ואביאל יודעים מי בחדר.',name:'שם',people:'כמה אנשים בחדר',phone:'טלפון (וואטסאפ)',lang:'שפה',enter:'כניסה',badRoom:'קוד QR לא תקין. סרקו שוב את הקוד שבחדר.',
+nHome:'החדר שלי',nOrders:'הזמנות',nTab:'חשבון',nChat:'צ׳אט עם קטלין',nInfo:'מידע',
+tMenu:'אוכל ושתייה',tMenuS:'תפריט ומחירים',tLaundry:'כביסה',tLaundryS:'המחיר אחרי הכביסה',tRoom:'לחדר',tRoomS:'מגבות, נייר, ניקיון',tPre:'הזמנה מראש',tPreS:'למחר או לשעה מסוימת',tChat:'צ׳אט עם קטלין',tChatS:'מתורגם אוטומטית',tInfo:'מידע',tInfoS:'Wi‑Fi, הגעה, שעות שקט',
+active:'בטיפול עכשיו',noActive:'אין הזמנות פתוחות',seen:'קטלין ראתה ✓',notSeen:'עוד לא נראה',
+cat_food:'אוכל',cat_drink:'שתייה',cat_snack:'חטיפים',cat_extra:'אקסטרות',out:'אזל',note:'הערה (לא חובה)',when:'מתי?',now:'עכשיו',date:'יום',time:'שעה',send:'שליחה',total:'סה״כ',
+preT:'הזמנה מראש',preP:'בחרו יום ושעה – קטלין תכין בדיוק לזמן הזה.',laundryP:'השאירו את הכביסה בחדר או אצל קטלין. המחיר יתווסף לחשבון אחרי הכביסה.',roomP:'מה להביא לחדר?',
+cancel:'ביטול',cancelLeft:'ביטול ({s})',cancelled:'ההזמנה בוטלה',cantCancel:'כבר אי אפשר לבטל – קטלין התחילה לטפל.',
+by:'הזמין/ה: {n}',scheduled:'לתאריך {d}',edited:'הסכום עודכן על ידי קטלין (היה {o})',
+tabT:'החשבון של החדר',tabP:'אוכל, שתייה, כביסה ותוספות – משולם לקטלין, בנפרד ממחיר החדר.',toPay:'לתשלום לקטלין',paid:'שולם',pay_paid:'שולם במלואו',pay_partial:'שולם חלקית',pay_owing:'פתוח',checkout:'בקשת צ׳ק־אאוט',checkoutSent:'ביקשתם צ׳ק־אאוט ✓ קטלין תגיע עם החשבון.',checkoutQ:'לשלוח בקשת צ׳ק־אאוט? קטלין תגיע עם החשבון.',
+chatT:'צ׳אט עם קטלין',chatP:'כתבו בשפה שלכם – ההודעה מתורגמת להונגרית אוטומטית.',write:'כתבו הודעה…',noMsgs:'עוד אין הודעות.',orig:'מקור',you:'את/ה',
+infoT:'מידע מהיר',wifi:'Wi‑Fi',copy:'העתקה',copied:'הועתק',hot:'מים חמים',quiet:'שעות שקט',trash:'פחים',shop:'מאפייה וסופר',taxi:'מוניות והסעות',navT:'הגעה למתחם',interestT:'מעוניינים גם ב…',interestSent:'שלחנו לקטלין שאתם מתעניינים ב{x} ✓',
+emT:'חירום',emP:'החזיקו את הכפתור לחוץ 2 שניות כדי לשלוח.',emKey:'אבד מפתח / לא יכול להיכנס',emUrgent:'התראה דחופה',hold:'החזיקו…',emSent:'נשלח לקטלין! 🚨',callK:'התקשרו לקטלין',callA:'התקשרו לאביאל',
+sentOk:'נשלח ✓',offline:'לא נשלח – אין קליטה. נסו שוב כשיש קליטה.',err:'משהו השתבש, נסו שוב.',chooseItem:'בחרו לפחות פריט אחד.',
+iosT:'שמרו את האפליקציה במסך הבית',iosP:'כך תקבלו עדכונים ותיכנסו בלחיצה:',ios1:'לחצו על כפתור השיתוף ⬆︎ בתחתית Safari',ios2:'בחרו "הוסף למסך הבית"',ios3:'פתחו מהאייקון של Ozora Camp',gotIt:'הבנתי',install:'התקנת האפליקציה',installP:'התקינו את האפליקציה למסך הבית.',inApp:'פתחו את הקישור בדפדפן (Safari / Chrome) כדי לשמור את האפליקציה.',
+removed:'החדר אופס או שהוסרתם. סרקו שוב את הקוד שבחדר.',staffSender:'קטלין',adminSender:'אביאל',sysSender:'Ozora Camp',unitRoom:'חדר',unitCaravan:'קרוואן'},
+en:{dir:'ltr',fillJoin:'Please fill in your name and phone.',hi:'Hi {n} 👋',sub:'What can we bring you?',joinT:'Welcome to {room}',joinP:'A few details and you are in. This way Katalin and Aviel know who is in the room.',name:'Name',people:'People in the room',phone:'Phone (WhatsApp)',lang:'Language',enter:'Enter',badRoom:'Invalid QR code. Please scan the code in your room again.',
+nHome:'My room',nOrders:'Orders',nTab:'Bill',nChat:'Chat with Katalin',nInfo:'Info',
+tMenu:'Food & drinks',tMenuS:'Menu and prices',tLaundry:'Laundry',tLaundryS:'Priced after washing',tRoom:'For the room',tRoomS:'Towels, paper, cleaning',tPre:'Order ahead',tPreS:'For tomorrow or a set time',tChat:'Chat with Katalin',tChatS:'Auto-translated',tInfo:'Info',tInfoS:'Wi‑Fi, directions, quiet hours',
+active:'In progress now',noActive:'No open orders',seen:'Katalin has seen it ✓',notSeen:'Not seen yet',
+cat_food:'Food',cat_drink:'Drinks',cat_snack:'Snacks',cat_extra:'Extras',out:'Sold out',note:'Note (optional)',when:'When?',now:'Now',date:'Day',time:'Time',send:'Send',total:'Total',
+preT:'Order ahead',preP:'Pick a day and time – Katalin will have it ready right then.',laundryP:'Leave your laundry in the room or with Katalin. The price is added to your bill after washing.',roomP:'What should we bring?',
+cancel:'Cancel',cancelLeft:'Cancel ({s})',cancelled:'Order cancelled',cantCancel:'Too late to cancel – Katalin has started.',
+by:'Ordered by: {n}',scheduled:'For {d}',edited:'Total updated by Katalin (was {o})',
+tabT:'Room bill',tabP:'Food, drinks, laundry and extras – paid to Katalin, separately from the room price.',toPay:'To pay Katalin',paid:'Paid',pay_paid:'Fully paid',pay_partial:'Partly paid',pay_owing:'Open',checkout:'Request checkout',checkoutSent:'Checkout requested ✓ Katalin will come with the bill.',checkoutQ:'Send a checkout request? Katalin will come with the bill.',
+chatT:'Chat with Katalin',chatP:'Write in your language – it is translated to Hungarian automatically.',write:'Write a message…',noMsgs:'No messages yet.',orig:'Original',you:'You',
+infoT:'Quick info',wifi:'Wi‑Fi',copy:'Copy',copied:'Copied',hot:'Hot water',quiet:'Quiet hours',trash:'Bins',shop:'Bakery & supermarket',taxi:'Taxis & shuttles',navT:'Getting to the camp',interestT:'Also interested in…',interestSent:'We told Katalin you are interested in {x} ✓',
+emT:'Emergency',emP:'Hold the button for 2 seconds to send.',emKey:'Lost key / locked out',emUrgent:'Urgent alert',hold:'Hold…',emSent:'Sent to Katalin! 🚨',callK:'Call Katalin',callA:'Call Aviel',
+sentOk:'Sent ✓',offline:'Not sent – no signal. Try again when you have signal.',err:'Something went wrong, please try again.',chooseItem:'Choose at least one item.',
+iosT:'Add the app to your home screen',iosP:'To get updates and open it with one tap:',ios1:'Tap the share button ⬆︎ at the bottom of Safari',ios2:'Choose "Add to Home Screen"',ios3:'Open it from the Ozora Camp icon',gotIt:'Got it',install:'Install the app',installP:'Install the app on your home screen.',inApp:'Open this link in your browser (Safari / Chrome) to save the app.',
+removed:'The room was reset or you were removed. Please scan the code in your room again.',staffSender:'Katalin',adminSender:'Aviel',sysSender:'Ozora Camp',unitRoom:'Room',unitCaravan:'Caravan'},
+es:{dir:'ltr',fillJoin:'Escribe tu nombre y teléfono.',hi:'Hola {n} 👋',sub:'¿Qué te podemos traer?',joinT:'Bienvenidos a {room}',joinP:'Unos datos y listo. Así Katalin y Aviel saben quién está en la habitación.',name:'Nombre',people:'Personas en la habitación',phone:'Teléfono (WhatsApp)',lang:'Idioma',enter:'Entrar',badRoom:'Código QR no válido. Escanea de nuevo el código de tu habitación.',
+nHome:'Mi habitación',nOrders:'Pedidos',nTab:'Cuenta',nChat:'Chat con Katalin',nInfo:'Info',
+tMenu:'Comida y bebida',tMenuS:'Menú y precios',tLaundry:'Lavandería',tLaundryS:'Precio después del lavado',tRoom:'Para la habitación',tRoomS:'Toallas, papel, limpieza',tPre:'Pedir con antelación',tPreS:'Para mañana o una hora',tChat:'Chat con Katalin',tChatS:'Traducción automática',tInfo:'Info',tInfoS:'Wi‑Fi, cómo llegar, silencio',
+active:'En curso ahora',noActive:'No hay pedidos abiertos',seen:'Katalin lo ha visto ✓',notSeen:'Aún no visto',
+cat_food:'Comida',cat_drink:'Bebidas',cat_snack:'Snacks',cat_extra:'Extras',out:'Agotado',note:'Nota (opcional)',when:'¿Cuándo?',now:'Ahora',date:'Día',time:'Hora',send:'Enviar',total:'Total',
+preT:'Pedir con antelación',preP:'Elige día y hora – Katalin lo tendrá listo a esa hora.',laundryP:'Deja la ropa en la habitación o con Katalin. El precio se añade a tu cuenta después del lavado.',roomP:'¿Qué te llevamos?',
+cancel:'Cancelar',cancelLeft:'Cancelar ({s})',cancelled:'Pedido cancelado',cantCancel:'Ya no se puede cancelar – Katalin ya empezó.',
+by:'Pedido por: {n}',scheduled:'Para {d}',edited:'Total actualizado por Katalin (era {o})',
+tabT:'Cuenta de la habitación',tabP:'Comida, bebida, lavandería y extras – se pagan a Katalin, aparte del precio de la habitación.',toPay:'A pagar a Katalin',paid:'Pagado',pay_paid:'Pagado',pay_partial:'Pagado en parte',pay_owing:'Abierta',checkout:'Solicitar salida',checkoutSent:'Salida solicitada ✓ Katalin vendrá con la cuenta.',checkoutQ:'¿Enviar solicitud de salida? Katalin vendrá con la cuenta.',
+chatT:'Chat con Katalin',chatP:'Escribe en tu idioma – se traduce al húngaro automáticamente.',write:'Escribe un mensaje…',noMsgs:'Aún no hay mensajes.',orig:'Original',you:'Tú',
+infoT:'Info rápida',wifi:'Wi‑Fi',copy:'Copiar',copied:'Copiado',hot:'Agua caliente',quiet:'Horas de silencio',trash:'Basura',shop:'Panadería y súper',taxi:'Taxis y traslados',navT:'Cómo llegar al camping',interestT:'También me interesa…',interestSent:'Le dijimos a Katalin que te interesa {x} ✓',
+emT:'Emergencia',emP:'Mantén pulsado el botón 2 segundos para enviar.',emKey:'Perdí la llave / no puedo entrar',emUrgent:'Alerta urgente',hold:'Mantén…',emSent:'¡Enviado a Katalin! 🚨',callK:'Llamar a Katalin',callA:'Llamar a Aviel',
+sentOk:'Enviado ✓',offline:'No enviado – sin señal. Inténtalo de nuevo cuando tengas señal.',err:'Algo salió mal, inténtalo de nuevo.',chooseItem:'Elige al menos un producto.',
+iosT:'Añade la app a tu pantalla de inicio',iosP:'Para recibir avisos y abrirla con un toque:',ios1:'Toca el botón compartir ⬆︎ abajo en Safari',ios2:'Elige "Añadir a pantalla de inicio"',ios3:'Ábrela desde el icono de Ozora Camp',gotIt:'Entendido',install:'Instalar la app',installP:'Instala la app en tu pantalla de inicio.',inApp:'Abre este enlace en tu navegador (Safari / Chrome) para guardar la app.',
+removed:'La habitación se reinició o te quitaron. Escanea de nuevo el código de tu habitación.',staffSender:'Katalin',adminSender:'Aviel',sysSender:'Ozora Camp',unitRoom:'Habitación',unitCaravan:'Caravana'}};
+
+const K_TOKEN='oc_room_token',K_UNIT='oc_room_unit',K_STATE='oc_room_state',K_LANG='oc_room_lang',K_IOS='oc_ios_seen';
+let L='he';try{L=localStorage.getItem(K_LANG)||({he:'he',es:'es'}[(navigator.language||'').slice(0,2)]||'en')}catch(e){}
+const t=(k,v)=>{let s=(T[L]&&T[L][k])??T.en[k]??k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const q=new URLSearchParams(location.search);
+const urlUnit=q.get('r');
+let token=null,unit=null;try{token=localStorage.getItem(K_TOKEN);unit=localStorage.getItem(K_UNIT)}catch(e){}
+let S=null,view='home',deferredInstall=null,timer=null,knownStatus={},knownMsgs=0;
+try{S=JSON.parse(localStorage.getItem(K_STATE)||'null')}catch(e){}
+const $=id=>document.getElementById(id);
+
+function toast(msg,err){const el=$('toast');el.textContent=msg;el.className='toast'+(err?' err':'');el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,3500)}
+const isOffline=e=>!navigator.onLine||/fetch|network|Failed/i.test(String(e&&e.message||e));
+async function rpc(fn,args){if(!sb)throw new Error('network');const {data,error}=await sb.rpc(fn,args);if(error)throw error;return data}
+function unitLabel(u){if(!u)return'';const n=(u.name||'').replace(/[^\d]/g,'');return (u.type==='caravan'?t('unitCaravan'):t('unitRoom'))+' '+n}
+const fdt=s=>{const d=new Date(s);return d.toLocaleString(L==='he'?'he-IL':L==='es'?'es-ES':'en-GB',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})};
+const ftime=s=>new Date(s).toLocaleTimeString(L==='he'?'he-IL':'en-GB',{hour:'2-digit',minute:'2-digit'});
+
+/* ---------------- language ---------------- */
+function applyLang(){document.documentElement.lang=L;document.documentElement.dir=T[L].dir;document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L))}
+document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',async()=>{L=b.dataset.l;try{localStorage.setItem(K_LANG,L)}catch(e){}applyLang();render();if(token){try{await rpc('room_set_lang',{p_token:token,p_lang:L})}catch(e){}}}));
+
+/* ---------------- install help ---------------- */
+const ua=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|Telegram/i.test(ua);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;renderBanners()});
+function renderBanners(){
+  const b=[];
+  if(!token){$('banners').innerHTML='';return}
+  if(!navigator.onLine)b.push(`<div class="banner">📶 ${esc(t('offline'))}</div>`);
+  if(!standalone){
+    if(inApp)b.push(`<div class="banner">ℹ️ ${esc(t('inApp'))}</div>`);
+    else if(deferredInstall)b.push(`<div class="banner"><span style="flex:1">${esc(t('installP'))}</span><button class="btn b-sage b-sm" id="instBtn">${esc(t('install'))}</button></div>`);
+  }
+  $('banners').innerHTML=b.join('');
+  const ib=$('instBtn');if(ib)ib.onclick=async()=>{deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;renderBanners()};
+}
+function iosGuide(force){
+  if(!isIOS||standalone||inApp)return;
+  try{if(!force&&localStorage.getItem(K_IOS))return;localStorage.setItem(K_IOS,'1')}catch(e){}
+  sheet(t('iosT'),`<div class="card ios"><p style="margin:0">${esc(t('iosP'))}</p><ol><li>${esc(t('ios1'))}</li><li>${esc(t('ios2'))}</li><li>${esc(t('ios3'))}</li></ol></div><button class="btn b-sage" data-close style="margin-top:12px">${esc(t('gotIt'))}</button>`);
+}
+
+/* ---------------- sheet ---------------- */
+function sheet(title,html,onMount){
+  const root=$('sheetRoot');root.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div class="pane"><div class="hd"><h2 style="margin:0">${esc(title)}</h2><button class="x" data-close aria-label="close">×</button></div>${html}</div></div>`;
+  const ov=root.firstElementChild;ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]'))closeSheet()});
+  if(onMount)onMount(ov);
+}
+function closeSheet(){$('sheetRoot').innerHTML=''}
+
+/* ---------------- join ---------------- */
+function renderJoin(){
+  $('nav').hidden=true;
+  const ul=urlUnit?unitLabel({type:urlUnit[0]==='c'?'caravan':'room',name:urlUnit}):'';$('eye').textContent='Ozora Camp';$('hi').textContent=ul?t('joinT',{room:ul}):'Ozora Camp';$('sub').textContent='';
+  if(!urlUnit){$('app').innerHTML=`<div class="card"><p>${esc(t('badRoom'))}</p></div>`;return}
+  $('app').innerHTML=`<form class="card" id="jf" novalidate><p class="muted" style="margin:0 0 4px">${esc(t('joinP'))}</p>
+  <label class="field">${esc(t('name'))}<input class="in" name="name" autocomplete="name" maxlength="80" required></label>
+  <div class="two"><label class="field">${esc(t('people'))}<input class="in" name="people" type="number" min="1" max="12" value="2" inputmode="numeric"></label>
+  <label class="field">${esc(t('lang'))}<select class="in" name="lang"><option value="he">עברית</option><option value="en">English</option><option value="es">Español</option></select></label></div>
+  <label class="field">${esc(t('phone'))}<input class="in" name="phone" type="tel" autocomplete="tel" dir="ltr" maxlength="40" required></label>
+  <div id="jerr" class="small" style="color:var(--bad);margin-top:8px"></div>
+  <button class="btn b-sage" style="margin-top:12px">${esc(t('enter'))}</button></form>`;
+  const f=$('jf');f.lang.value=L;f.lang.onchange=()=>{L=f.lang.value;try{localStorage.setItem(K_LANG,L)}catch(e){}applyLang();renderJoin()};
+  f.addEventListener('submit',async e=>{e.preventDefault();const er=$('jerr');er.textContent='';
+    if(!f.name.value.trim()||f.phone.value.replace(/\D/g,'').length<6){er.textContent=t('fillJoin');return}
+    const btn=f.querySelector('button');btn.disabled=true;
+    try{const tok=await rpc('room_join',{p_unit:urlUnit,p_name:f.name.value.trim(),p_people:+f.people.value||1,p_phone:f.phone.value.trim(),p_lang:f.lang.value});
+      token=tok;unit=urlUnit;try{localStorage.setItem(K_TOKEN,tok);localStorage.setItem(K_UNIT,urlUnit)}catch(e){}
+      history.replaceState(null,'','room.html');await load();iosGuide();
+    }catch(x){er.textContent=isOffline(x)?t('offline'):(/bad room/.test(x.message)?t('badRoom'):t('err'));btn.disabled=false}
+  });
+}
+
+/* ---------------- data ---------------- */
+async function load(){
+  if(!token)return;
+  try{
+    const d=await rpc('room_state',{p_token:token});
+    if(!d||!d.ok){forget();toast(t('removed'),true);return}
+    notifyChanges(d);S=d;try{localStorage.setItem(K_STATE,JSON.stringify(d))}catch(e){}
+    if(d.me&&d.me.lang&&d.me.lang!==L&&!localStorage.getItem(K_LANG)){L=d.me.lang;applyLang()}
+  }catch(e){/* offline: keep cached state */}
+  render();renderBanners();
+}
+function forget(){token=null;S=null;try{localStorage.removeItem(K_TOKEN);localStorage.removeItem(K_STATE)}catch(e){}render()}
+function notifyChanges(d){
+  if(!S)return;
+  for(const o of d.orders||[]){const prev=knownStatus[o.id];if(prev&&prev!==o.status){toast(`${t('nOrders')}: ${STATUS[o.status][L]}`);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}}
+  const n=(d.messages||[]).filter(m=>m.sender!=='guest').length;if(n>knownMsgs&&knownMsgs>0&&view!=='chat'){toast('💬 '+t('staffSender'));try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}}
+}
+function remember(d){knownStatus={};for(const o of (d&&d.orders)||[])knownStatus[o.id]=o.status;knownMsgs=((d&&d.messages)||[]).filter(m=>m.sender!=='guest').length}
+
+/* ---------------- render ---------------- */
+const NAV=[['home','nHome'],['orders','nOrders'],['tab','nTab'],['chat','nChat'],['info','nInfo']];
+function render(){
+  applyLang();
+  if(!token||!S){renderJoin();return}
+  remember(S);
+  $('nav').hidden=false;
+  const unread=(S.messages||[]).filter(m=>m.sender!=='guest').length>Number(localStorage.getItem('oc_seen_msgs')||0);
+  $('nav').innerHTML=NAV.map(([k,lab])=>`<button data-v="${k}" ${view===k?'aria-current="page"':''}>${esc(t(lab))}${k==='chat'&&unread&&view!=='chat'?'<span class="dot"></span>':''}</button>`).join('');
+  $('nav').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();scrollTo({top:0})});
+  const others=(S.guests||[]).filter(g=>g.id!==S.me.id).map(g=>g.name);
+  $('eye').textContent=unitLabel(S.unit)+(others.length?' · '+[S.me.name,...others].join(', '):'');
+  $('hi').textContent=t('hi',{n:S.me.name});$('sub').textContent=t('sub');
+  ({home:vHome,orders:vOrders,tab:vTab,chat:vChat,info:vInfo})[view]();
+}
+const ICON={menu:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',laundry:'<rect x="3" y="2" width="18" height="20" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M7 6h.01M11 6h.01"/>',room:'<path d="M4 6h16M4 12h16M4 18h10"/>',pre:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'};
+const ic=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+
+function orderTitle(o){
+  if(o.kind==='menu')return (o.items||[]).map(i=>`${esc(itemName(i,L))} × ${i.qty}`).join(', ');
+  if(o.kind==='room')return (o.items||[]).map(i=>`${esc(itemName(i,L))}${i.qty>1?' × '+i.qty:''}`).join(', ');
+  if(o.kind==='interest')return esc(KIND.interest[L]+((INTEREST[o.subtype]||{})[L]||''));
+  if(o.kind==='emergency')return '🚨 '+esc((EMERG[o.subtype]||EMERG.urgent)[L]);
+  return esc(KIND[o.kind][L]);
+}
+const stepIdx={sent:1,in_progress:2,ready:3};
+function orderCard(o,withCancel){
+  const st=STATUS[o.status][L];
+  const age=(Date.now()-new Date(o.created_at).getTime())/1000;
+  const canCancel=withCancel&&o.status==='sent'&&o.kind!=='emergency'&&age<120;
+  const items=o.kind==='menu'?(o.items||[]).map(i=>`<div class="ln small ${i.out?'strike':''}"><span>${esc(itemName(i,L))} × ${i.qty}${i.out?' · '+esc(t('out')):''}</span><span class="num">${eur(i.eur*i.qty)}</span></div>`).join(''):'';
+  return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b style="font-weight:500">${o.kind==='menu'?esc(KIND.menu[L]):orderTitle(o)}</b><span class="tag st-${o.status}">${esc(st)}</span></div>
+  <div class="small muted">${ftime(o.created_at)} · ${esc(t('by',{n:o.by||''}))}${o.scheduled_for?' · '+esc(t('scheduled',{d:fdt(o.scheduled_for)})):''} · ${o.seen?esc(t('seen')):esc(t('notSeen'))}</div>
+  ${items}${o.note?`<div class="small" style="margin-top:4px">📝 ${esc(o.note)}</div>`:''}
+  ${(o.kind==='menu'||o.kind==='laundry')&&(+o.eur>0||+o.huf>0)?`<div class="ln" style="border:0"><span>${esc(t('total'))}</span><span class="num">${eur(o.eur)} · ${huf(o.huf)}</span></div>`:''}
+  ${o.edited?`<div class="small muted">${esc(t('edited',{o:eur(o.orig_eur)}))}</div>`:''}
+  ${['sent','in_progress','ready'].includes(o.status)&&o.kind!=='emergency'?`<div class="steps"><i class="${stepIdx[o.status]>=1?'on':''}"></i><i class="${stepIdx[o.status]>=2?'on':''}"></i><i class="${stepIdx[o.status]>=3?'on':''}"></i></div>`:''}
+  ${canCancel?`<button class="btn b-ghost b-sm" style="margin-top:8px" data-cancel="${o.id}" data-born="${o.created_at}">${esc(t('cancelLeft',{s:Math.max(0,Math.ceil(120-age))+'s'}))}</button>`:''}</div>`;
+}
+function bindCancel(root){root.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const ok=await rpc('room_cancel',{p_token:token,p_order:b.dataset.cancel});toast(ok?t('cancelled'):t('cantCancel'),!ok);await load()}catch(e){toast(isOffline(e)?t('offline'):t('err'),true);b.disabled=false}})}
+setInterval(()=>{document.querySelectorAll('[data-cancel]').forEach(b=>{const left=Math.ceil(120-(Date.now()-new Date(b.dataset.born).getTime())/1000);if(left<=0)b.remove();else b.textContent=t('cancelLeft',{s:left+'s'})})},1000);
+
+function vHome(){
+  const open=(S.orders||[]).filter(o=>['sent','in_progress'].includes(o.status)||(o.status==='ready'&&Date.now()-new Date(o.created_at)<3*3600e3)).slice(0,3);
+  $('app').innerHTML=`${open.length?open.map(o=>orderCard(o,true)).join(''):''}
+  <div class="tiles">
+    <button class="tile" data-a="menu"><span class="ic">${ic('menu')}</span><b>${esc(t('tMenu'))}</b><span>${esc(t('tMenuS'))}</span></button>
+    <button class="tile" data-a="laundry"><span class="ic">${ic('laundry')}</span><b>${esc(t('tLaundry'))}</b><span>${esc(t('tLaundryS'))}</span></button>
+    <button class="tile" data-a="room"><span class="ic">${ic('room')}</span><b>${esc(t('tRoom'))}</b><span>${esc(t('tRoomS'))}</span></button>
+    <button class="tile pre" data-a="pre"><span class="ic">${ic('pre')}</span><b>${esc(t('tPre'))}</b><span>${esc(t('tPreS'))}</span></button>
+    <button class="tile" data-a="chat"><span class="ic">${ic('chat')}</span><b>${esc(t('tChat'))}</b><span>${esc(t('tChatS'))}</span></button>
+    <button class="tile" data-a="info"><span class="ic">${ic('info')}</span><b>${esc(t('tInfo'))}</b><span>${esc(t('tInfoS'))}</span></button>
+  </div>
+  ${tabSummary(true)}
+  ${emergencyBox()}`;
+  $('app').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='menu')menuSheet(false);else if(a==='pre')menuSheet(true);else if(a==='laundry')laundrySheet();else if(a==='room')roomSheet();else{view=a;render();scrollTo({top:0})}});
+  bindCancel($('app'));bindEmergency();bindTab();
+}
+function vOrders(){
+  const list=(S.orders||[]);
+  $('app').innerHTML=list.length?list.map(o=>orderCard(o,true)).join(''):`<div class="card empty">${esc(t('noActive'))}</div>`;
+  bindCancel($('app'));
+}
+function totals(){
+  let e=0,h=0;for(const o of S.orders||[]){if(['cancelled','out_of_stock'].includes(o.status))continue;e+=+o.eur||0;h+=+o.huf||0}
+  let pe=0,ph=0;const rate=+(S.info&&S.info.huf_per_eur)||400;for(const p of S.payments||[]){if(p.currency==='EUR'){pe+=+p.amount}else{ph+=+p.amount}}
+  const paidEur=pe+ph/rate;const dueEur=Math.max(0,e-paidEur);return{e,h,pe,ph,dueEur,dueHuf:Math.round(dueEur*rate),rate}
+}
+function tabSummary(compact){
+  const x=totals();const ps=S.stay&&S.stay.pay_status;
+  const lines=(S.orders||[]).filter(o=>!['cancelled','out_of_stock'].includes(o.status)&&(+o.eur>0||+o.huf>0));
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(t('tabT'))}</h2><span class="tag ${ps==='paid'?'st-ready':ps==='partial'?'st-in_progress':'st-sent'}">${esc(t('pay_'+(ps||'owing')))}</span></div>
+  ${compact?'':`<p class="small muted" style="margin:4px 0 6px">${esc(t('tabP'))}</p>`}
+  ${(compact?lines.slice(0,4):lines).map(o=>`<div class="ln"><span>${o.kind==='menu'?(o.items||[]).filter(i=>!i.out).map(i=>esc(itemName(i,L))+' × '+i.qty).join(', '):orderTitle(o)}${compact?'':`<span class="small muted"> · ${esc(o.by||'')}</span>`}</span><span class="num">${eur(o.eur)}</span></div>`).join('')}
+  ${compact&&lines.length>4?`<div class="small muted">+${lines.length-4}</div>`:''}
+  ${(x.pe||x.ph)?`<div class="ln"><span>${esc(t('paid'))}</span><span class="num">−${x.pe?eur(x.pe):''}${x.pe&&x.ph?' + ':''}${x.ph?huf(x.ph):''}</span></div>`:''}
+  <div class="ln" style="font-size:17px;border:0"><b style="font-weight:500">${esc(t('toPay'))}</b><span class="num" style="font-size:18px">${eur(x.dueEur)} · ${huf(x.dueHuf)}</span></div>
+  ${S.stay&&S.stay.checkout_requested_at?`<div class="small" style="color:var(--ok)">${esc(t('checkoutSent'))}</div>`:`<button class="btn b-ghost" id="coBtn" style="margin-top:8px">${esc(t('checkout'))}</button>`}</div>`;
+}
+function bindTab(){const b=$('coBtn');if(b)b.onclick=async()=>{if(!confirm(t('checkoutQ')))return;await send('checkout',[],null,'',null)}}
+function vTab(){
+  $('app').innerHTML=tabSummary(false);bindTab();
+}
+function emergencyBox(){
+  const info=S.info||{};const kp=(info.katalin_phone||'').replace(/[^\d+]/g,''),ap=(info.aviel_phone||'').replace(/[^\d+]/g,'');
+  const last=(S.orders||[]).find(o=>o.kind==='emergency'&&Date.now()-new Date(o.created_at)<30*60e3);
+  return `<div class="em"><h2 style="margin:0">🚨 ${esc(t('emT'))}</h2><p class="small muted" style="margin:0">${esc(t('emP'))}</p>
+  ${last?`<div class="banner" style="background:var(--bad-bg);color:var(--bad)">${esc(t('emSent'))} · ${last.seen?esc(t('seen')):esc(t('notSeen'))}</div>`:''}
+  <input class="in" id="emNote" placeholder="${esc(t('note'))}" maxlength="300">
+  <button class="btn b-red hold" data-em="key"><span class="fill"></span><span>🔑 ${esc(t('emKey'))}</span></button>
+  <button class="btn b-red hold" data-em="urgent"><span class="fill"></span><span>⚠︎ ${esc(t('emUrgent'))}</span></button>
+  <div class="callrow">${kp?`<a class="btn b-ghost b-sm" style="width:100%" href="tel:${esc(kp)}">📞 Katalin</a>`:'<span></span>'}${ap?`<a class="btn b-ghost b-sm" style="width:100%" href="tel:+${esc(ap.replace(/^\+/,''))}">📞 Aviel</a>`:'<span></span>'}<a class="btn b-ghost b-sm" style="width:100%" href="tel:112">📞 112</a></div></div>`;
+}
+function bindEmergency(){
+  document.querySelectorAll('[data-em]').forEach(b=>{
+    let raf=null,start=0;const fill=b.querySelector('.fill');
+    const reset=()=>{cancelAnimationFrame(raf);raf=null;fill.style.transform='scaleX(0)'};
+    const step=()=>{const p=Math.min(1,(performance.now()-start)/2000);fill.style.transform=`scaleX(${p})`;if(p>=1){reset();fire(b.dataset.em)}else raf=requestAnimationFrame(step)};
+    b.addEventListener('pointerdown',e=>{e.preventDefault();start=performance.now();raf=requestAnimationFrame(step)});
+    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,reset));
+    b.addEventListener('contextmenu',e=>e.preventDefault());
+  });
+}
+async function fire(sub){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}const n=($('emNote')||{}).value||'';await send('emergency',[],null,n.trim(),sub,true)}
+
+/* ---------------- sending ---------------- */
+async function send(kind,items,when,note,subtype,silent){
+  let note_tr={};
+  if(note&&note.trim()){note_tr=await translateAll(note,L,['hu','he'])}
+  try{await rpc('room_order',{p_token:token,p_kind:kind,p_items:items||[],p_scheduled:when,p_note:note||null,p_note_tr:note_tr,p_subtype:subtype||null});
+    closeSheet();toast(kind==='emergency'?t('emSent'):t('sentOk'));await load();return true}
+  catch(e){toast(isOffline(e)?t('offline'):t('err'),true);return false}
+}
+function whenPicker(pre){
+  const d=new Date(Date.now()+864e5);const ymd=d.toISOString().slice(0,10);
+  return `<div class="field">${esc(t('when'))}</div>${pre?'':`<div class="chips" style="margin-top:4px"><button type="button" class="chip" aria-pressed="true" data-now>${esc(t('now'))}</button><button type="button" class="chip" aria-pressed="false" data-later>${esc(t('preT'))}</button></div>`}
+  <div class="two" data-when ${pre?'':'hidden'} style="margin-top:6px"><label class="field" style="margin:0">${esc(t('date'))}<input class="in" type="date" name="wd" value="${ymd}" min="${new Date().toISOString().slice(0,10)}"></label><label class="field" style="margin:0">${esc(t('time'))}<input class="in" type="time" name="wt" value="09:00"></label></div>`;
+}
+function bindWhen(ov){const n=ov.querySelector('[data-now]'),l=ov.querySelector('[data-later]'),w=ov.querySelector('[data-when]');if(n){n.onclick=()=>{n.setAttribute('aria-pressed','true');l.setAttribute('aria-pressed','false');w.hidden=true};l.onclick=()=>{l.setAttribute('aria-pressed','true');n.setAttribute('aria-pressed','false');w.hidden=false}}}
+function readWhen(ov){const w=ov.querySelector('[data-when]');if(!w||w.hidden)return null;const d=ov.querySelector('[name=wd]').value,tm=ov.querySelector('[name=wt]').value;if(!d)return null;return new Date(d+'T'+(tm||'09:00')).toISOString()}
+
+function menuSheet(pre){
+  const cats=['food','drink','snack','extra'];const qty={};
+  const menu=S.menu||[];
+  const html=`${pre?`<p class="small muted" style="margin:0 0 6px">${esc(t('preP'))}</p>`:''}
+  ${cats.map(c=>{const it=menu.filter(m=>m.category===c);if(!it.length)return'';return `<div class="card" style="margin-bottom:10px"><h3 style="margin-top:0">${esc(t('cat_'+c))}</h3>${it.map(m=>`<div class="mi ${m.available?'':'na'}"><div class="nm"><b>${esc(m[L]||m.en||m.he)}</b><span class="small muted num">${eur(m.eur)} · ${huf(m.huf)}</span>${m.available?'':` <span class="tag st-out_of_stock">${esc(t('out'))}</span>`}</div>${m.available?`<div class="qty"><button type="button" data-m="${m.id}" data-d="-1" aria-label="-">−</button><output id="q_${m.id}">0</output><button type="button" data-m="${m.id}" data-d="1" aria-label="+">+</button></div>`:''}</div>`).join('')}</div>`}).join('')}
+  <div class="card">${whenPicker(pre)}<label class="field">${esc(t('note'))}<textarea class="in" name="note" maxlength="1000"></textarea></label></div>
+  <div class="sum"><div class="ln" style="border:0"><b style="font-weight:500">${esc(t('total'))}</b><span class="num" id="mt">€0 · 0 Ft</span></div><button class="btn b-sage" id="ms">${esc(t('send'))}</button></div>`;
+  sheet(pre?t('preT'):t('tMenu'),html,ov=>{
+    bindWhen(ov);
+    const upd=()=>{let e=0,h=0;for(const id in qty){const m=menu.find(x=>x.id===id);if(m){e+=m.eur*qty[id];h+=m.huf*qty[id]}}ov.querySelector('#mt').textContent=`${eur(e)} · ${huf(h)}`};
+    ov.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const id=b.dataset.m;qty[id]=Math.max(0,Math.min(50,(qty[id]||0)+(+b.dataset.d)));if(!qty[id])delete qty[id];ov.querySelector('#q_'+id).textContent=qty[id]||0;upd()});
+    ov.querySelector('#ms').onclick=async e=>{const items=Object.entries(qty).map(([id,q])=>({id,qty:q}));if(!items.length){toast(t('chooseItem'),true);return}
+      e.target.disabled=true;const ok=await send('menu',items,pre?readWhen(ov)||readWhen(ov):readWhen(ov),ov.querySelector('[name=note]').value.trim(),null);if(!ok)e.target.disabled=false};
+  });
+}
+function laundrySheet(){
+  sheet(t('tLaundry'),`<div class="card"><p class="small muted" style="margin:0">${esc(t('laundryP'))}</p>${whenPicker(false)}<label class="field">${esc(t('note'))}<textarea class="in" name="note" maxlength="1000"></textarea></label></div><button class="btn b-sage" id="ls" style="margin-top:12px">${esc(t('send'))}</button>`,ov=>{
+    bindWhen(ov);ov.querySelector('#ls').onclick=async e=>{e.target.disabled=true;const ok=await send('laundry',[],readWhen(ov),ov.querySelector('[name=note]').value.trim(),null);if(!ok)e.target.disabled=false};
+  });
+}
+function roomSheet(){
+  const keys=['toilet_paper','towels','blanket','sheets','cleaning','other'];const qty={};
+  sheet(t('tRoom'),`<div class="card"><p class="small muted" style="margin:0 0 4px">${esc(t('roomP'))}</p>${keys.map(k=>`<div class="mi"><div class="nm"><b>${esc(ROOM_ITEMS[k][L])}</b></div><div class="qty"><button type="button" data-k="${k}" data-d="-1">−</button><output id="r_${k}">0</output><button type="button" data-k="${k}" data-d="1">+</button></div></div>`).join('')}</div>
+  <div class="card" style="margin-top:10px">${whenPicker(false)}<label class="field">${esc(t('note'))}<textarea class="in" name="note" maxlength="1000"></textarea></label></div><button class="btn b-sage" id="rs" style="margin-top:12px">${esc(t('send'))}</button>`,ov=>{
+    bindWhen(ov);
+    ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;qty[k]=Math.max(0,Math.min(20,(qty[k]||0)+(+b.dataset.d)));if(!qty[k])delete qty[k];ov.querySelector('#r_'+k).textContent=qty[k]||0});
+    ov.querySelector('#rs').onclick=async e=>{const items=Object.entries(qty).map(([key,q])=>({key,qty:q}));if(!items.length){toast(t('chooseItem'),true);return}e.target.disabled=true;const ok=await send('room',items,readWhen(ov),ov.querySelector('[name=note]').value.trim(),null);if(!ok)e.target.disabled=false};
+  });
+}
+
+/* ---------------- chat ---------------- */
+function vChat(){
+  const msgs=S.messages||[];try{localStorage.setItem('oc_seen_msgs',String(msgs.filter(m=>m.sender!=='guest').length))}catch(e){}
+  $('app').innerHTML=`<div class="card"><h2>${esc(t('chatT'))}</h2><p class="small muted" style="margin:0 0 8px">${esc(t('chatP'))}</p>
+  <div class="msgs" id="msgs">${msgs.length?msgs.map(m=>{
+    if(m.sender==='system')return `<div class="sys">${esc((m.tr&&m.tr[L])||m.body)}</div>`;
+    const mine=m.sender==='guest'&&m.by===S.me.name;const shown=(m.lang===L)?m.body:((m.tr&&m.tr[L])||m.body);
+    const who=m.sender==='staff'?t('staffSender'):m.sender==='admin'?t('adminSender'):(mine?t('you'):m.by);
+    return `<div class="m ${mine?'me':'them'}"><div class="who">${esc(who)} · ${ftime(m.created_at)}</div>${esc(shown)}${shown!==m.body?`<div class="o">${esc(t('orig'))}: ${esc(m.body)}</div>`:''}</div>`}).join(''):`<div class="empty">${esc(t('noMsgs'))}</div>`}</div>
+  <form class="compose" id="cf"><input class="in" name="msg" placeholder="${esc(t('write'))}" maxlength="2000" autocomplete="off"><button class="btn b-sage b-sm">${esc(t('send'))}</button></form></div>`;
+  const box=$('msgs');box.scrollTop=box.scrollHeight;
+  $('cf').addEventListener('submit',async e=>{e.preventDefault();const inp=e.target.msg;const txt=inp.value.trim();if(!txt)return;const b=e.target.querySelector('button');b.disabled=true;
+    const tr=await translateAll(txt,L,['hu','he','en','es']);
+    try{await rpc('room_message',{p_token:token,p_body:txt,p_lang:L,p_tr:tr});inp.value='';await load()}catch(x){toast(isOffline(x)?t('offline'):t('err'),true)}b.disabled=false});
+}
+
+/* ---------------- info ---------------- */
+function vInfo(){
+  const i=S.info||{};const tx=i.text||{};
+  const nav=`https://www.waze.com/ul?ll=${OC.CAMP.lat}%2C${OC.CAMP.lng}&navigate=yes`,gm=`https://www.google.com/maps/dir/?api=1&destination=${OC.CAMP.lat},${OC.CAMP.lng}`;
+  $('app').innerHTML=`<div class="card"><h2>${esc(t('infoT'))}</h2>
+  ${i.wifi_name?`<div class="wifi"><div><b style="font-weight:500">${esc(t('wifi'))}:</b> <span class="num">${esc(i.wifi_name)}</span><br><span class="small muted num">${esc(i.wifi_pass||'')}</span></div>${i.wifi_pass?`<button class="btn b-ghost b-sm" id="cp">${esc(t('copy'))}</button>`:''}</div>`:''}
+  <div class="info">${[['hot','hot_water'],['quiet','quiet'],['trash','trash'],['shop','shop'],['taxi','taxi']].filter(([,k])=>tx[k]).map(([lab,k])=>`<div class="ln" style="display:block"><b style="font-weight:500;display:block">${esc(t(lab))}</b><span class="muted">${esc(tx[k])}</span></div>`).join('')}</div></div>
+  <div class="card"><h2>${esc(t('navT'))}</h2><div class="two"><a class="btn b-sage" href="${nav}" target="_blank" rel="noopener">Waze</a><a class="btn b-ghost" href="${gm}" target="_blank" rel="noopener">Google Maps</a></div></div>
+  <div class="card"><h2>${esc(t('interestT'))}</h2><div class="chips">${Object.keys(INTEREST).map(k=>`<button class="chip" data-int="${k}">${esc(INTEREST[k][L])}</button>`).join('')}</div></div>`;
+  const cp=$('cp');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(i.wifi_pass);cp.textContent=t('copied')}catch(e){}};
+  $('app').querySelectorAll('[data-int]').forEach(b=>b.onclick=async()=>{b.disabled=true;if(await send('interest',[],null,'',b.dataset.int))toast(t('interestSent',{x:INTEREST[b.dataset.int][L]}));b.disabled=false});
+}
+
+/* ---------------- start ---------------- */
+if(urlUnit&&unit&&urlUnit!==unit){token=null;S=null;try{localStorage.removeItem(K_TOKEN);localStorage.removeItem(K_STATE)}catch(e){}}
+if(urlUnit&&token){history.replaceState(null,'','room.html')}
+applyLang();render();load();
+function tick(){if(document.visibilityState==='visible'&&token)load()}
+timer=setInterval(tick,8000);
+document.addEventListener('visibilitychange',tick);
+addEventListener('online',()=>{renderBanners();load()});addEventListener('offline',renderBanners);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('room-sw.js').catch(()=>{});
+</script>
+</body>
+</html>

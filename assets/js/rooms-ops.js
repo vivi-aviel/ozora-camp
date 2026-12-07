@@ -1,0 +1,420 @@
+/* Rooms app – operations screen. Used by staff.html (Katalin, Hungarian) and admin/rooms.html (Aviel, Hebrew).
+   window.OPS_MODE = 'staff' | 'admin' must be set before this file loads. */
+(function () {
+  const MODE = window.OPS_MODE || 'staff';
+  const ADMIN = MODE === 'admin';
+  const LG = ADMIN ? 'he' : 'hu';
+  const { sb, esc, eur, huf, itemName, STATUS, KIND, ROOM_ITEMS, INTEREST, EMERG, sysTr, translateAll, chime, siren, unlockAudio } = OC;
+  const UNITS = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'c1', 'c2'];
+  const ESCALATE_MS = 3 * 60 * 1000;
+
+  const T = {
+    hu: {
+      title: 'Ozora Camp – Katalin', login: 'Belépés', email: 'E-mail', pw: 'Jelszó', badLogin: 'Hibás e-mail vagy jelszó.', notStaff: 'Ehhez a fiókhoz nincs hozzáférés.', logout: 'Kilépés',
+      tOrders: 'Rendelések', tPre: 'Előrendelések', tChat: 'Üzenetek', tRooms: 'Szobák', tMenu: 'Étlap',
+      soundOn: '🔔 Koppints ide a hang és az értesítések bekapcsolásához', awake: 'Képernyő ébren', noOrders: 'Nincs nyitott rendelés.', noPre: 'Nincs előrendelés.',
+      room: '{n}. szoba', caravan: '{n}. lakókocsi', seenBtn: '👁 Láttam', progress: 'Folyamatban', ready: 'Kész ✓', outBtn: 'Elfogyott', backIn: 'Újra van',
+      editTotal: 'Összeg módosítása', laundryPrice: 'Mosás ára', priceEur: 'Ár (€)', priceHuf: 'Ár (Ft)', save: 'Mentés', cancel: 'Mégse', origWas: 'eredeti: {o}',
+      note: 'Megjegyzés', origNote: 'eredeti', for: 'Mikorra', ordered: 'Rendelte', phone: 'Telefon', total: 'Összesen',
+      chatPh: 'Írj üzenetet…', send: 'Küldés', quick: ['Máris viszem! 👍', '10 perc és kész.', 'Rendben ✓', 'Sajnos ez most nincs.', 'Hamarosan ott vagyok.'],
+      guests: 'Vendégek', bill: 'Számla', toPay: 'Fizetendő', paidLbl: 'Fizetve', payStatus: 'Fizetés', pay_owing: 'Tartozik', pay_partial: 'Részben fizetve', pay_paid: 'Fizetve',
+      addPay: 'Befizetés rögzítése', amount: 'Összeg', currency: 'Pénznem', method: 'Mód', cash: 'Készpénz', card: 'Kártya', transfer: 'Átutalás', checkoutReq: 'Kijelentkezést kért',
+      empty: 'Üres', available: 'Elérhető', soldOut: 'Elfogyott', emergency: 'VÉSZHELYZET', emAck: 'Láttam – megyek', newGuest: 'Új vendég', chatWith: 'Beszélgetés',
+      saved: 'Mentve ✓', err: 'Hiba történt, próbáld újra.', none: '—', by: 'Feladó', staffName: 'Katalin', adminName: 'Aviel', sysName: 'Rendszer', today: 'Ma', tomorrow: 'Holnap', edited: 'módosítva'
+    },
+    he: {
+      title: 'Ozora Camp – חדרים', login: 'כניסה', email: 'מייל', pw: 'סיסמה', badLogin: 'המייל או הסיסמה שגויים.', notStaff: 'לחשבון הזה אין הרשאה.', logout: 'יציאה',
+      tOrders: 'הזמנות', tPre: 'הזמנות מראש', tChat: 'שיחות', tRooms: 'חדרים', tMenu: 'תפריט', tSettings: 'הגדרות', tQR: 'קודי QR',
+      soundOn: '🔔 לחצו כאן כדי להפעיל צליל והתראות', awake: 'מסך ער', noOrders: 'אין הזמנות פתוחות.', noPre: 'אין הזמנות מראש.',
+      room: 'חדר {n}', caravan: 'קרוואן {n}', seenBtn: '👁 ראיתי', progress: 'בטיפול', ready: 'מוכן ✓', outBtn: 'אזל', backIn: 'חזר למלאי',
+      editTotal: 'שינוי סכום', laundryPrice: 'מחיר כביסה', priceEur: 'מחיר (€)', priceHuf: 'מחיר (Ft)', save: 'שמירה', cancel: 'ביטול', origWas: 'מקורי: {o}',
+      note: 'הערה', origNote: 'מקור', for: 'לזמן', ordered: 'הזמין/ה', phone: 'טלפון', total: 'סה״כ',
+      chatPh: 'כתבו הודעה…', send: 'שליחה', quick: ['אני בודק ✓', 'בסדר גמור ✓', 'קטלין בדרך'],
+      guests: 'אורחים', bill: 'חשבון', toPay: 'לתשלום', paidLbl: 'שולם', payStatus: 'תשלום', pay_owing: 'חייב', pay_partial: 'חלקי', pay_paid: 'שולם',
+      addPay: 'רישום תשלום', amount: 'סכום', currency: 'מטבע', method: 'אמצעי', cash: 'מזומן', card: 'כרטיס', transfer: 'העברה', checkoutReq: 'ביקשו צ׳ק־אאוט',
+      empty: 'פנוי', available: 'זמין', soldOut: 'אזל', emergency: 'חירום', emAck: 'ראיתי', newGuest: 'אורח חדש התחבר', chatWith: 'שיחה',
+      saved: 'נשמר ✓', err: 'משהו השתבש, נסו שוב.', none: '—', by: 'שולח', staffName: 'קטלין', adminName: 'אביאל', sysName: 'מערכת', today: 'היום', tomorrow: 'מחר', edited: 'שונה',
+      okGuest: 'תקין', removeGuest: 'מחיקה', removeQ: 'להוציא את {n} מהחדר?', reset: 'איפוס חדר', resetQ: 'לאפס את {r}? כל האורחים יוצאו מהחדר. ההיסטוריה נשמרת בארכיון.',
+      escalated: '🚨 קטלין לא אישרה כבר {m} דק׳!', lateT: '{n} הזמנות מחכות יותר מ־15 דק׳ וקטלין עוד לא ראתה', notSeenYet: 'קטלין עוד לא ראתה', seenBy: 'קטלין ראתה ✓', callK: 'התקשר לקטלין', callG: 'התקשר לאורח',
+      menuT: 'ניהול תפריט', addItem: 'פריט חדש', cat: 'קטגוריה', cat_food: 'אוכל', cat_drink: 'שתייה', cat_snack: 'חטיפים', cat_extra: 'אקסטרות', nameHe: 'שם בעברית', nameEn: 'אנגלית', nameEs: 'ספרדית', nameHu: 'הונגרית', autoTr: 'תרגום אוטומטי מעברית', activeLbl: 'מוצג בתפריט', del: 'הסתרה',
+      infoT: 'מידע לאורחים', kPhone: 'טלפון קטלין', aPhone: 'טלפון אביאל', rate: 'שער: פורינט ליורו', wifiName: 'שם Wi‑Fi', wifiPass: 'סיסמת Wi‑Fi', hot_water: 'מים חמים', quiet: 'שעות שקט', trash: 'פחים', shop: 'מאפייה וסופר', taxi: 'מוניות והסעות', langHe: 'עברית', langEn: 'English', langEs: 'Español',
+      qrT: 'קודי QR לחדרים', qrP: 'הדפיסו ותלו בכל חדר. האורח סורק עם המצלמה, כותב שם וטלפון ונכנס.', print: 'הדפסה', archive: 'ארכיון'
+    }
+  };
+  const t = (k, v) => { let s = (T[LG][k] ?? T.hu[k] ?? k); if (v && typeof s === 'string') for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
+  const unitName = id => { const n = (id || '').replace(/\D/g, ''); return id && id[0] === 'c' ? t('caravan', { n }) : t('room', { n }); };
+  const $ = id => document.getElementById(id);
+
+  let D = { stays: [], guests: [], orders: [], messages: [], payments: [], menu: [], info: {} };
+  const lateNotified = new Set(); let view = 'orders', chatStay = null, soundOk = false, wake = null, lastSeen = { orders: null, msgs: null, guests: null }, sirenTimer = null, booted = false;
+
+  /* ---------- UI shell ---------- */
+  function toast(m, err) { const el = $('toast'); el.textContent = m; el.className = 'toast' + (err ? ' err' : ''); el.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => el.hidden = true, 3200); }
+  function modal(title, html, onMount) {
+    const r = $('modal'); r.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="pane"><div class="hd"><h2 style="margin:0">${esc(title)}</h2><button class="x" data-close aria-label="close">×</button></div>${html}</div></div>`;
+    const ov = r.firstElementChild; ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-close]')) r.innerHTML = ''; }); if (onMount) onMount(ov);
+  }
+  const closeModal = () => $('modal').innerHTML = '';
+
+  /* ---------- auth ---------- */
+  async function boot() {
+    document.title = t('title');
+    if (!sb) { $('app').innerHTML = '<div class="card">Offline</div>'; return; }
+    const { data } = await sb.auth.getSession();
+    if (!data.session) return loginView();
+    const { data: ok } = await sb.rpc(ADMIN ? 'is_admin' : 'is_staff');
+    if (!ok) { await sb.auth.signOut(); return loginView(t('notStaff')); }
+    start();
+  }
+  function loginView(msg) {
+    $('nav').hidden = true;
+    $('app').innerHTML = `<form class="card" id="lf" style="max-width:420px;margin:0 auto"><h2>${esc(t('login'))}</h2>
+      <label class="field">${esc(t('email'))}<input class="in" name="email" type="email" autocomplete="username" dir="ltr" required></label>
+      <label class="field">${esc(t('pw'))}<input class="in" name="pw" type="password" autocomplete="current-password" dir="ltr" required></label>
+      <div class="small" style="color:var(--bad);margin-top:8px" id="lerr">${esc(msg || '')}</div><button class="btn b-sage" style="margin-top:12px">${esc(t('login'))}</button></form>`;
+    $('lf').addEventListener('submit', async e => {
+      e.preventDefault(); const f = e.target; const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.pw.value });
+      if (error) { $('lerr').textContent = t('badLogin'); return; } boot();
+    });
+  }
+
+  /* ---------- data ---------- */
+  async function load() {
+    const { data: stays } = await sb.from('room_stays').select('*').is('ended_at', null);
+    const ids = (stays || []).map(s => s.id); const inIds = ids.length ? ids : ['00000000-0000-0000-0000-000000000000'];
+    const [g, o, m, p, mn, st] = await Promise.all([
+      sb.from('room_guests').select('*').in('stay_id', inIds).order('created_at'),
+      sb.from('room_orders').select('*').in('stay_id', inIds).order('created_at', { ascending: false }),
+      sb.from('room_messages').select('*').in('stay_id', inIds).order('created_at'),
+      sb.from('room_payments').select('*').in('stay_id', inIds).order('created_at'),
+      ADMIN ? sb.from('menu_items').select('*').order('category').order('sort').order('name_he') : sb.from('menu_items').select('*').eq('active', true).order('category').order('sort'),
+      sb.from('app_settings').select('value').eq('key', 'room_info').maybeSingle()
+    ]);
+    D = { stays: stays || [], guests: g.data || [], orders: o.data || [], messages: m.data || [], payments: p.data || [], menu: mn.data || [], info: (st.data && st.data.value) || {} };
+    alerts(); render();
+  }
+  let reloadT = null; const reload = () => { clearTimeout(reloadT); reloadT = setTimeout(load, 250); };
+
+  /* ---------- alerts: sound, vibration, system notification ---------- */
+  function notify(title, body, urgent) {
+    try { navigator.vibrate && navigator.vibrate(urgent ? [400, 150, 400, 150, 400] : [150, 80, 150]); } catch (e) { }
+    if (soundOk) urgent ? siren() : chime();
+    if (document.visibilityState !== 'visible' && 'Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) {
+      navigator.serviceWorker.ready.then(r => r.showNotification(title, { body, tag: urgent ? 'em' : 'oc' + Date.now(), renotify: true, requireInteraction: !!urgent, vibrate: urgent ? [400, 150, 400, 150, 400] : [150, 80, 150], icon: (ADMIN ? '../' : '') + 'assets/icons/icon-192.png', data: { url: location.href } })).catch(() => { });
+    }
+  }
+  function alerts() {
+    const ordersNow = new Set(D.orders.map(o => o.id)), msgsNow = new Set(D.messages.filter(m => m.sender === 'guest').map(m => m.id)), guestsNow = new Set(D.guests.map(g => g.id));
+    if (booted) {
+      for (const o of D.orders) if (!lastSeen.orders.has(o.id)) {
+        const em = o.kind === 'emergency';
+        if (!ADMIN || em) notify(em ? '🚨 ' + t('emergency') + ' – ' + unitName(o.unit_id) : unitName(o.unit_id) + ': ' + orderTitle(o), em ? (EMERG[o.subtype] || EMERG.urgent)[LG] : (o.note_tr && o.note_tr[LG]) || o.note || '', em);
+      }
+      for (const m of D.messages) if (m.sender === 'guest' && !lastSeen.msgs.has(m.id)) notify('💬 ' + unitName(m.unit_id), (m.tr && m.tr[LG]) || m.body);
+      if (ADMIN) for (const g of D.guests) if (!lastSeen.guests.has(g.id)) notify('👤 ' + t('newGuest') + ' – ' + unitName(g.unit_id), g.name + ' · ' + g.phone);
+    }
+    if (ADMIN) for (const o of D.orders) if (o.kind !== 'emergency' && o.status === 'sent' && !o.seen_at && Date.now() - new Date(o.created_at) > 15 * 60e3 && !lateNotified.has(o.id)) { lateNotified.add(o.id); if (booted) notify('⏱ ' + unitName(o.unit_id), orderTitle(o)); }
+    for (const o of D.orders) if (o.kind === 'emergency' && !o.seen_at && Date.now() - new Date(o.created_at) > ESCALATE_MS && ADMIN && !lateNotified.has('e' + o.id)) { lateNotified.add('e' + o.id); notify('🚨 ' + t('emergency') + ' – ' + unitName(o.unit_id), t('notSeenYet'), true); }
+    lastSeen = { orders: ordersNow, msgs: msgsNow, guests: guestsNow }; booted = true;
+    loopSiren();
+  }
+  function pendingEmergencies() {
+    return D.orders.filter(o => o.kind === 'emergency' && !o.seen_at && o.status !== 'cancelled' && (!ADMIN || Date.now() - new Date(o.created_at) > ESCALATE_MS));
+  }
+  function loopSiren() {
+    clearInterval(sirenTimer);
+    if (pendingEmergencies().length) sirenTimer = setInterval(() => { if (!pendingEmergencies().length) return clearInterval(sirenTimer); if (soundOk) siren(); try { navigator.vibrate && navigator.vibrate([400, 150, 400]); } catch (e) { } render(); }, 5000);
+  }
+
+  /* ---------- helpers ---------- */
+  const guestById = id => D.guests.find(g => g.id === id);
+  const stayById = id => D.stays.find(s => s.id === id);
+  const fTime = s => new Date(s).toLocaleTimeString(LG === 'he' ? 'he-IL' : 'hu-HU', { hour: '2-digit', minute: '2-digit' });
+  function fWhen(s) {
+    const d = new Date(s), n = new Date(); const day = d.toDateString() === n.toDateString() ? t('today') : (new Date(n.getTime() + 864e5).toDateString() === d.toDateString() ? t('tomorrow') : d.toLocaleDateString(LG === 'he' ? 'he-IL' : 'hu-HU', { weekday: 'short', day: 'numeric', month: 'numeric' }));
+    return day + ' ' + fTime(s);
+  }
+  function orderTitle(o) {
+    if (o.kind === 'menu') return (o.items || []).filter(i => !i.out).map(i => itemName(i, LG) + ' × ' + i.qty).join(', ');
+    if (o.kind === 'room') return (o.items || []).map(i => itemName(i, LG) + (i.qty > 1 ? ' × ' + i.qty : '')).join(', ');
+    if (o.kind === 'interest') return KIND.interest[LG] + ((INTEREST[o.subtype] || {})[LG] || '');
+    if (o.kind === 'emergency') return (EMERG[o.subtype] || EMERG.urgent)[LG];
+    return KIND[o.kind][LG];
+  }
+  const noteText = o => o.note ? ((o.note_tr && o.note_tr[LG]) || o.note) : '';
+  function totals(stayId) {
+    let e = 0, h = 0; for (const o of D.orders) { if (o.stay_id !== stayId || ['cancelled', 'out_of_stock'].includes(o.status)) continue; e += +o.total_eur || 0; h += +o.total_huf || 0; }
+    let pe = 0, ph = 0; for (const p of D.payments) { if (p.stay_id !== stayId) continue; if (p.currency === 'EUR') pe += +p.amount; else ph += +p.amount; }
+    const rate = +D.info.huf_per_eur || 400; const due = Math.max(0, e - pe - ph / rate); return { e, h, pe, ph, due, dueHuf: Math.round(due * rate) };
+  }
+  async function upd(table, id, patch) { const { error } = await sb.from(table).update(patch).eq('id', id); if (error) { toast(t('err'), true); throw error; } }
+  async function sysMsg(o, key, vars) {
+    const tr = sysTr(key, vars); await sb.from('room_messages').insert({ stay_id: o.stay_id, unit_id: o.unit_id, sender: 'system', lang: 'hu', body: tr.hu, tr });
+  }
+
+  /* ---------- render ---------- */
+  function navItems() {
+    const n = [['orders', t('tOrders')], ['pre', t('tPre')], ['chat', t('tChat')], ['rooms', t('tRooms')], ['menu', t('tMenu')]];
+    if (ADMIN) n.push(['settings', t('tSettings')], ['qr', t('tQR')]);
+    return n;
+  }
+  function render() {
+    const nav = $('nav'); nav.hidden = false;
+    const preCount = D.orders.filter(o => o.scheduled_for && ['sent', 'in_progress'].includes(o.status)).length;
+    const newMsgs = D.messages.filter(m => m.sender === 'guest' && Date.now() - new Date(m.created_at) < 15 * 60e3).length;
+    nav.innerHTML = navItems().map(([k, l]) => `<button data-v="${k}" ${view === k ? 'aria-current="page"' : ''}>${esc(l)}${k === 'pre' && preCount ? ` <span class="cnt">${preCount}</span>` : ''}${k === 'chat' && newMsgs ? ` <span class="cnt">${newMsgs}</span>` : ''}</button>`).join('');
+    nav.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; render(); scrollTo({ top: 0 }); });
+    $('sub').textContent = D.stays.length + ' / ' + UNITS.length + ' · ' + new Date().toLocaleDateString(LG === 'he' ? 'he-IL' : 'hu-HU', { weekday: 'long', day: 'numeric', month: 'long' });
+    let top = '';
+    if (!soundOk) top += `<button class="banner" id="soundBtn" style="width:100%;border:0;text-align:start">${esc(t('soundOn'))}</button>`;
+    top += emergencyBanner() + (ADMIN ? newGuestBanner() + lateBanner() : '');
+    const views = { orders: vOrders, pre: vPre, chat: vChat, rooms: vRooms, menu: ADMIN ? vMenuAdmin : vMenu, settings: vSettings, qr: vQR };
+    $('app').innerHTML = top + '<div id="v"></div>';
+    views[view]($('v'));
+    const sbn = $('soundBtn'); if (sbn) sbn.onclick = enableSound;
+    bindEmergency();
+    if (ADMIN) bindNewGuest();
+  }
+  function emergencyBanner() {
+    const list = D.orders.filter(o => o.kind === 'emergency' && o.status !== 'cancelled' && (!o.seen_at || Date.now() - new Date(o.created_at) < 20 * 60e3));
+    return list.map(o => {
+      const g = guestById(o.guest_id) || {}; const mins = Math.floor((Date.now() - new Date(o.created_at)) / 60000);
+      const esc8 = ADMIN && !o.seen_at && Date.now() - new Date(o.created_at) > ESCALATE_MS;
+      const kp = (D.info.katalin_phone || '').replace(/[^\d+]/g, '');
+      return `<div class="alert ${o.seen_at ? 'acked' : ''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>🚨 ${esc(t('emergency'))} · ${esc(unitName(o.unit_id))}</b><span class="small">${fTime(o.created_at)}</span></div>
+      <div>${esc((EMERG[o.subtype] || EMERG.urgent)[LG])} · ${esc(g.name || '')}</div>
+      ${ADMIN ? `<div class="small">${o.seen_at ? esc(t('seenBy')) : esc(esc8 ? t('escalated', { m: mins }) : t('notSeenYet'))}</div>` : ''}
+      <div class="bt">${!o.seen_at ? `<button class="btn" data-ack="${o.id}">${esc(t('emAck'))}</button>` : ''}${g.phone ? `<a class="btn" href="tel:${esc(g.phone.replace(/[^\d+]/g, ''))}">📞 ${esc(ADMIN ? t('callG') : g.name)}</a>` : ''}${ADMIN && kp ? `<a class="btn" href="tel:${esc(kp)}">📞 ${esc(t('callK'))}</a>` : ''}</div></div>`;
+    }).join('');
+  }
+  function bindEmergency() { document.querySelectorAll('[data-ack]').forEach(b => b.onclick = async () => { b.disabled = true; await upd('room_orders', b.dataset.ack, { seen_at: new Date().toISOString(), status: 'in_progress', updated_at: new Date().toISOString() }); load(); }); }
+  function lateBanner() {
+    const late = D.orders.filter(o => o.kind !== 'emergency' && o.status === 'sent' && !o.seen_at && Date.now() - new Date(o.created_at) > 15 * 60e3);
+    return late.length ? `<div class="banner" style="background:var(--bad-bg);color:var(--bad)">⏱ ${esc(t('lateT', { n: late.length }))}: ${late.map(o => esc(unitName(o.unit_id)) + ' · ' + esc(orderTitle(o))).join(' | ')}</div>` : '';
+  }
+  function newGuestBanner() {
+    return D.guests.filter(g => !g.seen_by_admin && !g.removed).map(g => `<div class="banner" style="justify-content:space-between;flex-wrap:wrap"><span>👤 ${esc(t('newGuest'))}: <b style="font-weight:500">${esc(g.name)}</b> · ${esc(unitName(g.unit_id))} · <span class="num">${esc(g.phone)}</span> · ${g.people}</span><span style="display:flex;gap:6px"><button class="btn b-sage b-sm" data-gok="${g.id}">${esc(t('okGuest'))}</button><button class="btn b-red b-sm" data-gdel="${g.id}" data-n="${esc(g.name)}">${esc(t('removeGuest'))}</button></span></div>`).join('');
+  }
+  function bindNewGuest() {
+    document.querySelectorAll('[data-gok]').forEach(b => b.onclick = async () => { await upd('room_guests', b.dataset.gok, { seen_by_admin: true }); load(); });
+    document.querySelectorAll('[data-gdel]').forEach(b => b.onclick = async () => { if (!confirm(t('removeQ', { n: b.dataset.n }))) return; await upd('room_guests', b.dataset.gdel, { removed: true, seen_by_admin: true }); load(); });
+  }
+
+  /* ---------- order card ---------- */
+  function orderCard(o) {
+    const g = guestById(o.guest_id) || {}; const st = stayById(o.stay_id);
+    const items = o.kind === 'menu' ? (o.items || []).map((i, idx) => `<div class="ln ${i.out ? 'strike' : ''}"><span>${esc(itemName(i, LG))} × <b>${i.qty}</b></span><span style="display:flex;gap:6px;align-items:center"><span class="num">${eur(i.eur * i.qty)}</span>${!i.out && ['sent', 'in_progress'].includes(o.status) ? `<button class="btn b-ghost b-xs" data-out="${o.id}" data-i="${idx}">${esc(t('outBtn'))}</button>` : ''}</span></div>`).join('') : '';
+    const nt = noteText(o);
+    const done = ['ready', 'cancelled', 'out_of_stock'].includes(o.status);
+    return `<div class="card order ${o.kind === 'emergency' ? 'em' : ''} ${o.scheduled_for ? 'pre' : ''}">
+      <div class="oh"><span class="rn">${esc((o.unit_id || '').replace(/\D/g, ''))}</span><div style="flex:1"><b style="font-weight:500">${esc(unitName(o.unit_id))} · ${esc(KIND[o.kind][LG])}</b><div class="small muted">${fTime(o.created_at)} · ${esc(g.name || '')}${g.phone ? ` · <a class="num" href="tel:${esc(g.phone.replace(/[^\d+]/g, ''))}">${esc(g.phone)}</a>` : ''}</div></div><span class="tag st-${o.status}">${esc(STATUS[o.status][LG])}</span></div>
+      ${o.scheduled_for ? `<div class="when">⏰ ${esc(t('for'))}: <b>${esc(fWhen(o.scheduled_for))}</b></div>` : ''}
+      ${o.kind === 'menu' ? items : `<div class="big">${esc(orderTitle(o))}</div>`}
+      ${nt ? `<div class="note">📝 ${esc(nt)}${nt !== o.note ? `<div class="small muted">${esc(t('origNote'))}: ${esc(o.note)}</div>` : ''}</div>` : ''}
+      ${(o.kind === 'menu' || o.kind === 'laundry') && (+o.total_eur || +o.total_huf) ? `<div class="ln" style="border:0;font-size:17px"><b style="font-weight:500">${esc(t('total'))}</b><span class="num">${eur(o.total_eur)} · ${huf(o.total_huf)}${o.edited_by_staff ? ` <span class="small muted">(${esc(t('origWas', { o: eur(o.orig_total_eur) }))})</span>` : ''}</span></div>` : ''}
+      ${st && st.checkout_requested_at && o.kind === 'checkout' ? `<div class="small muted">${esc(t('toPay'))}: <b class="num">${eur(totals(st.id).due)} · ${huf(totals(st.id).dueHuf)}</b></div>` : ''}
+      ${!done ? `<div class="acts">${!o.seen_at ? `<button class="btn b-ghost" data-st="${o.id}" data-s="seen">${esc(t('seenBtn'))}</button>` : ''}${o.status === 'sent' ? `<button class="btn b-amber" data-st="${o.id}" data-s="in_progress">${esc(t('progress'))}</button>` : ''}
+        ${o.kind === 'laundry' ? `<button class="btn b-sage" data-price="${o.id}">${esc(t('laundryPrice'))}</button>` : `<button class="btn b-sage" data-st="${o.id}" data-s="ready">${esc(t('ready'))}</button>`}
+        ${o.kind === 'menu' ? `<button class="btn b-ghost" data-price="${o.id}">${esc(t('editTotal'))}</button>` : ''}</div>` : ''}
+    </div>`;
+  }
+  function bindOrders(root) {
+    root.querySelectorAll('[data-st]').forEach(b => b.onclick = async () => {
+      b.disabled = true; const o = D.orders.find(x => x.id === b.dataset.st); const now = new Date().toISOString();
+      const patch = { seen_at: o.seen_at || now, updated_at: now }; if (b.dataset.s !== 'seen') patch.status = b.dataset.s;
+      await upd('room_orders', o.id, patch); load();
+    });
+    root.querySelectorAll('[data-out]').forEach(b => b.onclick = async () => {
+      b.disabled = true; const o = D.orders.find(x => x.id === b.dataset.out); const items = JSON.parse(JSON.stringify(o.items)); const it = items[+b.dataset.i]; it.out = true;
+      const live = items.filter(i => !i.out); const e = live.reduce((s, i) => s + i.eur * i.qty, 0), h = live.reduce((s, i) => s + i.huf * i.qty, 0);
+      await upd('room_orders', o.id, { items, total_eur: e, total_huf: h, status: live.length ? o.status : 'out_of_stock', seen_at: o.seen_at || new Date().toISOString(), updated_at: new Date().toISOString() });
+      if (it.id) await sb.from('menu_items').update({ available: false }).eq('id', it.id);
+      const names = {}; for (const l of ['he', 'en', 'es', 'hu']) names[l] = it[l] || it.en || it.he;
+      const tr = {}; for (const l of ['he', 'en', 'es', 'hu']) tr[l] = OC.fill(OC.SYS.out[l], { item: names[l] });
+      await sb.from('room_messages').insert({ stay_id: o.stay_id, unit_id: o.unit_id, sender: 'system', lang: 'hu', body: tr.hu, tr });
+      toast(t('saved')); load();
+    });
+    root.querySelectorAll('[data-price]').forEach(b => b.onclick = () => priceModal(D.orders.find(x => x.id === b.dataset.price)));
+  }
+  function priceModal(o) {
+    const rate = +D.info.huf_per_eur || 400; const laundry = o.kind === 'laundry';
+    modal(laundry ? t('laundryPrice') : t('editTotal'), `<div class="card"><div class="two"><label class="field">${esc(t('priceEur'))}<input class="in" name="e" type="number" step="0.5" min="0" inputmode="decimal" value="${+o.total_eur || ''}"></label><label class="field">${esc(t('priceHuf'))}<input class="in" name="h" type="number" step="100" min="0" inputmode="numeric" value="${+o.total_huf || ''}"></label></div>
+      ${!laundry ? `<p class="small muted">${esc(t('origWas', { o: eur(o.orig_total_eur ?? o.total_eur) + ' · ' + huf(o.orig_total_huf ?? o.total_huf) }))}</p>` : ''}</div><button class="btn b-sage" id="ps" style="margin-top:12px">${esc(t('save'))}</button>`, ov => {
+      const e = ov.querySelector('[name=e]'), h = ov.querySelector('[name=h]');
+      e.oninput = () => { if (e.value !== '') h.value = Math.round(+e.value * rate / 100) * 100; };
+      h.oninput = () => { if (h.value !== '') e.value = Math.round(+h.value / rate * 2) / 2; };
+      ov.querySelector('#ps').onclick = async () => {
+        const ve = +e.value || 0, vh = Math.round(+h.value || 0); const now = new Date().toISOString();
+        const patch = { total_eur: ve, total_huf: vh, seen_at: o.seen_at || now, updated_at: now };
+        if (laundry) patch.status = 'ready'; else { patch.edited_by_staff = true; if (o.orig_total_eur == null) { patch.orig_total_eur = o.total_eur; patch.orig_total_huf = o.total_huf; } }
+        await upd('room_orders', o.id, patch);
+        await sysMsg(o, laundry ? 'laundry' : 'total', { price: eur(ve) + ' / ' + huf(vh) });
+        closeModal(); toast(t('saved')); load();
+      };
+    });
+  }
+
+  /* ---------- views ---------- */
+  function vOrders(el) {
+    const isPre = o => o.scheduled_for && new Date(o.scheduled_for) > Date.now() + 30 * 60e3;
+    const open = D.orders.filter(o => ['sent', 'in_progress'].includes(o.status) && !isPre(o) && o.kind !== 'emergency');
+    const pre = D.orders.filter(o => ['sent', 'in_progress'].includes(o.status) && isPre(o)).sort((a, b) => new Date(a.scheduled_for) - new Date(b.scheduled_for));
+    const done = D.orders.filter(o => !['sent', 'in_progress'].includes(o.status) && o.kind !== 'emergency' && Date.now() - new Date(o.updated_at) < 6 * 3600e3).slice(0, 15);
+    el.innerHTML = `<div class="cols"><section><h2>${esc(t('tOrders'))} <span class="cnt">${open.length}</span></h2>${open.length ? open.map(orderCard).join('') : `<div class="card empty">${esc(t('noOrders'))}</div>`}
+      ${done.length ? `<details class="card" style="margin-top:4px"><summary class="muted">${esc(STATUS.ready[LG])} / ${esc(STATUS.cancelled[LG])} (${done.length})</summary>${done.map(orderCard).join('')}</details>` : ''}</section>
+      <section class="precol"><h2>⏰ ${esc(t('tPre'))} <span class="cnt">${pre.length}</span></h2>${pre.length ? pre.map(orderCard).join('') : `<div class="card empty">${esc(t('noPre'))}</div>`}</section></div>`;
+    bindOrders(el);
+  }
+  function vPre(el) {
+    const pre = D.orders.filter(o => o.scheduled_for && ['sent', 'in_progress'].includes(o.status)).sort((a, b) => new Date(a.scheduled_for) - new Date(b.scheduled_for));
+    el.innerHTML = `<h2>⏰ ${esc(t('tPre'))}</h2>` + (pre.length ? pre.map(orderCard).join('') : `<div class="card empty">${esc(t('noPre'))}</div>`); bindOrders(el);
+  }
+  function vChat(el) {
+    const stays = D.stays.slice().sort((a, b) => { const la = D.messages.filter(m => m.stay_id === a.id).pop(), lb = D.messages.filter(m => m.stay_id === b.id).pop(); return new Date(lb ? lb.created_at : 0) - new Date(la ? la.created_at : 0); });
+    if (!chatStay || !stayById(chatStay)) chatStay = stays[0] && stays[0].id;
+    const list = stays.map(s => { const last = D.messages.filter(m => m.stay_id === s.id).pop(); return `<button class="chatrow ${s.id === chatStay ? 'on' : ''}" data-cs="${s.id}"><span class="rn">${esc(s.unit_id.replace(/\D/g, ''))}</span><span style="flex:1;text-align:start"><b style="font-weight:500">${esc(unitName(s.unit_id))}</b><span class="small muted" style="display:block">${esc(last ? ((last.tr && last.tr[LG]) || last.body).slice(0, 60) : D.guests.filter(g => g.stay_id === s.id && !g.removed).map(g => g.name).join(', '))}</span></span>${last ? `<span class="small muted">${fTime(last.created_at)}</span>` : ''}</button>`; }).join('');
+    const s = stayById(chatStay);
+    const msgs = s ? D.messages.filter(m => m.stay_id === s.id) : [];
+    const thread = s ? `<div class="card"><h2>${esc(t('chatWith'))} · ${esc(unitName(s.unit_id))}</h2><div class="msgs" id="msgs">${msgs.map(m => {
+      if (m.sender === 'system') return `<div class="sys">${esc((m.tr && m.tr[LG]) || m.body)}</div>`;
+      const mine = m.sender === (ADMIN ? 'admin' : 'staff'); const shown = m.lang === LG ? m.body : ((m.tr && m.tr[LG]) || m.body);
+      const who = m.sender === 'guest' ? ((guestById(m.guest_id) || {}).name || '') : m.sender === 'staff' ? t('staffName') : t('adminName');
+      return `<div class="m ${mine ? 'me' : 'them'}"><div class="who">${esc(who)} · ${fTime(m.created_at)}</div>${esc(shown)}${shown !== m.body ? `<div class="o">${esc(t('origNote'))} (${esc(m.lang)}): ${esc(m.body)}</div>` : ''}${ADMIN && m.sender === 'guest' && m.tr && m.tr.hu ? `<div class="o">🇭🇺 ${esc(m.tr.hu)}</div>` : ''}</div>`;
+    }).join('')}</div>
+      <div class="chips" style="margin-top:8px">${t('quick').map((q, i) => `<button class="chip" data-q="${i}">${esc(q)}</button>`).join('')}</div>
+      <form class="compose" id="cf"><input class="in" name="msg" placeholder="${esc(t('chatPh'))}" autocomplete="off" maxlength="2000"><button class="btn b-sage b-sm">${esc(t('send'))}</button></form></div>` : `<div class="card empty">${esc(t('noOrders'))}</div>`;
+    el.innerHTML = `<div class="chatgrid"><div class="card chatlist">${list || `<div class="empty">—</div>`}</div>${thread}</div>`;
+    el.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => { chatStay = b.dataset.cs; render(); });
+    const box = $('msgs'); if (box) box.scrollTop = box.scrollHeight;
+    const sendMsg = async txt => {
+      txt = (txt || '').trim(); if (!txt || !s) return;
+      const langs = D.guests.filter(g => g.stay_id === s.id && !g.removed).map(g => g.lang); langs.push(ADMIN ? 'hu' : 'he', 'en');
+      const tr = await translateAll(txt, LG, langs);
+      const { error } = await sb.from('room_messages').insert({ stay_id: s.id, unit_id: s.unit_id, sender: ADMIN ? 'admin' : 'staff', lang: LG, body: txt, tr });
+      if (error) return toast(t('err'), true); load();
+    };
+    el.querySelectorAll('[data-q]').forEach(b => b.onclick = () => sendMsg(t('quick')[+b.dataset.q]));
+    const cf = $('cf'); if (cf) cf.addEventListener('submit', async e => { e.preventDefault(); const b = cf.querySelector('button'); b.disabled = true; await sendMsg(cf.msg.value); cf.msg.value = ''; b.disabled = false; });
+  }
+  function vRooms(el) {
+    el.innerHTML = UNITS.map(u => {
+      const s = D.stays.find(x => x.unit_id === u);
+      if (!s) return `<div class="card room"><div class="oh"><span class="rn">${esc(u.replace(/\D/g, ''))}</span><b style="flex:1;font-weight:500">${esc(unitName(u))}</b><span class="tag" style="border:1px solid var(--line)">${esc(t('empty'))}</span></div></div>`;
+      const gs = D.guests.filter(g => g.stay_id === s.id && !g.removed); const x = totals(s.id);
+      const lines = D.orders.filter(o => o.stay_id === s.id && !['cancelled', 'out_of_stock'].includes(o.status) && (+o.total_eur || +o.total_huf));
+      const pays = D.payments.filter(p => p.stay_id === s.id);
+      return `<div class="card room"><div class="oh"><span class="rn">${esc(u.replace(/\D/g, ''))}</span><b style="flex:1;font-weight:500">${esc(unitName(u))}</b><span class="tag pay-${s.pay_status}">${esc(t('pay_' + s.pay_status))}</span></div>
+        ${s.checkout_requested_at ? `<div class="banner" style="margin-top:8px">🧾 ${esc(t('checkoutReq'))} · ${fTime(s.checkout_requested_at)}</div>` : ''}
+        <h3>${esc(t('guests'))}</h3>${gs.map(g => `<div class="ln"><span>${esc(g.name)} · ${g.people} · <a class="num" href="tel:${esc(g.phone.replace(/[^\d+]/g, ''))}">${esc(g.phone)}</a> · ${esc(g.lang)}</span>${ADMIN ? `<button class="btn b-ghost b-xs" data-gdel="${g.id}" data-n="${esc(g.name)}">✕</button>` : ''}</div>`).join('') || `<div class="small muted">—</div>`}
+        <h3>${esc(t('bill'))}</h3>${lines.map(o => `<div class="ln small"><span>${esc(orderTitle(o))} <span class="muted">· ${esc((guestById(o.guest_id) || {}).name || '')} · ${fTime(o.created_at)}</span>${o.edited_by_staff ? ` <span class="muted">(${esc(t('edited'))})</span>` : ''}</span><span class="num">${eur(o.total_eur)} · ${huf(o.total_huf)}</span></div>`).join('') || `<div class="small muted">—</div>`}
+        ${pays.map(p => `<div class="ln small"><span>${esc(t('paidLbl'))} · ${esc(p.method || '')} · ${fTime(p.created_at)}</span><span class="num">−${p.currency === 'EUR' ? eur(p.amount) : huf(p.amount)}</span></div>`).join('')}
+        <div class="ln" style="border:0;font-size:17px"><b style="font-weight:500">${esc(t('toPay'))}</b><span class="num">${eur(x.due)} · ${huf(x.dueHuf)}</span></div>
+        <div class="chips">${['owing', 'partial', 'paid'].map(k => `<button class="chip" aria-pressed="${s.pay_status === k}" data-pay="${s.id}" data-k="${k}">${esc(t('pay_' + k))}</button>`).join('')}<button class="chip" data-addpay="${s.id}">＋ ${esc(t('addPay'))}</button></div>
+        ${ADMIN ? `<button class="btn b-ghost" style="margin-top:10px" data-reset="${u}">${esc(t('reset'))}</button>` : ''}</div>`;
+    }).join('');
+    el.querySelectorAll('[data-pay]').forEach(b => b.onclick = async () => { await upd('room_stays', b.dataset.pay, { pay_status: b.dataset.k }); load(); });
+    el.querySelectorAll('[data-addpay]').forEach(b => b.onclick = () => payModal(b.dataset.addpay));
+    el.querySelectorAll('[data-gdel]').forEach(b => b.onclick = async () => { if (!confirm(t('removeQ', { n: b.dataset.n }))) return; await upd('room_guests', b.dataset.gdel, { removed: true, seen_by_admin: true }); load(); });
+    el.querySelectorAll('[data-reset]').forEach(b => b.onclick = async () => { if (!confirm(t('resetQ', { r: unitName(b.dataset.reset) }))) return; const { error } = await sb.rpc('room_reset', { p_unit: b.dataset.reset }); if (error) return toast(t('err'), true); toast(t('saved')); load(); });
+  }
+  function payModal(stayId) {
+    modal(t('addPay'), `<div class="card"><div class="two"><label class="field">${esc(t('amount'))}<input class="in" name="a" type="number" step="0.5" min="0" inputmode="decimal"></label><label class="field">${esc(t('currency'))}<select class="in" name="c"><option>EUR</option><option>HUF</option></select></label></div>
+      <label class="field">${esc(t('method'))}<select class="in" name="m"><option value="${esc(t('cash'))}">${esc(t('cash'))}</option><option value="${esc(t('card'))}">${esc(t('card'))}</option><option value="${esc(t('transfer'))}">${esc(t('transfer'))}</option></select></label></div><button class="btn b-sage" id="pp" style="margin-top:12px">${esc(t('save'))}</button>`, ov => {
+      ov.querySelector('#pp').onclick = async () => {
+        const a = +ov.querySelector('[name=a]').value; if (!a) return;
+        const { error } = await sb.from('room_payments').insert({ stay_id: stayId, amount: a, currency: ov.querySelector('[name=c]').value, method: ov.querySelector('[name=m]').value });
+        if (error) return toast(t('err'), true);
+        const x = totals(stayId); const rate = +D.info.huf_per_eur || 400; const cur = ov.querySelector('[name=c]').value; const left = x.due - (cur === 'EUR' ? a : a / rate);
+        await upd('room_stays', stayId, { pay_status: left <= 0.5 ? 'paid' : 'partial' }); closeModal(); toast(t('saved')); load();
+      };
+    });
+  }
+  function vMenu(el) {
+    el.innerHTML = `<div class="card">${D.menu.map(m => `<div class="ln"><span><b style="font-weight:500">${esc(m.name_hu || m.name_en || m.name_he)}</b> <span class="small muted num">${eur(m.price_eur)} · ${huf(m.price_huf)}</span></span><button class="chip" aria-pressed="${m.available}" data-av="${m.id}">${esc(m.available ? t('available') : t('soldOut'))}</button></div>`).join('') || '<div class="empty">—</div>'}</div>`;
+    el.querySelectorAll('[data-av]').forEach(b => b.onclick = async () => { const m = D.menu.find(x => x.id === b.dataset.av); await upd('menu_items', m.id, { available: !m.available }); load(); });
+  }
+
+  /* ---------- admin: menu editor ---------- */
+  function vMenuAdmin(el) {
+    const cats = ['food', 'drink', 'snack', 'extra'];
+    el.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(t('menuT'))}</h2><button class="btn b-sage b-sm" id="addIt">＋ ${esc(t('addItem'))}</button></div></div>
+      ${cats.map(c => { const it = D.menu.filter(m => m.category === c); if (!it.length) return ''; return `<div class="card"><h3 style="margin-top:0">${esc(t('cat_' + c))}</h3>${it.map(m => `<div class="ln ${m.active ? '' : 'strike'}"><span><b style="font-weight:500">${esc(m.name_he)}</b> <span class="small muted">${esc(m.name_hu)}</span><br><span class="small muted num">${eur(m.price_eur)} · ${huf(m.price_huf)}</span></span><span style="display:flex;gap:6px"><button class="chip" aria-pressed="${m.available}" data-av="${m.id}">${esc(m.available ? t('available') : t('soldOut'))}</button><button class="btn b-ghost b-xs" data-ed="${m.id}">✎</button></span></div>`).join('')}</div>`; }).join('')}`;
+    $('addIt').onclick = () => itemModal(null);
+    el.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => itemModal(D.menu.find(x => x.id === b.dataset.ed)));
+    el.querySelectorAll('[data-av]').forEach(b => b.onclick = async () => { const m = D.menu.find(x => x.id === b.dataset.av); await upd('menu_items', m.id, { available: !m.available }); load(); });
+  }
+  function itemModal(m) {
+    m = m || { category: 'food', name_he: '', name_en: '', name_es: '', name_hu: '', price_eur: '', price_huf: '', available: true, active: true, sort: 0 };
+    const rate = +D.info.huf_per_eur || 400;
+    modal(m.id ? m.name_he : t('addItem'), `<form class="card" id="imf">
+      <label class="field">${esc(t('cat'))}<select class="in" name="category">${['food', 'drink', 'snack', 'extra'].map(c => `<option value="${c}" ${m.category === c ? 'selected' : ''}>${esc(t('cat_' + c))}</option>`).join('')}</select></label>
+      <label class="field">${esc(t('nameHe'))}<input class="in" name="name_he" value="${esc(m.name_he)}" required></label>
+      <button type="button" class="btn b-ghost b-sm" id="atr" style="margin-top:8px">🌐 ${esc(t('autoTr'))}</button>
+      <div class="two"><label class="field">${esc(t('nameEn'))}<input class="in" name="name_en" dir="ltr" value="${esc(m.name_en)}"></label><label class="field">${esc(t('nameEs'))}<input class="in" name="name_es" dir="ltr" value="${esc(m.name_es)}"></label></div>
+      <label class="field">${esc(t('nameHu'))}<input class="in" name="name_hu" dir="ltr" value="${esc(m.name_hu)}"></label>
+      <div class="two"><label class="field">${esc(t('priceEur'))}<input class="in" name="price_eur" type="number" step="0.5" min="0" value="${esc(m.price_eur)}"></label><label class="field">${esc(t('priceHuf'))}<input class="in" name="price_huf" type="number" step="50" min="0" value="${esc(m.price_huf)}"></label></div>
+      <label class="chk"><input type="checkbox" name="active" ${m.active ? 'checked' : ''}> ${esc(t('activeLbl'))}</label>
+      <button class="btn b-sage" style="margin-top:12px">${esc(t('save'))}</button></form>`, ov => {
+      const f = ov.querySelector('#imf');
+      f.price_eur.oninput = () => { if (f.price_eur.value !== '' && !m.id) f.price_huf.value = Math.round(+f.price_eur.value * rate / 50) * 50; };
+      ov.querySelector('#atr').onclick = async () => { const he = f.name_he.value.trim(); if (!he) return; const tr = await translateAll(he, 'he', ['en', 'es', 'hu']); if (tr.en) f.name_en.value = tr.en; if (tr.es) f.name_es.value = tr.es; if (tr.hu) f.name_hu.value = tr.hu; };
+      f.addEventListener('submit', async e => {
+        e.preventDefault();
+        const row = { category: f.category.value, name_he: f.name_he.value.trim(), name_en: f.name_en.value.trim(), name_es: f.name_es.value.trim(), name_hu: f.name_hu.value.trim(), price_eur: +f.price_eur.value || 0, price_huf: Math.round(+f.price_huf.value || 0), active: f.active.checked };
+        if (!row.name_he) return;
+        const { error } = m.id ? await sb.from('menu_items').update(row).eq('id', m.id) : await sb.from('menu_items').insert(row);
+        if (error) return toast(t('err'), true); closeModal(); toast(t('saved')); load();
+      });
+    });
+  }
+
+  /* ---------- admin: settings ---------- */
+  function vSettings(el) {
+    const i = D.info || {}; const keys = ['hot_water', 'quiet', 'trash', 'shop', 'taxi'];
+    el.innerHTML = `<form class="card" id="sf"><h2>${esc(t('infoT'))}</h2>
+      <div class="two"><label class="field">${esc(t('kPhone'))}<input class="in" name="katalin_phone" dir="ltr" value="${esc(i.katalin_phone || '')}"></label><label class="field">${esc(t('aPhone'))}<input class="in" name="aviel_phone" dir="ltr" value="${esc(i.aviel_phone || '')}"></label></div>
+      <div class="two"><label class="field">${esc(t('wifiName'))}<input class="in" name="wifi_name" dir="ltr" value="${esc(i.wifi_name || '')}"></label><label class="field">${esc(t('wifiPass'))}<input class="in" name="wifi_pass" dir="ltr" value="${esc(i.wifi_pass || '')}"></label></div>
+      <label class="field">${esc(t('rate'))}<input class="in" name="huf_per_eur" type="number" min="1" value="${esc(i.huf_per_eur || 400)}"></label>
+      ${['he', 'en', 'es'].map(l => `<h3>${esc(t('lang' + l[0].toUpperCase() + l[1]))}</h3>${keys.map(k => `<label class="field">${esc(t(k))}<textarea class="in" name="${l}_${k}" dir="${l === 'he' ? 'rtl' : 'ltr'}">${esc((i[l] || {})[k] || '')}</textarea></label>`).join('')}${l === 'he' ? `<button type="button" class="btn b-ghost b-sm" id="trAll" style="margin-top:8px">🌐 ${esc(t('autoTr'))}</button>` : ''}`).join('')}
+      <button class="btn b-sage" style="margin-top:14px">${esc(t('save'))}</button></form>`;
+    const f = $('sf');
+    $('trAll').onclick = async () => { for (const k of keys) { const he = f['he_' + k].value.trim(); if (!he) continue; const tr = await translateAll(he, 'he', ['en', 'es']); if (tr.en) f['en_' + k].value = tr.en; if (tr.es) f['es_' + k].value = tr.es; } };
+    f.addEventListener('submit', async e => {
+      e.preventDefault(); const v = { katalin_phone: f.katalin_phone.value.trim(), aviel_phone: f.aviel_phone.value.trim(), wifi_name: f.wifi_name.value.trim(), wifi_pass: f.wifi_pass.value.trim(), huf_per_eur: +f.huf_per_eur.value || 400 };
+      for (const l of ['he', 'en', 'es']) { v[l] = {}; for (const k of keys) v[l][k] = f[l + '_' + k].value.trim(); }
+      const { error } = await sb.from('app_settings').upsert({ key: 'room_info', value: v, updated_at: new Date().toISOString() }); if (error) return toast(t('err'), true); toast(t('saved')); load();
+    });
+  }
+
+  /* ---------- admin: QR codes ---------- */
+  function vQR(el) {
+    const base = location.origin + location.pathname.replace(/admin\/[^/]*$/, '');
+    el.innerHTML = `<div class="card noprint"><h2>${esc(t('qrT'))}</h2><p class="muted small">${esc(t('qrP'))}</p><button class="btn b-sage" onclick="print()">🖨 ${esc(t('print'))}</button></div>
+      <div class="qrgrid">${UNITS.map(u => { const url = base + 'room.html?r=' + u; let svg = ''; try { const q = qrcode(0, 'M'); q.addData(url); q.make(); svg = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { svg = ''; } return `<div class="qr card"><div class="qrn">${esc(unitName(u))}</div>${svg}<div class="small">סרקו עם המצלמה · Scan with your camera · Escanea con la cámara</div><div class="small muted num" style="word-break:break-all">${esc(url)}</div></div>`; }).join('')}</div>`;
+  }
+
+  /* ---------- sound / wake lock ---------- */
+  async function enableSound() {
+    unlockAudio(); soundOk = true; chime();
+    try { if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); } catch (e) { }
+    keepAwake(); render();
+  }
+  async function keepAwake() { try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } } catch (e) { } }
+
+  /* ---------- start ---------- */
+  async function start() {
+    $('logout').hidden = false; $('logout').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+    await load();
+    try {
+      const ch = sb.channel('ops');
+      ['room_orders', 'room_messages', 'room_guests', 'room_stays', 'room_payments', 'menu_items'].forEach(tb => ch.on('postgres_changes', { event: '*', schema: 'public', table: tb }, reload));
+      ch.subscribe();
+    } catch (e) { }
+    setInterval(() => { if (document.visibilityState === 'visible') load(); }, 20000);
+    setInterval(() => { if (document.visibilityState !== 'visible') load(); }, 30000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); load(); } });
+    document.addEventListener('pointerdown', () => { if (!soundOk) { unlockAudio(); } }, { once: true });
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register((ADMIN ? '../' : '') + 'room-sw.js').catch(() => { });
+  window.addEventListener('DOMContentLoaded', boot);
+})();
