@@ -130,22 +130,8 @@ button,.btn,.chip,.tile,.chatrow{transition:transform .09s ease,filter .12s ease
 @media (prefers-reduced-motion:reduce){.sheet,.sheet .pane,.enter>*{animation:none}:is(button,.btn,.chip,.tile,.chatrow):active{transform:none}}
 
 /* ---------- modern: dark mode, bottom tab bar on phones, loading skeleton ---------- */
-:root{--card:#fff;color-scheme:light dark}
+:root{--card:#fff;color-scheme:light}
 .card,.tile,.m.them,.chip,.x,.qty button,.b-ghost,.compose .in,.em{background-color:var(--card)}
-@media (prefers-color-scheme:dark){
-  :root{--ink:#E6ECE8;--muted:#A3B0A9;--line:#33403A;--sand:#111714;--card:#1A231F;--sage:#5B806C;--sage-bg:#22302A;--amber:#F0C873;--amber-bg:#332914;--ok:#8BD3A6;--ok-bg:#1B3325;--bad-bg:#3A1C19}
-  .card,.tile,.em{box-shadow:0 1px 0 rgba(255,255,255,.04)}
-  .tag.st-cancelled,.tag.st-out_of_stock,.pay-owing{color:#F4A49B}
-  .msgs{background:#0D120F}
-  .chip[aria-pressed=true]{color:#fff}
-  .in{background:#0D120F}
-  .toast{background:#2A3630}
-  .sys{color:var(--amber)}
-  .m .who{color:#9FD3B4}
-  .m.me,.send,.b-sage{background-color:#2E5A45}
-  .cats button{background:var(--card)}
-  .lang button[aria-pressed=true]{color:#22302B}
-}
 main>*,.chatgrid>*,.cols>*{min-width:0}
 .sk{border-radius:var(--r);background:linear-gradient(90deg,var(--card) 25%,var(--sage-bg) 50%,var(--card) 75%);background-size:300% 100%;animation:ocSk 1.2s ease-in-out infinite}
 @keyframes ocSk{from{background-position:100% 0}to{background-position:0 0}}
@@ -156,7 +142,6 @@ main>*,.chatgrid>*,.cols>*{min-width:0}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
   .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
 }
-@media (max-width:700px) and (prefers-color-scheme:dark){.cats button[aria-current=page]{color:#9FD3B4}}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
 </style>
 </head>
@@ -176,7 +161,7 @@ main>*,.chatgrid>*,.cols>*{min-width:0}
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/js/rooms-common.js?v=1796770000"></script>
+<script src="assets/js/rooms-common.js?v=1796780000"></script>
 <script>
 const {sb,esc,eur,huf,itemName,STATUS,KIND,ROOM_ITEMS,INTEREST,EMERG,translateAll}=OC;
 const T={
