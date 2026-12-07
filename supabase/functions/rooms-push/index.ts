@@ -35,12 +35,17 @@ const itemsText = (items: any[]) =>
     return `${name}${opts.length ? " (" + opts.join(", ") + ")" : ""}${i.qty > 1 ? " × " + i.qty : ""}`;
   }).join(", ");
 
+const short = (e: string) => (e || "").slice(0, 60) + "…";
 async function staffSubs() {
-  const { data } = await sb.from("push_subscriptions").select("*").eq("role", "staff");
+  const { data, error } = await sb.from("push_subscriptions").select("*").eq("role", "staff");
+  console.log("[push] staff subs:", data?.length ?? 0, error ? "DB ERROR " + JSON.stringify(error) : "");
+  (data ?? []).forEach((s: any) => console.log("[push]   staff endpoint", short(s.endpoint)));
   return data ?? [];
 }
 async function guestSubs(stayId: string) {
-  const { data } = await sb.from("push_subscriptions").select("*").eq("role", "guest").eq("stay_id", stayId);
+  const { data, error } = await sb.from("push_subscriptions").select("*").eq("role", "guest").eq("stay_id", stayId);
+  console.log("[push] guest subs for stay", stayId, ":", data?.length ?? 0, error ? "DB ERROR " + JSON.stringify(error) : "");
+  (data ?? []).forEach((s: any) => console.log("[push]   guest endpoint", short(s.endpoint)));
   return data ?? [];
 }
 async function send(subs: any[], build: (lang: string) => any) {
@@ -48,15 +53,17 @@ async function send(subs: any[], build: (lang: string) => any) {
     try {
       const payload = build(s.lang || "he");
       if (!payload) return;
-      await webpush.sendNotification(
+      const body = JSON.stringify(payload);
+      const res = await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-        JSON.stringify(payload),
+        body,
         { TTL: 86400, urgency: "high" },
       );
+      console.log("[push] SENT", res?.statusCode, JSON.stringify(res?.body ?? ""), "bytes", body.length, short(s.endpoint));
     } catch (e: any) {
+      console.error("[push] FAILED", e?.statusCode, JSON.stringify(e?.body ?? ""), String(e?.message ?? e), short(s.endpoint));
       // device no longer accepts notifications: forget it
       if (e?.statusCode === 404 || e?.statusCode === 410) await sb.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
-      else console.error("push failed", e?.statusCode, e?.body);
     }
   }));
 }
@@ -64,6 +71,7 @@ async function send(subs: any[], build: (lang: string) => any) {
 Deno.serve(async (req) => {
   if (req.headers.get("x-hook-secret") !== HOOK) return new Response("forbidden", { status: 403 });
   const { table, op, record } = await req.json();
+  console.log("[push] event", table, op, "sender", record?.sender, "kind", record?.kind, "vapid pub starts", (Deno.env.get("VAPID_PUBLIC_KEY") || "MISSING").slice(0, 12));
 
   if (table === "room_orders" && op === "INSERT") {
     const unit = unitLabel(record.unit_id);
