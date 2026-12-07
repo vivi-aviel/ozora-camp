@@ -16,6 +16,8 @@ create table if not exists public.push_subscriptions (
 );
 alter table public.push_subscriptions enable row level security;
 revoke all on public.push_subscriptions from anon, authenticated;
+-- the Edge Function reads and cleans this table
+grant select, delete on public.push_subscriptions to service_role;
 
 -- ---------- guest saves this device (guest token is checked) ----------
 create or replace function public.push_save_guest(p_token uuid, p_endpoint text, p_p256dh text, p_auth text)
