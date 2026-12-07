@@ -37,7 +37,7 @@
       okGuest: 'תקין', removeGuest: 'מחיקה', removeQ: 'להוציא את {n} מהחדר?', reset: 'איפוס חדר', resetQ: 'לאפס את {r}? כל האורחים יוצאו מהחדר. ההיסטוריה נשמרת בארכיון.',
       escalated: '🚨 קטלין לא אישרה כבר {m} דק׳!', lateT: '{n} הזמנות מחכות יותר מ־15 דק׳ וקטלין עוד לא ראתה', notSeenYet: 'קטלין עוד לא ראתה', seenBy: 'קטלין ראתה ✓', callK: 'התקשר לקטלין', callG: 'התקשר לאורח',
       menuT: 'ניהול תפריט', addItem: 'פריט חדש', cat: 'קטגוריה', cat_food: 'אוכל', cat_drink: 'שתייה', cat_snack: 'חטיפים', cat_extra: 'אקסטרות', nameHe: 'שם בעברית', nameEn: 'אנגלית', nameEs: 'ספרדית', nameHu: 'הונגרית', autoTr: 'תרגום אוטומטי מעברית', activeLbl: 'מוצג בתפריט', del: 'הסתרה',
-      infoT: 'מידע לאורחים', kPhone: 'טלפון קטלין', aPhone: 'טלפון אביאל', rate: 'שער: פורינט ליורו', wifiName: 'שם Wi‑Fi', wifiPass: 'סיסמת Wi‑Fi', hot_water: 'מים חמים', quiet: 'שעות שקט', trash: 'פחים', shop: 'מאפייה וסופר', taxi: 'מוניות והסעות', langHe: 'עברית', langEn: 'English', langEs: 'Español',
+      infoT: 'מידע לאורחים', kPhone: 'טלפון קטלין', aPhone: 'טלפון אביאל', rate: 'שער: פורינט ליורו', wifiName: 'שם Wi‑Fi', wifiPass: 'סיסמת Wi‑Fi', festival: 'הפסטיבל', hot_water: 'מים חמים', fan: 'מאוורר', checkout: 'צ׳ק־אאוט', visitors: 'מבקרים', trash: 'פחים', shop: 'מאפייה וסופר', taxi: 'מוניות והסעות', langHe: 'עברית', langEn: 'English', langEs: 'Español',
       qrT: 'קודי QR לחדרים', qrP: 'הדפיסו ותלו בכל חדר. האורח סורק עם המצלמה, כותב שם וטלפון ונכנס.', print: 'הדפסה', archive: 'ארכיון'
     }
   };
@@ -370,7 +370,7 @@
 
   /* ---------- admin: settings ---------- */
   function vSettings(el) {
-    const i = D.info || {}; const keys = ['hot_water', 'trash', 'shop', 'taxi'];
+    const i = D.info || {}; const keys = ['festival', 'hot_water', 'fan', 'shop', 'checkout', 'visitors', 'taxi'];
     el.innerHTML = `<form class="card" id="sf"><h2>${esc(t('infoT'))}</h2>
       <div class="two"><label class="field">${esc(t('kPhone'))}<input class="in" name="katalin_phone" dir="ltr" value="${esc(i.katalin_phone || '')}"></label><label class="field">${esc(t('aPhone'))}<input class="in" name="aviel_phone" dir="ltr" value="${esc(i.aviel_phone || '')}"></label></div>
       <div class="two"><label class="field">${esc(t('wifiName'))}<input class="in" name="wifi_name" dir="ltr" value="${esc(i.wifi_name || '')}"></label><label class="field">${esc(t('wifiPass'))}<input class="in" name="wifi_pass" dir="ltr" value="${esc(i.wifi_pass || '')}"></label></div>
