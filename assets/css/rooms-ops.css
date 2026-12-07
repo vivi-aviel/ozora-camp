@@ -87,3 +87,15 @@ textarea.in{min-height:64px;resize:vertical}
 .optrow .x{width:40px;height:40px}
 .msgs{max-height:min(60vh,600px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:12px 4px;mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent);-webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent)}
 .sheet .pane{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* app feel: no double-tap zoom (pinch still works), instant press feedback, smooth sheets */
+*{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,.btn,.chip,.tile,.chatrow{transition:transform .09s ease,filter .12s ease,background-color .15s ease}
+:is(button,.btn,.chip,.tile,.chatrow):active:not(:disabled){transform:scale(.96);filter:brightness(.95)}
+.qty button:active{transform:scale(.88)}
+.sheet{animation:ocFade .16s ease-out}
+.sheet .pane{animation:ocUp .24s cubic-bezier(.2,.8,.2,1)}
+.enter>*{animation:ocIn .2s ease-out both}
+@keyframes ocFade{from{opacity:0}}
+@keyframes ocUp{from{transform:translateY(40px);opacity:.4}}
+@keyframes ocIn{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet .pane,.enter>*{animation:none}:is(button,.btn,.chip,.tile,.chatrow):active{transform:none}}

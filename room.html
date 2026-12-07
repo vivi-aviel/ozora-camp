@@ -104,6 +104,18 @@ textarea.in{min-height:76px;resize:vertical}
 .strike{text-decoration:line-through;opacity:.6}
 .right{text-align:end}
 .empty{color:var(--muted);text-align:center;padding:14px}
+/* app feel: no double-tap zoom (pinch still works), instant press feedback, smooth sheets */
+*{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,.btn,.chip,.tile,.chatrow{transition:transform .09s ease,filter .12s ease,background-color .15s ease}
+:is(button,.btn,.chip,.tile,.chatrow):active:not(:disabled){transform:scale(.96);filter:brightness(.95)}
+.qty button:active{transform:scale(.88)}
+.sheet{animation:ocFade .16s ease-out}
+.sheet .pane{animation:ocUp .24s cubic-bezier(.2,.8,.2,1)}
+.enter>*{animation:ocIn .2s ease-out both}
+@keyframes ocFade{from{opacity:0}}
+@keyframes ocUp{from{transform:translateY(40px);opacity:.4}}
+@keyframes ocIn{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet .pane,.enter>*{animation:none}:is(button,.btn,.chip,.tile,.chatrow):active{transform:none}}
 </style>
 </head>
 <body>
@@ -122,7 +134,7 @@ textarea.in{min-height:76px;resize:vertical}
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/js/rooms-common.js?v=1796730000"></script>
+<script src="assets/js/rooms-common.js?v=1796740000"></script>
 <script>
 const {sb,esc,eur,huf,itemName,STATUS,KIND,ROOM_ITEMS,INTEREST,EMERG,translateAll}=OC;
 const T={
@@ -206,7 +218,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 function renderBanners(){
   const b=[];
   if(!navigator.onLine)b.push(`<div class="banner">📶 ${esc(t('offline'))}</div>`);
-  if(token&&OC.pushOK()&&Notification.permission!=='denied'&&(standalone||!isIOS))b.push(`<div class="banner"><span style="flex:1">🔔 ${esc(t('pushP'))}</span><button class="btn b-sage b-sm" id="pushBtn">${esc(t('pushBtn'))}</button></div>`);
+  if(token&&OC.pushOK()&&Notification.permission==='default'&&(standalone||!isIOS))b.push(`<div class="banner"><span style="flex:1">🔔 ${esc(t('pushP'))}</span><button class="btn b-sage b-sm" id="pushBtn">${esc(t('pushBtn'))}</button></div>`);
   if(!standalone){
     if(inApp)b.push(`<div class="banner">ℹ️ ${esc(t('inApp'))}</div>`);
     else if(isIOS)b.push(`<div class="banner"><span style="flex:1">📲 ${esc(t('iosT'))}</span><button class="btn b-sage b-sm" id="iosBtn">${esc(t('howTo'))}</button></div>`);
@@ -279,6 +291,7 @@ function remember(d){knownStatus={};for(const o of (d&&d.orders)||[])knownStatus
 /* ---------------- render ---------------- */
 const NAV=[['home','nHome'],['orders','nOrders'],['tab','nTab'],['chat','nChat'],['info','nInfo']];
 let holding=false,pendingDraw=false;
+function go(v){view=v;render();scrollTo({top:0});const a=$('app');a.classList.remove('enter');void a.offsetWidth;a.classList.add('enter');clearTimeout(go._t);go._t=setTimeout(()=>a.classList.remove('enter'),260)}
 function render(){
   if(holding){pendingDraw=true;return}
   applyLang();
@@ -287,7 +300,7 @@ function render(){
   $('nav').hidden=false;
   const unread=(S.messages||[]).filter(m=>m.sender!=='guest').length>Number(localStorage.getItem('oc_seen_msgs')||0);
   $('nav').innerHTML=NAV.map(([k,lab])=>`<button data-v="${k}" ${view===k?'aria-current="page"':''}>${esc(t(lab))}${k==='chat'&&unread&&view!=='chat'?'<span class="dot"></span>':''}</button>`).join('');
-  $('nav').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();scrollTo({top:0})});
+  $('nav').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
   const others=(S.guests||[]).filter(g=>g.id!==S.me.id).map(g=>g.name);
   $('eye').textContent=unitLabel(S.unit)+(others.length?' · '+[S.me.name,...others].join(', '):'');
   $('hi').textContent=t('hi',{n:S.me.name});$('sub').textContent=t('sub');
@@ -333,7 +346,7 @@ function vHome(){
   </div>
   ${tabSummary(true)}
   ${emergencyBox()}`;
-  $('app').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='menu')menuSheet(false);else if(a==='pre')menuSheet(true);else if(a==='laundry')laundrySheet();else if(a==='room')roomSheet();else{view=a;render();scrollTo({top:0})}});
+  $('app').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='menu')menuSheet(false);else if(a==='pre')menuSheet(true);else if(a==='laundry')laundrySheet();else if(a==='room')roomSheet();else go(a)});
   bindCancel($('app'));bindEmergency();bindTab();
 }
 function vOrders(){

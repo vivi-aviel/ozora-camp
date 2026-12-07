@@ -163,10 +163,10 @@
     const preCount = D.orders.filter(o => o.scheduled_for && ['sent', 'in_progress'].includes(o.status)).length;
     const newMsgs = D.messages.filter(m => m.sender === 'guest' && Date.now() - new Date(m.created_at) < 15 * 60e3).length;
     nav.innerHTML = navItems().map(([k, l]) => `<button data-v="${k}" ${view === k ? 'aria-current="page"' : ''}>${esc(l)}${k === 'pre' && preCount ? ` <span class="cnt">${preCount}</span>` : ''}${k === 'chat' && newMsgs ? ` <span class="cnt">${newMsgs}</span>` : ''}</button>`).join('');
-    nav.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; render(); scrollTo({ top: 0 }); });
+    nav.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; render(); scrollTo({ top: 0 }); const a = $('app'); a.classList.remove('enter'); void a.offsetWidth; a.classList.add('enter'); clearTimeout(render._t); render._t = setTimeout(() => a.classList.remove('enter'), 260); });
     $('sub').textContent = D.stays.length + ' / ' + UNITS.length + ' · ' + new Date().toLocaleDateString(LG === 'he' ? 'he-IL' : 'hu-HU', { weekday: 'long', day: 'numeric', month: 'long' });
     let top = '';
-    if (!soundOk) top += `<button class="banner" id="soundBtn" style="width:100%;border:0;text-align:start">${esc(t('soundOn'))}</button>`;
+    if (!soundOk && !(('Notification' in window) && Notification.permission === 'granted')) top += `<button class="banner" id="soundBtn" style="width:100%;border:0;text-align:start">${esc(t('soundOn'))}</button>`;
     top += emergencyBanner() + (ADMIN ? newGuestBanner() + lateBanner() : '');
     const views = { orders: vOrders, pre: vPre, chat: vChat, rooms: vRooms, menu: ADMIN ? vMenuAdmin : vMenu, settings: vSettings, qr: vQR };
     OC.keepUI($('app'), () => { $('app').innerHTML = top + '<div id="v"></div>'; views[view]($('v')); });
@@ -186,7 +186,7 @@
       <div class="bt">${!o.seen_at ? `<button class="btn" data-ack="${o.id}">${esc(t('emAck'))}</button>` : ''}${g.phone ? `<a class="btn" href="tel:${esc(g.phone.replace(/[^\d+]/g, ''))}">📞 ${esc(ADMIN ? t('callG') : g.name)}</a>` : ''}${ADMIN && kp ? `<a class="btn" href="tel:${esc(kp)}">📞 ${esc(t('callK'))}</a>` : ''}</div></div>`;
     }).join('');
   }
-  function bindEmergency() { document.querySelectorAll('[data-ack]').forEach(b => b.onclick = async () => { b.disabled = true; await upd('room_orders', b.dataset.ack, { seen_at: new Date().toISOString(), status: 'in_progress', updated_at: new Date().toISOString() }); load(); }); }
+  function bindEmergency() { document.querySelectorAll('[data-ack]').forEach(b => b.onclick = async () => { b.disabled = true; const o = D.orders.find(x => x.id === b.dataset.ack); if (o) { o.seen_at = new Date().toISOString(); o.status = 'in_progress'; loopSiren(); render(); } await upd('room_orders', b.dataset.ack, { seen_at: new Date().toISOString(), status: 'in_progress', updated_at: new Date().toISOString() }); load(); }); }
   function lateBanner() {
     const late = D.orders.filter(o => o.kind !== 'emergency' && o.status === 'sent' && !o.seen_at && Date.now() - new Date(o.created_at) > 15 * 60e3);
     return late.length ? `<div class="banner" style="background:var(--bad-bg);color:var(--bad)">⏱ ${esc(t('lateT', { n: late.length }))}: ${late.map(o => esc(unitName(o.unit_id)) + ' · ' + esc(orderTitle(o))).join(' | ')}</div>` : '';
@@ -221,7 +221,8 @@
     root.querySelectorAll('[data-st]').forEach(b => b.onclick = async () => {
       b.disabled = true; const o = D.orders.find(x => x.id === b.dataset.st); const now = new Date().toISOString();
       const patch = { seen_at: o.seen_at || now, updated_at: now }; if (b.dataset.s !== 'seen') patch.status = b.dataset.s;
-      await upd('room_orders', o.id, patch); load();
+      Object.assign(o, patch); render();
+      try { await upd('room_orders', o.id, patch); } catch (e) { } load();
     });
     root.querySelectorAll('[data-out]').forEach(b => b.onclick = async () => {
       b.disabled = true; const o = D.orders.find(x => x.id === b.dataset.out); const items = JSON.parse(JSON.stringify(o.items)); const it = items[+b.dataset.i]; it.out = true;
@@ -311,7 +312,7 @@
         <div class="chips">${['owing', 'partial', 'paid'].map(k => `<button class="chip" aria-pressed="${s.pay_status === k}" data-pay="${s.id}" data-k="${k}">${esc(t('pay_' + k))}</button>`).join('')}<button class="chip" data-addpay="${s.id}">＋ ${esc(t('addPay'))}</button></div>
         ${ADMIN ? `<button class="btn b-ghost" style="margin-top:10px" data-reset="${u}">${esc(t('reset'))}</button>` : ''}</div>`;
     }).join('');
-    el.querySelectorAll('[data-pay]').forEach(b => b.onclick = async () => { await upd('room_stays', b.dataset.pay, { pay_status: b.dataset.k }); load(); });
+    el.querySelectorAll('[data-pay]').forEach(b => b.onclick = async () => { const st = stayById(b.dataset.pay); if (st) { st.pay_status = b.dataset.k; render(); } try { await upd('room_stays', b.dataset.pay, { pay_status: b.dataset.k }); } catch (e) { } load(); });
     el.querySelectorAll('[data-addpay]').forEach(b => b.onclick = () => payModal(b.dataset.addpay));
     el.querySelectorAll('[data-gdel]').forEach(b => b.onclick = async () => { if (!confirm(t('removeQ', { n: b.dataset.n }))) return; await upd('room_guests', b.dataset.gdel, { removed: true, seen_by_admin: true }); load(); });
     el.querySelectorAll('[data-reset]').forEach(b => b.onclick = async () => { if (!confirm(t('resetQ', { r: unitName(b.dataset.reset) }))) return; const { error } = await sb.rpc('room_reset', { p_unit: b.dataset.reset }); if (error) return toast(t('err'), true); toast(t('saved')); load(); });
@@ -330,7 +331,7 @@
   }
   function vMenu(el) {
     el.innerHTML = `<div class="card">${D.menu.map(m => `<div class="ln"><span><b style="font-weight:500">${esc(m.name_hu || m.name_en || m.name_he)}</b> <span class="small muted num">${eur(m.price_eur)} · ${huf(m.price_huf)}</span>${(m.options || []).length ? `<br><span class="small muted">${esc(t('optLbl'))}: ${esc(m.options.map(o => o.hu || o.en || o.he).join(', '))}</span>` : ''}</span><button class="chip" aria-pressed="${m.available}" data-av="${m.id}">${esc(m.available ? t('available') : t('soldOut'))}</button></div>`).join('') || '<div class="empty">—</div>'}</div>`;
-    el.querySelectorAll('[data-av]').forEach(b => b.onclick = async () => { const m = D.menu.find(x => x.id === b.dataset.av); await upd('menu_items', m.id, { available: !m.available }); load(); });
+    el.querySelectorAll('[data-av]').forEach(b => b.onclick = async () => { const m = D.menu.find(x => x.id === b.dataset.av); const v = !m.available; m.available = v; render(); try { await upd('menu_items', m.id, { available: v }); } catch (e) { } load(); });
   }
 
   /* ---------- admin: menu editor ---------- */
@@ -340,7 +341,7 @@
       ${cats.map(c => { const it = D.menu.filter(m => m.category === c); if (!it.length) return ''; return `<div class="card"><h3 style="margin-top:0">${esc(t('cat_' + c))}</h3>${it.map(m => `<div class="ln ${m.active ? '' : 'strike'}"><span><b style="font-weight:500">${esc(m.name_he)}</b> <span class="small muted">${esc(m.name_hu)}</span><br><span class="small muted num">${eur(m.price_eur)} · ${huf(m.price_huf)}</span>${(m.options || []).length ? `<br><span class="small muted">＋ ${esc(m.options.map(o => o.he).join(', '))}</span>` : ''}</span><span style="display:flex;gap:6px"><button class="chip" aria-pressed="${m.available}" data-av="${m.id}">${esc(m.available ? t('available') : t('soldOut'))}</button><button class="btn b-ghost b-xs" data-ed="${m.id}">✎</button></span></div>`).join('')}</div>`; }).join('')}`;
     $('addIt').onclick = () => itemModal(null);
     el.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => itemModal(D.menu.find(x => x.id === b.dataset.ed)));
-    el.querySelectorAll('[data-av]').forEach(b => b.onclick = async () => { const m = D.menu.find(x => x.id === b.dataset.av); await upd('menu_items', m.id, { available: !m.available }); load(); });
+    el.querySelectorAll('[data-av]').forEach(b => b.onclick = async () => { const m = D.menu.find(x => x.id === b.dataset.av); const v = !m.available; m.available = v; render(); try { await upd('menu_items', m.id, { available: v }); } catch (e) { } load(); });
   }
   function itemModal(m) {
     m = m || { category: 'food', name_he: '', name_en: '', name_es: '', name_hu: '', price_eur: '', price_huf: '', available: true, active: true, sort: 0 };
@@ -432,7 +433,7 @@
     setInterval(() => { if (document.visibilityState === 'visible') load(); }, 20000);
     setInterval(() => { if (document.visibilityState !== 'visible') load(); }, 30000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); load(); } });
-    document.addEventListener('pointerdown', () => { if (!soundOk) { unlockAudio(); } }, { once: true });
+    document.addEventListener('pointerdown', () => { if (!soundOk) { unlockAudio(); soundOk = true; keepAwake(); } }, { once: true });
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register((ADMIN ? '../' : '') + 'room-sw.js').catch(() => { });
   window.addEventListener('DOMContentLoaded', boot);
