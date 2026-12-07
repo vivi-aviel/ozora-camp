@@ -127,6 +127,7 @@ button,.btn,.chip,.tile,.chatrow{transition:transform .09s ease,filter .12s ease
   .toast{background:#2A3630}
   .sys{color:var(--amber)}
   .m .who{color:#9FD3B4}
+  .m.me,.send,.b-sage{background-color:#2E5A45}
   .cats button{background:var(--card)}
   .lang button[aria-pressed=true]{color:#22302B}
 }
