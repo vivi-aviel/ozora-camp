@@ -390,7 +390,7 @@
   function vQR(el) {
     const base = location.origin + location.pathname.replace(/admin\/[^/]*$/, '');
     el.innerHTML = `<div class="card noprint"><h2>${esc(t('qrT'))}</h2><p class="muted small">${esc(t('qrP'))}</p><button class="btn b-sage" onclick="print()">🖨 ${esc(t('print'))}</button></div>
-      <div class="qrgrid">${UNITS.map(u => { const url = base + 'room.html?r=' + u; let svg = ''; try { const q = qrcode(0, 'M'); q.addData(url); q.make(); svg = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { svg = ''; } return `<div class="qr card"><div class="qrn">${esc(unitName(u))}</div>${svg}<div class="small">סרקו עם המצלמה · Scan with your camera · Escanea con la cámara</div><div class="small muted num" style="word-break:break-all">${esc(url)}</div></div>`; }).join('')}</div>`;
+      <div class="qrgrid">${UNITS.map(u => { const url = base + 'room.html?r=' + u; let svg = ''; try { const q = qrcode(0, 'M'); q.addData(url); q.make(); const n = q.getModuleCount(), m = 4; let d = ''; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`; svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" shape-rendering="crispEdges" preserveAspectRatio="xMidYMid meet" style="direction:ltr"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`; } catch (e) { svg = ''; } return `<div class="qr card"><div class="qrn">${esc(unitName(u))}</div>${svg}<div class="small">סרקו עם המצלמה · Scan with your camera · Escanea con la cámara</div><div class="small muted num" style="word-break:break-all">${esc(url)}</div></div>`; }).join('')}</div>`;
   }
 
   /* ---------- sound / wake lock ---------- */
