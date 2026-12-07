@@ -370,7 +370,7 @@
 
   /* ---------- admin: settings ---------- */
   function vSettings(el) {
-    const i = D.info || {}; const keys = ['festival', 'hot_water', 'fan', 'shop', 'checkout', 'visitors', 'taxi'];
+    const i = D.info || {}; const keys = ['festival', 'hot_water', 'fan', 'checkout', 'visitors', 'taxi'];
     el.innerHTML = `<form class="card" id="sf"><h2>${esc(t('infoT'))}</h2>
       <div class="two"><label class="field">${esc(t('kPhone'))}<input class="in" name="katalin_phone" dir="ltr" value="${esc(i.katalin_phone || '')}"></label><label class="field">${esc(t('aPhone'))}<input class="in" name="aviel_phone" dir="ltr" value="${esc(i.aviel_phone || '')}"></label></div>
       <div class="two"><label class="field">${esc(t('wifiName'))}<input class="in" name="wifi_name" dir="ltr" value="${esc(i.wifi_name || '')}"></label><label class="field">${esc(t('wifiPass'))}<input class="in" name="wifi_pass" dir="ltr" value="${esc(i.wifi_pass || '')}"></label></div>
