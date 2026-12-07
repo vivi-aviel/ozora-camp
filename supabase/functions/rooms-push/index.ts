@@ -51,7 +51,7 @@ async function send(subs: any[], build: (lang: string) => any) {
       await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
         JSON.stringify(payload),
-        { TTL: 600, urgency: payload.urgent ? "high" : "normal" },
+        { TTL: 86400, urgency: "high" },
       );
     } catch (e: any) {
       // device no longer accepts notifications: forget it
