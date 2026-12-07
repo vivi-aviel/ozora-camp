@@ -438,10 +438,10 @@ function vInfo(){
     ['Pékség Kabasi','Pékség Kabasi Simontornya',{he:'מאפייה ממש ליד המתחם, לחם ומאפים טריים בבוקר',en:'Bakery right by the site – fresh bread and pastries in the morning',es:'Panadería junto al camping: pan y bollería recién hechos por la mañana'}],
     ['Tulipán Étterem','Tulipán Étterem Simontornya',{he:'מסעדה הונגרית מומלצת מאוד',en:'Highly recommended Hungarian restaurant',es:'Restaurante húngaro muy recomendado'}],
     ['Útonálló Kebab','Útonálló Kebab Simontornya',{he:'קבב ואוכל מהיר, פתוח עד מאוחר',en:'Kebab and fast food, open late',es:'Kebab y comida rápida, abierto hasta tarde'}],
-    ['mini Coop ABC','Coop ABC Simontornya',{he:'מכולת למצרכים בסיסיים. כדאי לבדוק שעות, בסופ״ש נסגר מוקדם',en:'Grocery for basics. Check opening hours – closes early on weekends',es:'Tienda de comestibles básicos. Revisa el horario: el fin de semana cierra temprano'}],
+    ['mini Coop ABC','mini Coop ABC Simontornya',{he:'מכולת למצרכים בסיסיים. כדאי לבדוק שעות, בסופ״ש נסגר מוקדם',en:'Grocery for basics. Check opening hours – closes early on weekends',es:'Tienda de comestibles básicos. Revisa el horario: el fin de semana cierra temprano'}],
     ['Könyöklő Büfé','Könyöklő Büfé Simontornya',{he:'בר קטן ומקומי',en:'Small local bar',es:'Pequeño bar local'}],
-    ['OTP ATM','OTP ATM Simontornya',{he:'כספומט 24 שעות, ליד מוקד רפואה דחופה (Orvosi Ügyelet)',en:'24-hour ATM, next to the urgent-care medical center (Orvosi Ügyelet)',es:'Cajero 24 horas, junto al centro de urgencias médicas (Orvosi Ügyelet)'}]];
-  const gdir=q=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q);
+    ['OTP ATM','Simontornya Orvosi Ügyelet OTP ATM',{he:'כספומט 24 שעות, ליד מוקד רפואה דחופה (Orvosi Ügyelet)',en:'24-hour ATM, next to the urgent-care medical center (Orvosi Ügyelet)',es:'Cajero 24 horas, junto al centro de urgencias médicas (Orvosi Ügyelet)'}]];
+  const gdir=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
   const placeRow=(name,q,desc)=>`<div class="ln" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b style="font-weight:500;display:block">${esc(name)}</b><span class="small muted">${esc(desc)}</span></span><a class="btn b-ghost b-sm" style="flex:none" href="${gdir(q)}" target="_blank" rel="noopener">${esc(t('navGo'))}</a></div>`;
   const i=S.info||{};const tx=i.text||{};
   const nav=`https://www.waze.com/ul?ll=${OC.CAMP.lat}%2C${OC.CAMP.lng}&navigate=yes`,gm=`https://www.google.com/maps/dir/?api=1&destination=${OC.CAMP.lat},${OC.CAMP.lng}`;
@@ -449,7 +449,7 @@ function vInfo(){
   ${i.wifi_name?`<div class="wifi"><div><b style="font-weight:500">${esc(t('wifi'))}:</b> <span class="num">${esc(i.wifi_name)}</span><br><span class="small muted num">${esc(i.wifi_pass||'')}</span></div>${i.wifi_pass?`<button class="btn b-ghost b-sm" id="cp">${esc(t('copy'))}</button>`:''}</div>`:''}
   <div class="info">${[['hot','hot_water'],['fan','fan'],['co','checkout'],['visit','visitors'],['taxi','taxi']].filter(([,k])=>tx[k]).map(([lab,k])=>`<div class="ln" style="display:block"><b style="font-weight:500;display:block">${esc(t(lab))}</b><span class="muted">${esc(tx[k])}</span></div>`).join('')}</div></div>
   <div class="card"><h2>${esc(t('navT'))}</h2><div class="two"><a class="btn b-sage" href="${nav}" target="_blank" rel="noopener">Waze</a><a class="btn b-ghost" href="${gm}" target="_blank" rel="noopener">Google Maps</a></div></div>
-  <div class="card"><h2>${esc(t('nearT'))}</h2><p class="small muted" style="margin:0 0 6px">${esc(t('nearP'))}</p><div class="info">${placeRow(t('festName'),'OZORA Festival, Ozora',(i.text||{}).festival||'')}${PLACES.map(([n,q,d])=>placeRow(n,q,d[L]||d.en)).join('')}</div></div>
+  <div class="card"><h2>${esc(t('nearT'))}</h2><p class="small muted" style="margin:0 0 6px">${esc(t('nearP'))}</p><div class="info">${placeRow(t('festName'),'Ozora Gate',(i.text||{}).festival||'')}${PLACES.map(([n,q,d])=>placeRow(n,q,d[L]||d.en)).join('')}</div></div>
   <div class="card"><h2>${esc(t('interestT'))}</h2><div class="chips">${Object.keys(INTEREST).map(k=>`<button class="chip" data-int="${k}">${esc(INTEREST[k][L])}</button>`).join('')}</div></div>`;
   const cp=$('cp');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(i.wifi_pass);cp.textContent=t('copied')}catch(e){}};
   $('app').querySelectorAll('[data-int]').forEach(b=>b.onclick=async()=>{b.disabled=true;if(await send('interest',[],null,'',b.dataset.int))toast(t('interestSent',{x:INTEREST[b.dataset.int][L]}));b.disabled=false});
