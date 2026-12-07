@@ -174,8 +174,12 @@ const K_TOKEN='oc_room_token',K_UNIT='oc_room_unit',K_STATE='oc_room_state',K_LA
 let L='he';try{L=localStorage.getItem(K_LANG)||({he:'he',es:'es'}[(navigator.language||'').slice(0,2)]||'en')}catch(e){}
 const t=(k,v)=>{let s=(T[L]&&T[L][k])??T.en[k]??k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 const q=new URLSearchParams(location.search);
-const urlUnit=q.get('r');
+let urlUnit=q.get('r');const urlTok=q.get('t');
 let token=null,unit=null;try{token=localStorage.getItem(K_TOKEN);unit=localStorage.getItem(K_UNIT)}catch(e){}
+/* iPhone home-screen app has its own storage: carry the room + login in the address */
+if(!token&&urlTok&&/^[0-9a-f-]{36}$/i.test(urlTok)&&urlUnit){token=urlTok;unit=urlUnit;try{localStorage.setItem(K_TOKEN,token);localStorage.setItem(K_UNIT,unit)}catch(e){}}
+if(!urlUnit&&unit)urlUnit=unit;
+const keepUrl=()=>{try{if(token&&unit)history.replaceState(null,'','room.html?r='+encodeURIComponent(unit)+'&t='+encodeURIComponent(token))}catch(e){}};
 let S=null,view='home',deferredInstall=null,timer=null,knownStatus={},knownMsgs=0;
 try{S=JSON.parse(localStorage.getItem(K_STATE)||'null')}catch(e){}
 const $=id=>document.getElementById(id);
@@ -199,7 +203,6 @@ const inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|Telegram/i.test(ua);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;renderBanners()});
 function renderBanners(){
   const b=[];
-  if(!token){$('banners').innerHTML='';return}
   if(!navigator.onLine)b.push(`<div class="banner">📶 ${esc(t('offline'))}</div>`);
   if(!standalone){
     if(inApp)b.push(`<div class="banner">ℹ️ ${esc(t('inApp'))}</div>`);
@@ -242,7 +245,7 @@ function renderJoin(){
     const btn=f.querySelector('button');btn.disabled=true;
     try{const tok=await rpc('room_join',{p_unit:urlUnit,p_name:f.name.value.trim(),p_people:+f.people.value||1,p_phone:f.phone.value.trim(),p_lang:f.lang.value});
       token=tok;unit=urlUnit;try{localStorage.setItem(K_TOKEN,tok);localStorage.setItem(K_UNIT,urlUnit)}catch(e){}
-      history.replaceState(null,'','room.html');await load();iosGuide();
+      keepUrl();await load();iosGuide();
     }catch(x){er.textContent=isOffline(x)?t('offline'):(/bad room/.test(x.message)?t('badRoom'):t('err'));btn.disabled=false}
   });
 }
@@ -258,7 +261,7 @@ async function load(){
   }catch(e){/* offline: keep cached state */}
   render();renderBanners();
 }
-function forget(){token=null;S=null;try{localStorage.removeItem(K_TOKEN);localStorage.removeItem(K_STATE)}catch(e){}render()}
+function forget(){token=null;S=null;try{localStorage.removeItem(K_TOKEN);localStorage.removeItem(K_STATE);if(unit)history.replaceState(null,'','room.html?r='+encodeURIComponent(unit))}catch(e){}render()}
 function notifyChanges(d){
   if(!S)return;
   for(const o of d.orders||[]){const prev=knownStatus[o.id];if(prev&&prev!==o.status){toast(`${t('nOrders')}: ${STATUS[o.status][L]}`);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}}
@@ -459,8 +462,8 @@ function vInfo(){
 
 /* ---------------- start ---------------- */
 if(urlUnit&&unit&&urlUnit!==unit){token=null;S=null;try{localStorage.removeItem(K_TOKEN);localStorage.removeItem(K_STATE)}catch(e){}}
-if(urlUnit&&token){history.replaceState(null,'','room.html')}
-applyLang();render();load();
+keepUrl();
+applyLang();render();renderBanners();load();
 function tick(){if(document.visibilityState==='visible'&&token)load()}
 timer=setInterval(tick,8000);
 document.addEventListener('visibilitychange',tick);
