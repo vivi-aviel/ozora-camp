@@ -83,3 +83,7 @@ textarea.in{min-height:64px;resize:vertical}
 .qr svg{width:100%;max-width:200px;height:auto;aspect-ratio:1/1;display:block}.qr .num{max-width:100%;overflow-wrap:anywhere}
 .qrn{font-size:26px;font-weight:500}
 @media print{.hero,.noprint,.toast{display:none!important}body{background:#fff}.qr{break-inside:avoid;box-shadow:none;border:1px solid #ccc}.qr svg{width:6cm;max-width:6cm;height:6cm}}
+.optrow{display:grid;grid-template-columns:1fr 90px 40px;gap:8px;align-items:center;margin-top:8px}
+.optrow .x{width:40px;height:40px}
+.msgs{max-height:min(60vh,600px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:12px 4px;mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent);-webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.sheet .pane{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}

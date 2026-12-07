@@ -1,3 +1,4 @@
+-- NOTE: add-ons (תוספות) were added later: run supabase/rooms_options.sql after this file.
 -- =====================================================================
 -- Ozora Camp – rooms app (guest / Katalin / admin)
 -- Run once in Supabase → SQL Editor. Safe to run again.

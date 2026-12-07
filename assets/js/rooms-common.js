@@ -80,6 +80,27 @@ window.OC = (function () {
   const eur = n => '€' + (Math.round(Number(n || 0) * 100) / 100).toLocaleString('en-US');
   const huf = n => Math.round(Number(n || 0)).toLocaleString('hu-HU').replace(/ /g, ' ') + ' Ft';
   const itemName = (it, lang) => it.key ? (ROOM_ITEMS[it.key] || {})[lang] || it.key : (it[lang] || it.en || it.he || '');
+  /* add-ons chosen for a menu line, e.g. " (cheese, butter)" */
+  const optText = (it, lang) => { const n = (it.opts || []).map(o => o[lang] || o.en || o.he).filter(Boolean); return n.length ? ' (' + n.join(', ') + ')' : ''; };
+
+  /* Redraw a screen without losing what the person is doing: typed text, focus, and the chat scroll position.
+     draw() must rebuild the content of root. */
+  function keepUI(root, draw) {
+    const key = el => el.id ? 'id:' + el.id : (el.form ? el.form.id : '') + ':' + el.name;
+    const fields = [...root.querySelectorAll('input,textarea,select')].map(el => ({ k: key(el), v: el.value, f: el === document.activeElement, s: el.selectionStart, e: el.selectionEnd }));
+    const oldBox = root.querySelector('.msgs');
+    const atBottom = !oldBox || oldBox.scrollHeight - oldBox.scrollTop - oldBox.clientHeight < 48;
+    const scrollTop = oldBox ? oldBox.scrollTop : 0;
+    draw();
+    for (const f of fields) {
+      const el = [...root.querySelectorAll('input,textarea,select')].find(x => key(x) === f.k);
+      if (!el) continue;
+      if (el.value !== f.v) el.value = f.v;
+      if (f.f) { el.focus({ preventScroll: true }); try { el.setSelectionRange(f.s, f.e); } catch (e) { } }
+    }
+    const box = root.querySelector('.msgs');
+    if (box) box.scrollTop = atBottom ? box.scrollHeight : scrollTop;
+  }
 
   /* ---------- sounds ---------- */
   let actx = null;
@@ -96,5 +117,5 @@ window.OC = (function () {
   const siren = () => { for (let i = 0; i < 6; i++) beep(i % 2 ? 700 : 1100, .25, i * .27, .45); };
   const unlockAudio = () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { } };
 
-  return { sb, CAMP, translate, translateAll, ROOM_ITEMS, INTEREST, STATUS, KIND, EMERG, SYS, sysTr, fill, esc, eur, huf, itemName, chime, siren, unlockAudio };
+  return { sb, CAMP, translate, translateAll, ROOM_ITEMS, INTEREST, STATUS, KIND, EMERG, SYS, sysTr, fill, esc, eur, huf, itemName, optText, keepUI, chime, siren, unlockAudio };
 })();

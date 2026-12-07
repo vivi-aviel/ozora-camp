@@ -16,7 +16,7 @@
       room: '{n}. szoba', caravan: '{n}. lakókocsi', seenBtn: '👁 Láttam', progress: 'Folyamatban', ready: 'Kész ✓', outBtn: 'Elfogyott', backIn: 'Újra van',
       editTotal: 'Összeg módosítása', laundryPrice: 'Mosás ára', priceEur: 'Ár (€)', priceHuf: 'Ár (Ft)', save: 'Mentés', cancel: 'Mégse', origWas: 'eredeti: {o}',
       note: 'Megjegyzés', origNote: 'eredeti', for: 'Mikorra', ordered: 'Rendelte', phone: 'Telefon', total: 'Összesen',
-      chatPh: 'Írj üzenetet…', send: 'Küldés', quick: ['Máris viszem! 👍', '10 perc és kész.', 'Rendben ✓', 'Sajnos ez most nincs.', 'Hamarosan ott vagyok.'],
+      optLbl: 'Kiegészítők', chatPh: 'Írj üzenetet…', send: 'Küldés', quick: ['Máris viszem! 👍', '10 perc és kész.', 'Rendben ✓', 'Sajnos ez most nincs.', 'Hamarosan ott vagyok.'],
       guests: 'Vendégek', bill: 'Számla', toPay: 'Fizetendő', paidLbl: 'Fizetve', payStatus: 'Fizetés', pay_owing: 'Tartozik', pay_partial: 'Részben fizetve', pay_paid: 'Fizetve',
       addPay: 'Befizetés rögzítése', amount: 'Összeg', currency: 'Pénznem', method: 'Mód', cash: 'Készpénz', card: 'Kártya', transfer: 'Átutalás', checkoutReq: 'Kijelentkezést kért',
       empty: 'Üres', available: 'Elérhető', soldOut: 'Elfogyott', emergency: 'VÉSZHELYZET', emAck: 'Láttam – megyek', newGuest: 'Új vendég', chatWith: 'Beszélgetés',
@@ -36,7 +36,7 @@
       saved: 'נשמר ✓', err: 'משהו השתבש, נסו שוב.', none: '—', by: 'שולח', staffName: 'קטלין', adminName: 'אביאל', sysName: 'מערכת', today: 'היום', tomorrow: 'מחר', edited: 'שונה',
       okGuest: 'תקין', removeGuest: 'מחיקה', removeQ: 'להוציא את {n} מהחדר?', reset: 'איפוס חדר', resetQ: 'לאפס את {r}? כל האורחים יוצאו מהחדר. ההיסטוריה נשמרת בארכיון.',
       escalated: '🚨 קטלין לא אישרה כבר {m} דק׳!', lateT: '{n} הזמנות מחכות יותר מ־15 דק׳ וקטלין עוד לא ראתה', notSeenYet: 'קטלין עוד לא ראתה', seenBy: 'קטלין ראתה ✓', callK: 'התקשר לקטלין', callG: 'התקשר לאורח',
-      menuT: 'ניהול תפריט', addItem: 'פריט חדש', cat: 'קטגוריה', cat_food: 'אוכל', cat_drink: 'שתייה', cat_snack: 'חטיפים', cat_extra: 'אקסטרות', nameHe: 'שם בעברית', nameEn: 'אנגלית', nameEs: 'ספרדית', nameHu: 'הונגרית', autoTr: 'תרגום אוטומטי מעברית', activeLbl: 'מוצג בתפריט', del: 'הסתרה',
+      menuT: 'ניהול תפריט', optT: 'תוספות לבחירה', optHint: 'למשל: גבינה, חמאה, סלט. לכל תוספת אפשר מחיר, גם 0. הלקוח בוחר תוספות כשמזמין את המנה.', optAdd: 'תוספת', optName: 'שם התוספת', optDel: 'מחיקה', addItem: 'פריט חדש', cat: 'קטגוריה', cat_food: 'אוכל', cat_drink: 'שתייה', cat_snack: 'חטיפים', cat_extra: 'אקסטרות', nameHe: 'שם בעברית', nameEn: 'אנגלית', nameEs: 'ספרדית', nameHu: 'הונגרית', autoTr: 'תרגום אוטומטי מעברית', activeLbl: 'מוצג בתפריט', del: 'הסתרה',
       infoT: 'מידע לאורחים', kPhone: 'טלפון קטלין', aPhone: 'טלפון אביאל', rate: 'שער: פורינט ליורו', wifiName: 'שם Wi‑Fi', wifiPass: 'סיסמת Wi‑Fi', festival: 'הפסטיבל', hot_water: 'מים חמים', fan: 'מאוורר', checkout: 'צ׳ק־אאוט', visitors: 'מבקרים', trash: 'פחים', shop: 'מאפייה וסופר', taxi: 'מוניות והסעות', langHe: 'עברית', langEn: 'English', langEs: 'Español',
       qrT: 'קודי QR לחדרים', qrP: 'הדפיסו ותלו בכל חדר. האורח סורק עם המצלמה, כותב שם וטלפון ונכנס.', print: 'הדפסה', archive: 'ארכיון'
     }
@@ -135,7 +135,7 @@
     return day + ' ' + fTime(s);
   }
   function orderTitle(o) {
-    if (o.kind === 'menu') return (o.items || []).filter(i => !i.out).map(i => itemName(i, LG) + ' × ' + i.qty).join(', ');
+    if (o.kind === 'menu') return (o.items || []).filter(i => !i.out).map(i => itemName(i, LG) + OC.optText(i, LG) + ' × ' + i.qty).join(', ');
     if (o.kind === 'room') return (o.items || []).map(i => itemName(i, LG) + (i.qty > 1 ? ' × ' + i.qty : '')).join(', ');
     if (o.kind === 'interest') return KIND.interest[LG] + ((INTEREST[o.subtype] || {})[LG] || '');
     if (o.kind === 'emergency') return (EMERG[o.subtype] || EMERG.urgent)[LG];
@@ -169,8 +169,7 @@
     if (!soundOk) top += `<button class="banner" id="soundBtn" style="width:100%;border:0;text-align:start">${esc(t('soundOn'))}</button>`;
     top += emergencyBanner() + (ADMIN ? newGuestBanner() + lateBanner() : '');
     const views = { orders: vOrders, pre: vPre, chat: vChat, rooms: vRooms, menu: ADMIN ? vMenuAdmin : vMenu, settings: vSettings, qr: vQR };
-    $('app').innerHTML = top + '<div id="v"></div>';
-    views[view]($('v'));
+    OC.keepUI($('app'), () => { $('app').innerHTML = top + '<div id="v"></div>'; views[view]($('v')); });
     const sbn = $('soundBtn'); if (sbn) sbn.onclick = enableSound;
     bindEmergency();
     if (ADMIN) bindNewGuest();
@@ -203,7 +202,7 @@
   /* ---------- order card ---------- */
   function orderCard(o) {
     const g = guestById(o.guest_id) || {}; const st = stayById(o.stay_id);
-    const items = o.kind === 'menu' ? (o.items || []).map((i, idx) => `<div class="ln ${i.out ? 'strike' : ''}"><span>${esc(itemName(i, LG))} × <b>${i.qty}</b></span><span style="display:flex;gap:6px;align-items:center"><span class="num">${eur(i.eur * i.qty)}</span>${!i.out && ['sent', 'in_progress'].includes(o.status) ? `<button class="btn b-ghost b-xs" data-out="${o.id}" data-i="${idx}">${esc(t('outBtn'))}</button>` : ''}</span></div>`).join('') : '';
+    const items = o.kind === 'menu' ? (o.items || []).map((i, idx) => `<div class="ln ${i.out ? 'strike' : ''}"><span>${esc(itemName(i, LG))}${esc(OC.optText(i, LG))} × <b>${i.qty}</b></span><span style="display:flex;gap:6px;align-items:center"><span class="num">${eur(i.eur * i.qty)}</span>${!i.out && ['sent', 'in_progress'].includes(o.status) ? `<button class="btn b-ghost b-xs" data-out="${o.id}" data-i="${idx}">${esc(t('outBtn'))}</button>` : ''}</span></div>`).join('') : '';
     const nt = noteText(o);
     const done = ['ready', 'cancelled', 'out_of_stock'].includes(o.status);
     return `<div class="card order ${o.kind === 'emergency' ? 'em' : ''} ${o.scheduled_for ? 'pre' : ''}">
@@ -284,17 +283,17 @@
       <div class="chips" style="margin-top:8px">${t('quick').map((q, i) => `<button class="chip" data-q="${i}">${esc(q)}</button>`).join('')}</div>
       <form class="compose" id="cf"><input class="in" name="msg" placeholder="${esc(t('chatPh'))}" autocomplete="off" maxlength="2000"><button class="btn b-sage b-sm">${esc(t('send'))}</button></form></div>` : `<div class="card empty">${esc(t('noOrders'))}</div>`;
     el.innerHTML = `<div class="chatgrid"><div class="card chatlist">${list || `<div class="empty">—</div>`}</div>${thread}</div>`;
-    el.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => { chatStay = b.dataset.cs; render(); });
-    const box = $('msgs'); if (box) box.scrollTop = box.scrollHeight;
+    el.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => { chatStay = b.dataset.cs; document.querySelector('.msgs')?.remove(); render(); });
     const sendMsg = async txt => {
       txt = (txt || '').trim(); if (!txt || !s) return;
       const langs = D.guests.filter(g => g.stay_id === s.id && !g.removed).map(g => g.lang); langs.push(ADMIN ? 'hu' : 'he', 'en');
       const tr = await translateAll(txt, LG, langs);
       const { error } = await sb.from('room_messages').insert({ stay_id: s.id, unit_id: s.unit_id, sender: ADMIN ? 'admin' : 'staff', lang: LG, body: txt, tr });
-      if (error) return toast(t('err'), true); load();
+      if (error) { toast(t('err'), true); return false; }
+      await load(); return true;
     };
     el.querySelectorAll('[data-q]').forEach(b => b.onclick = () => sendMsg(t('quick')[+b.dataset.q]));
-    const cf = $('cf'); if (cf) cf.addEventListener('submit', async e => { e.preventDefault(); const b = cf.querySelector('button'); b.disabled = true; await sendMsg(cf.msg.value); cf.msg.value = ''; b.disabled = false; });
+    const cf = $('cf'); if (cf) cf.addEventListener('submit', async e => { e.preventDefault(); const txt = cf.msg.value; cf.msg.value = ''; const b = cf.querySelector('button'); b.disabled = true; const ok = await sendMsg(txt); if (!ok && $('cf')) $('cf').msg.value = txt; b.disabled = false; });
   }
   function vRooms(el) {
     el.innerHTML = UNITS.map(u => {
@@ -330,7 +329,7 @@
     });
   }
   function vMenu(el) {
-    el.innerHTML = `<div class="card">${D.menu.map(m => `<div class="ln"><span><b style="font-weight:500">${esc(m.name_hu || m.name_en || m.name_he)}</b> <span class="small muted num">${eur(m.price_eur)} · ${huf(m.price_huf)}</span></span><button class="chip" aria-pressed="${m.available}" data-av="${m.id}">${esc(m.available ? t('available') : t('soldOut'))}</button></div>`).join('') || '<div class="empty">—</div>'}</div>`;
+    el.innerHTML = `<div class="card">${D.menu.map(m => `<div class="ln"><span><b style="font-weight:500">${esc(m.name_hu || m.name_en || m.name_he)}</b> <span class="small muted num">${eur(m.price_eur)} · ${huf(m.price_huf)}</span>${(m.options || []).length ? `<br><span class="small muted">${esc(t('optLbl'))}: ${esc(m.options.map(o => o.hu || o.en || o.he).join(', '))}</span>` : ''}</span><button class="chip" aria-pressed="${m.available}" data-av="${m.id}">${esc(m.available ? t('available') : t('soldOut'))}</button></div>`).join('') || '<div class="empty">—</div>'}</div>`;
     el.querySelectorAll('[data-av]').forEach(b => b.onclick = async () => { const m = D.menu.find(x => x.id === b.dataset.av); await upd('menu_items', m.id, { available: !m.available }); load(); });
   }
 
@@ -338,7 +337,7 @@
   function vMenuAdmin(el) {
     const cats = ['food', 'drink', 'snack', 'extra'];
     el.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(t('menuT'))}</h2><button class="btn b-sage b-sm" id="addIt">＋ ${esc(t('addItem'))}</button></div></div>
-      ${cats.map(c => { const it = D.menu.filter(m => m.category === c); if (!it.length) return ''; return `<div class="card"><h3 style="margin-top:0">${esc(t('cat_' + c))}</h3>${it.map(m => `<div class="ln ${m.active ? '' : 'strike'}"><span><b style="font-weight:500">${esc(m.name_he)}</b> <span class="small muted">${esc(m.name_hu)}</span><br><span class="small muted num">${eur(m.price_eur)} · ${huf(m.price_huf)}</span></span><span style="display:flex;gap:6px"><button class="chip" aria-pressed="${m.available}" data-av="${m.id}">${esc(m.available ? t('available') : t('soldOut'))}</button><button class="btn b-ghost b-xs" data-ed="${m.id}">✎</button></span></div>`).join('')}</div>`; }).join('')}`;
+      ${cats.map(c => { const it = D.menu.filter(m => m.category === c); if (!it.length) return ''; return `<div class="card"><h3 style="margin-top:0">${esc(t('cat_' + c))}</h3>${it.map(m => `<div class="ln ${m.active ? '' : 'strike'}"><span><b style="font-weight:500">${esc(m.name_he)}</b> <span class="small muted">${esc(m.name_hu)}</span><br><span class="small muted num">${eur(m.price_eur)} · ${huf(m.price_huf)}</span>${(m.options || []).length ? `<br><span class="small muted">＋ ${esc(m.options.map(o => o.he).join(', '))}</span>` : ''}</span><span style="display:flex;gap:6px"><button class="chip" aria-pressed="${m.available}" data-av="${m.id}">${esc(m.available ? t('available') : t('soldOut'))}</button><button class="btn b-ghost b-xs" data-ed="${m.id}">✎</button></span></div>`).join('')}</div>`; }).join('')}`;
     $('addIt').onclick = () => itemModal(null);
     el.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => itemModal(D.menu.find(x => x.id === b.dataset.ed)));
     el.querySelectorAll('[data-av]').forEach(b => b.onclick = async () => { const m = D.menu.find(x => x.id === b.dataset.av); await upd('menu_items', m.id, { available: !m.available }); load(); });
@@ -353,20 +352,37 @@
       <div class="two"><label class="field">${esc(t('nameEn'))}<input class="in" name="name_en" dir="ltr" value="${esc(m.name_en)}"></label><label class="field">${esc(t('nameEs'))}<input class="in" name="name_es" dir="ltr" value="${esc(m.name_es)}"></label></div>
       <label class="field">${esc(t('nameHu'))}<input class="in" name="name_hu" dir="ltr" value="${esc(m.name_hu)}"></label>
       <div class="two"><label class="field">${esc(t('priceEur'))}<input class="in" name="price_eur" type="number" step="0.5" min="0" value="${esc(m.price_eur)}"></label><label class="field">${esc(t('priceHuf'))}<input class="in" name="price_huf" type="number" step="50" min="0" value="${esc(m.price_huf)}"></label></div>
+      <h3>${esc(t('optT'))}</h3><p class="small muted" style="margin:0 0 6px">${esc(t('optHint'))}</p>
+      <div id="optList">${(m.options || []).map(optRow).join('')}</div>
+      <button type="button" class="btn b-ghost b-sm" id="addOpt" style="margin-top:6px">＋ ${esc(t('optAdd'))}</button>
       <label class="chk"><input type="checkbox" name="active" ${m.active ? 'checked' : ''}> ${esc(t('activeLbl'))}</label>
       <button class="btn b-sage" style="margin-top:12px">${esc(t('save'))}</button></form>`, ov => {
       const f = ov.querySelector('#imf');
+      ov.querySelector('#addOpt').onclick = () => ov.querySelector('#optList').insertAdjacentHTML('beforeend', optRow({}));
+      ov.querySelector('#optList').addEventListener('click', e => { const b = e.target.closest('[data-odel]'); if (b) b.closest('.optrow').remove(); });
       f.price_eur.oninput = () => { if (f.price_eur.value !== '' && !m.id) f.price_huf.value = Math.round(+f.price_eur.value * rate / 50) * 50; };
       ov.querySelector('#atr').onclick = async () => { const he = f.name_he.value.trim(); if (!he) return; const tr = await translateAll(he, 'he', ['en', 'es', 'hu']); if (tr.en) f.name_en.value = tr.en; if (tr.es) f.name_es.value = tr.es; if (tr.hu) f.name_hu.value = tr.hu; };
       f.addEventListener('submit', async e => {
         e.preventDefault();
         const row = { category: f.category.value, name_he: f.name_he.value.trim(), name_en: f.name_en.value.trim(), name_es: f.name_es.value.trim(), name_hu: f.name_hu.value.trim(), price_eur: +f.price_eur.value || 0, price_huf: Math.round(+f.price_huf.value || 0), active: f.active.checked };
         if (!row.name_he) return;
+        const prev = m.options || [];
+        row.options = [];
+        for (const r of f.querySelectorAll('.optrow')) {
+          const he = r.querySelector('[data-oh]').value.trim(); if (!he) continue;
+          const eurV = Math.round((+r.querySelector('[data-oe]').value || 0) * 100) / 100;
+          const old = prev.find(p => p.key === r.dataset.okey);
+          const tr = old && old.he === he && old.hu ? { en: old.en, es: old.es, hu: old.hu } : await translateAll(he, 'he', ['en', 'es', 'hu']);
+          row.options.push({ key: r.dataset.okey || newKey(), he, en: tr.en || he, es: tr.es || he, hu: tr.hu || tr.en || he, eur: eurV, huf: Math.round(eurV * rate / 50) * 50 });
+        }
         const { error } = m.id ? await sb.from('menu_items').update(row).eq('id', m.id) : await sb.from('menu_items').insert(row);
         if (error) return toast(t('err'), true); closeModal(); toast(t('saved')); load();
       });
     });
   }
+
+  const newKey = () => 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const optRow = o => `<div class="optrow" data-okey="${esc(o.key || '')}"><input class="in" data-oh placeholder="${esc(t('optName'))}" value="${esc(o.he || '')}"><input class="in" data-oe type="number" step="0.5" min="0" inputmode="decimal" placeholder="€" value="${o.eur ?? ''}"><button type="button" class="x" data-odel aria-label="${esc(t('optDel'))}">×</button></div>`;
 
   /* ---------- admin: settings ---------- */
   function vSettings(el) {
