@@ -269,32 +269,52 @@
     const pre = D.orders.filter(o => o.scheduled_for && ['sent', 'in_progress'].includes(o.status)).sort((a, b) => new Date(a.scheduled_for) - new Date(b.scheduled_for));
     el.innerHTML = `<h2>⏰ ${esc(t('tPre'))}</h2>` + (pre.length ? pre.map(orderCard).join('') : `<div class="card empty">${esc(t('noPre'))}</div>`); bindOrders(el);
   }
+  const TICK1 = '<svg aria-label="sent" width="12" height="11" viewBox="0 0 12 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6l3 3L10.5 2"/></svg>';
+  const TICK2 = '<svg aria-label="read" width="17" height="11" viewBox="0 0 17 11" fill="none" stroke="#9FD3B4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6l3 3L10 2"/><path d="M7 9l7-7"/></svg>';
+  const CLOCK = '<svg aria-label="sending" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="4.5"/><path d="M6 3.5V6l1.6 1"/></svg>';
+  const SEND_IC = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>';
+  let pendingMsgs = [];
+  function dayLabel(d) { const n = new Date(); const a = new Date(d).toDateString(); if (a === n.toDateString()) return t('today'); if (a === new Date(n - 864e5).toDateString()) return LG === 'he' ? 'אתמול' : 'Tegnap'; return new Date(d).toLocaleDateString(LG === 'he' ? 'he-IL' : 'hu-HU', { weekday: 'long', day: 'numeric', month: 'numeric' }); }
+  /* the guest's messages in this room count as read once Katalin / Aviel has the chat open */
+  function markRead(stayId) {
+    const un = D.messages.filter(m => m.stay_id === stayId && m.sender === 'guest' && !m.read_at && 'read_at' in m); if (!un.length) return;
+    const now = new Date().toISOString(); un.forEach(m => m.read_at = now);
+    sb.from('room_messages').update({ read_at: now }).in('id', un.map(m => m.id)).then(() => { }, () => { });
+  }
   function vChat(el) {
     const stays = D.stays.slice().sort((a, b) => { const la = D.messages.filter(m => m.stay_id === a.id).pop(), lb = D.messages.filter(m => m.stay_id === b.id).pop(); return new Date(lb ? lb.created_at : 0) - new Date(la ? la.created_at : 0); });
     if (!chatStay || !stayById(chatStay)) chatStay = stays[0] && stays[0].id;
     const list = stays.map(s => { const last = D.messages.filter(m => m.stay_id === s.id).pop(); return `<button class="chatrow ${s.id === chatStay ? 'on' : ''}" data-cs="${s.id}"><span class="rn">${esc(s.unit_id.replace(/\D/g, ''))}</span><span style="flex:1;text-align:start"><b style="font-weight:500">${esc(unitName(s.unit_id))}</b><span class="small muted" style="display:block">${esc(last ? ((last.tr && last.tr[LG]) || last.body).slice(0, 60) : D.guests.filter(g => g.stay_id === s.id && !g.removed).map(g => g.name).join(', '))}</span></span>${last ? `<span class="small muted">${fTime(last.created_at)}</span>` : ''}</button>`; }).join('');
     const s = stayById(chatStay);
     const msgs = s ? D.messages.filter(m => m.stay_id === s.id) : [];
-    const thread = s ? `<div class="card"><h2>${esc(t('chatWith'))} · ${esc(unitName(s.unit_id))}</h2><div class="msgs" id="msgs">${msgs.map(m => {
-      if (m.sender === 'system') return `<div class="sys">${esc((m.tr && m.tr[LG]) || m.body)}</div>`;
+    if (s && document.visibilityState === 'visible') markRead(s.id);
+    let lastDay = '', lastWho = '';
+    const thread = s ? `<div class="card"><h2>${esc(t('chatWith'))} · ${esc(unitName(s.unit_id))}</h2><div class="msgs" id="msgs">${msgs.concat(pendingMsgs.filter(m => m.stay_id === s.id)).map(m => {
+      let h = ''; const day = new Date(m.created_at).toDateString(); if (day !== lastDay) { h += `<div class="day">${esc(dayLabel(m.created_at))}</div>`; lastDay = day; lastWho = ''; }
+      if (m.sender === 'system') { lastWho = ''; return h + `<div class="sys">${esc((m.tr && m.tr[LG]) || m.body)}</div>`; }
       const mine = m.sender === (ADMIN ? 'admin' : 'staff'); const shown = m.lang === LG ? m.body : ((m.tr && m.tr[LG]) || m.body);
       const who = m.sender === 'guest' ? ((guestById(m.guest_id) || {}).name || '') : m.sender === 'staff' ? t('staffName') : t('adminName');
-      return `<div class="m ${mine ? 'me' : 'them'}"><div class="who">${esc(who)} · ${fTime(m.created_at)}</div>${esc(shown)}${shown !== m.body ? `<div class="o">${esc(t('origNote'))} (${esc(m.lang)}): ${esc(m.body)}</div>` : ''}${ADMIN && m.sender === 'guest' && m.tr && m.tr.hu ? `<div class="o">🇭🇺 ${esc(m.tr.hu)}</div>` : ''}</div>`;
+      const wk = m.sender + '|' + (m.guest_id || ''); const showWho = !mine && wk !== lastWho; lastWho = wk;
+      const tick = m.sender !== 'guest' ? (m.pending ? CLOCK : (m.read_at ? TICK2 : TICK1)) : '';
+      return h + `<div class="m ${mine ? 'me' : 'them'} ${m.pending ? 'pending' : ''} ${showWho ? 'gap' : ''}">${showWho ? `<div class="who">${esc(who)}</div>` : ''}${esc(shown)}${shown !== m.body ? `<div class="o">${esc(t('origNote'))} (${esc(m.lang)}): ${esc(m.body)}</div>` : ''}${ADMIN && m.sender === 'guest' && m.tr && m.tr.hu ? `<div class="o">🇭🇺 ${esc(m.tr.hu)}</div>` : ''}<div class="meta">${tick}<span>${fTime(m.created_at)}</span></div></div>`;
     }).join('')}</div>
-      <div class="chips" style="margin-top:8px">${t('quick').map((q, i) => `<button class="chip" data-q="${i}">${esc(q)}</button>`).join('')}</div>
-      <form class="compose" id="cf"><input class="in" name="msg" placeholder="${esc(t('chatPh'))}" autocomplete="off" maxlength="2000"><button class="btn b-sage b-sm">${esc(t('send'))}</button></form></div>` : `<div class="card empty">${esc(t('noOrders'))}</div>`;
+      <div class="qreq">${t('quick').map((q, i) => `<button class="chip" data-q="${i}">${esc(q)}</button>`).join('')}</div>
+      <form class="compose" id="cf"><input class="in" name="msg" placeholder="${esc(t('chatPh'))}" autocomplete="off" maxlength="2000" enterkeyhint="send"><button class="send" aria-label="${esc(t('send'))}">${SEND_IC}</button></form></div>` : `<div class="card empty">${esc(t('noOrders'))}</div>`;
     el.innerHTML = `<div class="chatgrid"><div class="card chatlist">${list || `<div class="empty">—</div>`}</div>${thread}</div>`;
     el.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => { chatStay = b.dataset.cs; document.querySelector('.msgs')?.remove(); render(); });
     const sendMsg = async txt => {
       txt = (txt || '').trim(); if (!txt || !s) return;
+      const tmp = { id: 'tmp' + Date.now(), stay_id: s.id, sender: ADMIN ? 'admin' : 'staff', lang: LG, body: txt, tr: {}, created_at: new Date().toISOString(), pending: true };
+      pendingMsgs.push(tmp); render(); const box = $('msgs'); if (box) box.scrollTop = box.scrollHeight;
       const langs = D.guests.filter(g => g.stay_id === s.id && !g.removed).map(g => g.lang); langs.push(ADMIN ? 'hu' : 'he', 'en');
       const tr = await translateAll(txt, LG, langs);
       const { error } = await sb.from('room_messages').insert({ stay_id: s.id, unit_id: s.unit_id, sender: ADMIN ? 'admin' : 'staff', lang: LG, body: txt, tr });
-      if (error) { toast(t('err'), true); return false; }
+      pendingMsgs = pendingMsgs.filter(x => x !== tmp);
+      if (error) { render(); toast(t('err'), true); return false; }
       await load(); return true;
     };
     el.querySelectorAll('[data-q]').forEach(b => b.onclick = () => sendMsg(t('quick')[+b.dataset.q]));
-    const cf = $('cf'); if (cf) cf.addEventListener('submit', async e => { e.preventDefault(); const txt = cf.msg.value; cf.msg.value = ''; const b = cf.querySelector('button'); b.disabled = true; const ok = await sendMsg(txt); if (!ok && $('cf')) $('cf').msg.value = txt; b.disabled = false; });
+    const cf = $('cf'); if (cf) cf.addEventListener('submit', async e => { e.preventDefault(); const txt = cf.msg.value; cf.msg.value = ''; cf.msg.focus(); const ok = await sendMsg(txt); if (ok === false && $('cf') && !$('cf').msg.value) $('cf').msg.value = txt; });
   }
   function vRooms(el) {
     el.innerHTML = UNITS.map(u => {

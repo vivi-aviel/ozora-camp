@@ -99,3 +99,18 @@ button,.btn,.chip,.tile,.chatrow{transition:transform .09s ease,filter .12s ease
 @keyframes ocUp{from{transform:translateY(40px);opacity:.4}}
 @keyframes ocIn{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){.sheet,.sheet .pane,.enter>*{animation:none}:is(button,.btn,.chip,.tile,.chatrow):active{transform:none}}
+.msgs{gap:4px;background:var(--sand);border-radius:14px}
+.m{max-width:80%;background:#fff;border-radius:16px 16px 16px 4px;padding:7px 11px 5px;box-shadow:0 1px 1px rgba(34,48,43,.08);font-size:15.5px;line-height:1.4;overflow-wrap:anywhere}
+.m.me{background:var(--sage);color:#fff;border-radius:16px 16px 4px 16px}
+.m.gap{margin-top:6px}
+.m .who{font-size:12px;font-weight:500;color:var(--sage);opacity:1;margin-bottom:1px}
+.m .meta{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;opacity:.75;margin-top:1px;direction:ltr}
+.m.me .meta{color:#E3F0E6;opacity:1}
+.m.pending{opacity:.7}
+.day{justify-self:center;background:var(--sage-bg);color:var(--sage);font-size:12px;font-weight:500;border-radius:10px;padding:3px 12px;margin:8px 0 4px}
+.qreq{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.qreq::-webkit-scrollbar{display:none}
+.qreq .chip{flex:none;min-height:36px}
+.compose{align-items:center}
+.compose .in{border-radius:999px;background:#fff;font-size:16px}
+.send{width:46px;height:46px;flex:none;border-radius:50%;border:0;background:var(--sage);color:#fff;display:flex;align-items:center;justify-content:center}
+[dir=rtl] .send svg{transform:scaleX(-1)}
