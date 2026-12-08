@@ -127,6 +127,7 @@ Deno.serve(async (req) => {
     const preBody = () => `${o.kind === "menu" || o.kind === "room" ? itemsText(o.items) : (KIND_HU[o.kind] || "")} · ${when(o.scheduled_for)}`;
     if (record.kind === "pre_soon") await send(await staffSubs(), () => ({ title: `⏰ 1 óra múlva · ${unitLabel(o.unit_id)}`, body: preBody(), tag: "ps" + o.id, url: "./staff.html" }));
     if (record.kind === "pre_unseen") await send(await staffSubs(), () => ({ title: `⏰ Előrendelés – még nem láttad · ${unitLabel(o.unit_id)}`, body: preBody(), tag: "pu" + o.id, url: "./staff.html" }));
+    if (record.kind === "em_repeat") await send(await staffSubs(), () => ({ title: `🚨 VÉSZHELYZET · ${unitLabel(o.unit_id)} – nyomd meg: Láttam (${o.n}/10)`, body: EMERG_HU[o.subtype] || EMERG_HU.urgent, urgent: true, tag: "em", url: "./staff.html" }));
     if (record.kind === "em_late") await send(await adminSubs(), () => ({ title: `🚨 קטלין לא אישרה חירום · ${unitHe(o.unit_id)}`, body: EMERG_HE[o.subtype] || EMERG_HE.urgent, urgent: true, tag: "ael" + o.id, url: "./admin/rooms.html" }));
   }
   return new Response("ok");
