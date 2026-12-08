@@ -93,14 +93,14 @@ label.fl small{font-weight:400;color:var(--muted)}
 
 <h2>4. תשלום</h2>
 <ul>
-<li><b>בהזמנה:</b> הסכום שמופיע בראש ההסכם, ל־Ozora Camp, אחרי החתימה. הקרוואן משוריין רק אחרי שהתשלום התקבל.</li>
+<li><b>בהזמנה:</b> 50% מהסכום הכולל ל־Ozora Camp, או 100% אם משלמים הכל מראש, אחרי החתימה. הקרוואן משוריין רק אחרי שהתשלום התקבל.</li>
 <li><b>באיסוף:</b> היתרה שמופיעה בראש ההסכם, ישירות לבעל הקרוואן.</li>
-<li>המקדמה מקוזזת מהסכום הכולל.</li>
+<li>המקדמה מקוזזת מהסכום הכולל.</li><li>הבקשה נשלחת לבעל הקרוואן, והאישור מתקבל תוך 48 שעות. אם הקרוואן לא פנוי, מוחזר הסכום ששולם במלואו.</li>
 </ul>
 
 <h2>5. פיקדון</h2>
 <ul>
-<li>פיקדון של <b>€1,500</b> משולם באיסוף ישירות לבעל הקרוואן.</li>
+<li>פיקדון של <b>€1,500</b> משולם באיסוף במזומן, ישירות לבעל הקרוואן.</li>
 <li>הפיקדון מוחזר מיד בהחזרת הקרוואן, אם אין נזק.</li>
 </ul>
 
@@ -143,8 +143,7 @@ label.fl small{font-weight:400;color:var(--muted)}
 
 <h2>11. ביטול</h2>
 <ul>
-<li>ביטול עד חודש לפני מועד האיסוף: הכסף מוחזר <b>בניכוי 25% מסכום ההזמנה</b>.</li>
-<li>ביטול בחודש האחרון לפני האיסוף: <b>אין החזר</b>.</li>
+<li>ביטול יותר מ-30 יום לפני האיסוף: <b>25% מסכום ההזמנה</b> נשארים אצל Ozora Camp, והיתרה מוחזרת.</li><li>ביטול פחות מ-30 יום לפני האיסוף: <b>המקדמה ששולמה לא מוחזרת</b>.</li><li>ניתן להעביר את ההזמנה לאדם אחר, <b>בתיאום מראש</b> עם Ozora Camp ובאותם תנאים. העברה אינה מזכה בהחזר.</li>
 </ul>
 
 </section>
@@ -174,14 +173,14 @@ label.fl small{font-weight:400;color:var(--muted)}
 
 <h2>4. Payment</h2>
 <ul>
-<li><b>At booking:</b> the amount shown at the top of this agreement, to Ozora Camp, after signing. The motorhome is reserved only after payment is received.</li>
-<li><b>At pickup:</b> the balance shown at the top of this agreement, directly to the owner.</li>
-<li>The advance is deducted from the total.</li>
+<li><b>At booking:</b> 50% of the total to Ozora Camp, or 100% if you pay everything upfront, after signing. The motorhome is reserved only after payment is received.</li>
+<li><b>At pickup:</b> the balance in cash, directly to the owner.</li>
+<li>The advance is deducted from the total.</li><li>The request is sent to the owner, and confirmation arrives within 48 hours. If the motorhome is not available, the full amount paid is refunded.</li>
 </ul>
 
 <h2>5. Deposit</h2>
 <ul>
-<li>A <b>€1,500</b> deposit is paid at pickup directly to the owner.</li>
+<li>A <b>€1,500</b> deposit is paid in cash at pickup, directly to the owner.</li>
 <li>The deposit is refunded immediately on return if there is no damage.</li>
 </ul>
 
@@ -224,8 +223,7 @@ label.fl small{font-weight:400;color:var(--muted)}
 
 <h2>11. Cancellation</h2>
 <ul>
-<li>Cancellation up to one month before pickup: refund <b>minus 25% of the booking amount</b>.</li>
-<li>Cancellation in the last month before pickup: <b>no refund</b>.</li>
+<li>Cancellation more than 30 days before pickup: <b>25% of the booking amount</b> stays with Ozora Camp, and the rest is refunded.</li><li>Cancellation less than 30 days before pickup: <b>the advance paid is not refunded</b>.</li><li>The booking can be transferred to another person, <b>only with prior coordination</b> with Ozora Camp and on the same terms. A transfer is not refunded.</li>
 </ul>
 
 </section>
@@ -289,11 +287,11 @@ doneT:'Contract signed ✅',doneP:'Send us a message and we will send you the pa
 let L='he';const t=(k,v)=>{let s=(T[L][k]??k);if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const q=new URLSearchParams(location.search);
-const B={ref:q.get('r')||'',type:q.get('t'),pd:q.get('pd'),rd:q.get('rd'),pl:q.get('pl'),rl:q.get('rl'),ppl:+q.get('n')||0,name:q.get('nm')||''};
+const B={ref:q.get('r')||'',type:q.get('t'),pd:q.get('pd'),rd:q.get('rd'),pl:q.get('pl'),rl:q.get('rl'),ppl:+q.get('n')||0,name:q.get('nm')||'',f:q.get('f')||''};
 const pd=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return null;const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
 const days=(pd(B.rd)-pd(B.pd))/864e5;
 const valid=/^[A-Za-z0-9]{4,16}$/.test(B.ref)&&['big','small'].includes(B.type)&&days>0&&days<60&&LEG[B.pl]!=null&&LEG[B.rl]!=null&&B.ppl>0&&B.ppl<=(B.type==='big'?6:3);
-const P=valid?(()=>{const rent=days*DAY,del=LEG[B.pl]+LEG[B.rl],tot=rent+150+50+del,now=days*NOW;return{rent,del,tot,now,later:tot-now}})():null;
+const P=valid?(()=>{const rent=days*DAY,del=LEG[B.pl]+LEG[B.rl],tot=rent+150+50+del,now=B.f==='1'?tot:Math.round(tot/2);return{rent,del,tot,now,later:tot-now}})():null;
 const eur=n=>'<span class="num">€'+n.toLocaleString('en-US')+'</span>';
 const fd=s=>{const [y,m,d]=s.split('-');return `<span class="num">${d}.${m}.${y}</span>`};
 function render(){
