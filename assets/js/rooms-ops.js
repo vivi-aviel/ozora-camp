@@ -57,6 +57,16 @@
     const ov = r.firstElementChild; ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-close]')) r.innerHTML = ''; }); if (onMount) onMount(ov);
   }
   const closeModal = () => $('modal').innerHTML = '';
+  /* keyboard shortcuts on a computer: 1–5 switch tabs, Esc closes a window, / jumps to the message box (never while typing) */
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '');
+    if (e.key === 'Escape' && $('modal').innerHTML) { closeModal(); return; }
+    if (typing) return;
+    const tabs = [...document.querySelectorAll('#nav [data-v]')];
+    if (/^[1-9]$/.test(e.key) && tabs[+e.key - 1]) { e.preventDefault(); tabs[+e.key - 1].click(); return; }
+    if (e.key === '/' && $('cf')) { e.preventDefault(); $('cf').msg.focus(); }
+  });
   /* in-app question instead of the browser's pop-up */
   const ask = (text, okLabel) => new Promise(res => modal('', `<p style="margin:2px 0 16px;font-size:17px;font-weight:400">${esc(text)}</p><div class="two"><button class="btn b-ghost" data-close>${esc(t('cancel'))}</button><button class="btn b-red" id="askOk">${esc(okLabel)}</button></div>`, ov => { ov.querySelector('#askOk').onclick = () => { closeModal(); res(true); }; }));
   function setBadge(n) { try { if (!('setAppBadge' in navigator)) return; n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) { } }
