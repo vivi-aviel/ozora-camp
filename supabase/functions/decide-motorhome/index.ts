@@ -2,7 +2,7 @@
 // action "get": returns the request summary. action "decide": approve/decline with an optional note.
 // On approve: emails the customer the contract link to sign; on decline: emails the customer. Aviel gets a copy.
 // Secrets: GMAIL_APP_PASSWORD. Deploy with "Verify JWT" OFF.
-import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import nodemailer from "npm:nodemailer@6.9.16";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const GMAIL_USER = "ozora.camp1@gmail.com";
@@ -60,15 +60,14 @@ Deno.serve(async (req) => {
   }
   const copy = [`Owner ${approve ? "APPROVED" : "DECLINED"} request #${row.ref} (${r.name}, ${r.pd} to ${r.rd}).`, `Owner note: ${note || "-"}`, "", approve ? `Contract link sent to ${r.email}:\n${link}` : `Customer ${r.email} was told it is not available.`].join("\n");
 
-  const client = new SMTPClient({ connection: { hostname: "smtp.gmail.com", port: 465, tls: true, auth: { username: GMAIL_USER, password: GMAIL_PASS } } });
+  const mailer = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: GMAIL_USER, pass: GMAIL_PASS } });
   try {
-    await client.send({ from: GMAIL_USER, to: r.email, subject, content });
-    await client.send({ from: GMAIL_USER, to: AVIEL, subject: `Owner ${status}: #${row.ref} ${r.name}`, content: copy });
+    await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: r.email, subject, text: content });
+    await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: AVIEL, subject: `Owner ${status}: #${row.ref} ${r.name}`, text: copy });
   } catch (e) {
     console.error("mail failed", e);
+    await db.from("rv_requests").update({ status: "new", decided_at: null }).eq("id", id);
     return json({ error: "mail" }, 500);
-  } finally {
-    await client.close();
   }
   return json({ ok: true, status });
 });

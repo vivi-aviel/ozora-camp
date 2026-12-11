@@ -1,6 +1,6 @@
 // Website motorhome request: saves it, emails the owner (Hungarian, with a decision link) and Aviel.
 // Secrets: GMAIL_APP_PASSWORD. Deploy with "Verify JWT" OFF.
-import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import nodemailer from "npm:nodemailer@6.9.16";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const GMAIL_USER = "ozora.camp1@gmail.com";
@@ -70,15 +70,13 @@ Deno.serve(async (req) => {
     `Waiting for the owner's decision. Decision page: ${decide}`,
   ].join("\n");
 
-  const client = new SMTPClient({ connection: { hostname: "smtp.gmail.com", port: 465, tls: true, auth: { username: GMAIL_USER, password: GMAIL_PASS } } });
+  const mailer = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: GMAIL_USER, pass: GMAIL_PASS } });
   try {
-    await client.send({ from: GMAIL_USER, to: OWNER, subject: `Foglalási kérés #${ref}: ${r.pd} – ${r.rd}`, content: hu });
-    await client.send({ from: GMAIL_USER, to: AVIEL, subject: `Motorhome request #${ref}: ${r.name} (${r.pd} to ${r.rd})`, content: en });
+    await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: OWNER, subject: `Foglalási kérés #${ref}: ${r.pd} – ${r.rd}`, text: hu });
+    await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: AVIEL, subject: `Motorhome request #${ref}: ${r.name} (${r.pd} to ${r.rd})`, text: en });
   } catch (e) {
     console.error("send failed", e);
     return new Response("send failed", { status: 500, headers: CORS });
-  } finally {
-    await client.close();
   }
   return new Response("ok", { headers: CORS });
 });
