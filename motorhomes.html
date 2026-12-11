@@ -158,6 +158,8 @@ input[type=date].in{-webkit-appearance:none;appearance:none;display:block}
 .err{background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:10px 12px;font-weight:600;font-size:14.5px}
 .submit{width:100%;justify-content:center;font-size:18px;min-height:54px}
 .submit[disabled]{opacity:.55;cursor:not-allowed}
+.rvmsg{padding:14px 16px;border-radius:12px;font-weight:600;font-size:16px}.rvmsg.ok{background:#e3f4e6;color:#1d5e2c}.rvmsg.bad{background:#fde5e3;color:#a1261b}
+.in.miss{border-color:#c0392b!important;box-shadow:0 0 0 2px rgba(192,57,43,.25)}.chk.miss{color:#a1261b}
 .done{background:#fff;color:var(--ink);border-radius:18px;padding:24px;text-align:center;display:grid;gap:10px;justify-items:center}
 .done svg{color:var(--ok)}
 .hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -702,16 +704,19 @@ document.getElementById('rvMinus').onclick=()=>{if(ppl>1){ppl--;calc()}};
 document.getElementById('rvPlus').onclick=()=>{if(ppl<RV[rt].max){ppl++;calc()}};
 F.addEventListener('input',calc);F.addEventListener('change',calc);
 F.elements.pd.min=F.elements.rd.min=today();
-F.addEventListener('submit',e=>{e.preventDefault();const err=document.getElementById('rvErr');err.textContent='';
- const c=calc(),el=F.elements;
- if(!el.pd.value||!el.rd.value||!el.names.value.trim()||!el.phone.value.trim()||!el.agree.checked){err.textContent=t('rvErrFill');return}
- if(!c){err.textContent=t('rvErrDates');return}
- const btn=F.querySelector('button[type=submit]');if(btn)btn.disabled=true;
+F.addEventListener('submit',e=>{e.preventDefault();const err=document.getElementById('rvErr');err.textContent='';err.className='full';
+ const c=calc(),el=F.elements,show=(m,ok)=>{err.textContent=m;err.className='full rvmsg '+(ok?'ok':'bad');err.scrollIntoView({behavior:'smooth',block:'center'})};
+ F.querySelectorAll('.in,.chk').forEach(x=>x.classList.remove('miss'));
+ const need=[el.pd,el.rd,el.names,el.phone].filter(x=>!x.value.trim());need.forEach(x=>x.classList.add('miss'));
+ if(!el.agree.checked)el.agree.closest('.chk').classList.add('miss');
+ if(need.length||!el.agree.checked){show(t('rvErrFill'));return}
+ if(!c){el.rd.classList.add('miss');show(t('rvErrDates'));return}
+ const btn=F.querySelector('button[type=submit]'),lbl=btn.textContent;btn.disabled=true;btn.textContent='…';
  const payload={type:rt,ppl,pl:el.pl.value,rl:el.rl.value,pd:el.pd.value,rd:el.rd.value,days:c.d,tot:c.tot,now:c.now,later:c.later,full:el.full.checked,name:el.names.value.trim(),phone:el.phone.value.trim(),email:el.email.value.trim(),note:el.note.value.trim()};
  fetch(SUPABASE_URL+'/functions/v1/request-motorhome',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},body:JSON.stringify(payload)})
-  .then(r=>{if(!r.ok)throw new Error(String(r.status));err.textContent=t('doneTitle')+' '+t('doneText');F.reset();render()})
-  .catch(()=>{err.textContent=t('eServer')})
-  .finally(()=>{if(btn)btn.disabled=false})});
+  .then(r=>{if(!r.ok)throw new Error(String(r.status));F.reset();render();show(t('doneTitle')+' '+t('doneText'),true)})
+  .catch(x=>{console.error('request-motorhome',x);show(t('eServer'))})
+  .finally(()=>{btn.disabled=false;btn.textContent=lbl})});
 window.rvRender=render;render();})();
 </script>
 </body>
