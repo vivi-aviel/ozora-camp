@@ -8,7 +8,15 @@ const GMAIL_PASS = Deno.env.get("GMAIL_APP_PASSWORD") ?? "";
 const OWNER = "foglalas.lakoauto@gmail.com";
 const AVIEL = "avielabulafia@gmail.com";
 const SITE = "https://vivi-aviel.github.io/ozora-camp";
-const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+function serverKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    const k = keys.default ?? Object.values(keys)[0];
+    if (typeof k === "string" && k) return k;
+  } catch { /* fall back */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+const db = createClient(Deno.env.get("SUPABASE_URL")!, serverKey(), { auth: { persistSession: false } });
 
 const PLACE_HU: Record<string, string> = { camp: "Ozora Camp (Simontornya)", bud: "Budapest", air: "Budapesti repülőtér" };
 const PLACE_EN: Record<string, string> = { camp: "Ozora Camp (Simontornya)", bud: "Budapest", air: "Budapest Airport" };
@@ -31,13 +39,14 @@ Deno.serve(async (req) => {
   };
   if (!r.name || !r.phone || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email) || !TYPE_EN[r.type] || !PLACE_EN[r.pl] || !PLACE_EN[r.rl] ||
       !/^\d{4}-\d{2}-\d{2}$/.test(r.pd) || !/^\d{4}-\d{2}-\d{2}$/.test(r.rd) || r.ppl < 1) {
+    console.error("missing fields", JSON.stringify({ ...r, phone: !!r.phone, email: !!r.email }));
     return new Response("missing fields", { status: 400, headers: CORS });
   }
 
   const ref = rnd(8, "ABCDEFGHJKLMNPQRSTUVWXYZ23456789");
   const token = rnd(32, "abcdefghijklmnopqrstuvwxyz0123456789");
   const { data: row, error } = await db.from("rv_requests").insert({ ref, token, data: r }).select("id").single();
-  if (error || !row) return new Response("save failed", { status: 500, headers: CORS });
+  if (error || !row) { console.error("save failed", error); return new Response("save failed", { status: 500, headers: CORS }); }
   const decide = `${SITE}/rv-decide.html?id=${row.id}&k=${token}`;
 
   const hu = [
@@ -65,7 +74,8 @@ Deno.serve(async (req) => {
   try {
     await client.send({ from: GMAIL_USER, to: OWNER, subject: `Foglalási kérés #${ref}: ${r.pd} – ${r.rd}`, content: hu });
     await client.send({ from: GMAIL_USER, to: AVIEL, subject: `Motorhome request #${ref}: ${r.name} (${r.pd} to ${r.rd})`, content: en });
-  } catch {
+  } catch (e) {
+    console.error("send failed", e);
     return new Response("send failed", { status: 500, headers: CORS });
   } finally {
     await client.close();

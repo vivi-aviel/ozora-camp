@@ -9,7 +9,15 @@ const GMAIL_USER = "ozora.camp1@gmail.com";
 const GMAIL_PASS = Deno.env.get("GMAIL_APP_PASSWORD") ?? "";
 const AVIEL = "avielabulafia@gmail.com";
 const SITE = "https://vivi-aviel.github.io/ozora-camp";
-const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+function serverKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    const k = keys.default ?? Object.values(keys)[0];
+    if (typeof k === "string" && k) return k;
+  } catch { /* fall back */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+const db = createClient(Deno.env.get("SUPABASE_URL")!, serverKey(), { auth: { persistSession: false } });
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, apikey, authorization", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
@@ -20,7 +28,8 @@ Deno.serve(async (req) => {
   try { b = await req.json(); } catch { return json({ error: "bad" }, 400); }
   const id = String(b.id ?? ""), token = String(b.k ?? "");
   if (!/^[0-9a-f-]{36}$/.test(id) || token.length < 20) return json({ error: "bad" }, 400);
-  const { data: row } = await db.from("rv_requests").select("*").eq("id", id).single();
+  const { data: row, error: rerr } = await db.from("rv_requests").select("*").eq("id", id).single();
+  if (rerr) console.error("load failed", rerr);
   if (!row || row.token !== token) return json({ error: "notfound" }, 404);
   const r = row.data;
   const summary = { ref: row.ref, status: row.status, type: r.type, pd: r.pd, rd: r.rd, pl: r.pl, rl: r.rl, ppl: r.ppl, days: r.days, name: r.name };
@@ -55,7 +64,8 @@ Deno.serve(async (req) => {
   try {
     await client.send({ from: GMAIL_USER, to: r.email, subject, content });
     await client.send({ from: GMAIL_USER, to: AVIEL, subject: `Owner ${status}: #${row.ref} ${r.name}`, content: copy });
-  } catch {
+  } catch (e) {
+    console.error("mail failed", e);
     return json({ error: "mail" }, 500);
   } finally {
     await client.close();
