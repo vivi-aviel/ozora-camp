@@ -41,8 +41,8 @@ Deno.serve(async (req) => {
   if (approve) {
     subject = he ? `הקרוואן פנוי – חתימה על ההסכמים (#${row.ref})` : `Your motorhome is available – please sign (#${row.ref})`;
     content = he
-      ? [`שלום ${r.name},`, "", `בעל הקרוואן אישר את הבקשה שלך: ${r.pd} עד ${r.rd}.`, "", "השלב הבא: לקרוא ולחתום על שני ההסכמים בקישור הזה:", link, "", "אחרי החתימה נשלח לך את פרטי התשלום. הקרוואן משוריין רק אחרי שהתשלום מתקבל.", ...(note ? ["", `הערה מבעל הקרוואן (בהונגרית): ${note}`] : []), "", "Ozora Camp"].join("\n")
-      : [`Hello ${r.name},`, "", `The owner approved your request: ${r.pd} to ${r.rd}.`, "", "Next step: read and sign both agreements here:", link, "", "After signing we will send you the payment details. The motorhome is reserved only once payment is received.", ...(note ? ["", `Note from the owner (in Hungarian): ${note}`] : []), "", "Ozora Camp"].join("\n");
+      ? [`שלום ${r.name},`, "", `בעל הקרוואן אישר את הבקשה שלך: ${r.pd} עד ${r.rd}.`, "", "השלב הבא: לקרוא ולחתום על שני ההסכמים בקישור הזה:", link, "", "אחרי החתימה נשלח לך את פרטי התשלום. הקרוואן משוריין רק אחרי שהתשלום מתקבל.", "", "Ozora Camp"].join("\n")
+      : [`Hello ${r.name},`, "", `The owner approved your request: ${r.pd} to ${r.rd}.`, "", "Next step: read and sign both agreements here:", link, "", "After signing we will send you the payment details. The motorhome is reserved only once payment is received.", "", "Ozora Camp"].join("\n");
   } else {
     subject = he ? `הקרוואן לא פנוי בתאריכים שביקשת (#${row.ref})` : `Motorhome not available for your dates (#${row.ref})`;
     content = he
