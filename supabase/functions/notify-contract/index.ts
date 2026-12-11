@@ -1,6 +1,6 @@
 // Sends an email to the motorhome owner when a customer signs a contract.
 // Secrets needed in Supabase: GMAIL_APP_PASSWORD, NOTIFY_SECRET.
-import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import nodemailer from "npm:nodemailer@6.9.16";
 
 const NOTIFY_SECRET = Deno.env.get("NOTIFY_SECRET") ?? "";
 const GMAIL_USER = "ozora.camp1@gmail.com";
@@ -40,13 +40,12 @@ Deno.serve(async (req) => {
     "Please check the signed contract in the Ozora Camp admin.",
   ].join("\n");
 
-  const client = new SMTPClient({
-    connection: { hostname: "smtp.gmail.com", port: 465, tls: true, auth: { username: GMAIL_USER, password: GMAIL_PASS } },
-  });
+  const mailer = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: GMAIL_USER, pass: GMAIL_PASS } });
   try {
-    await client.send({ from: GMAIL_USER, to: OWNER_EMAIL, subject: `Signed contract ${record.ref} - Ozora Camp`, content: lines });
-  } finally {
-    await client.close();
+    await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: OWNER_EMAIL, subject: `Signed contract ${record.ref} - Ozora Camp`, text: lines });
+  } catch (e) {
+    console.error("mail failed", e);
+    return new Response("mail failed", { status: 500 });
   }
   return new Response("ok");
 });
