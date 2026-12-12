@@ -43,11 +43,12 @@ function prices(u: { unit: any; owner: Record<string, any> }, days: number, pl: 
   const rent = days * (Number(p.day) || 0);
   const del = legs ? (Number(legs[pl]) || 0) + (Number(legs[rl]) || 0) : 0;
   const tot = rent + (Number(p.clean) || 0) + (Number(p.gas) || 0) + del;
-  const now = full ? tot : Math.round(tot / 2), later = tot - now;
   const o = u.owner, olegs = o.legs ?? null;
   const oRent = days * (Number(o.day) || 0), oFixed = Number(o.fixed) || 0;
   const oDel = olegs ? (Number(olegs[pl]) || 0) + (Number(olegs[rl]) || 0) : 0;
   const oTot = oRent + oFixed + oDel;
+  // Advance to Ozora Camp = agent's share; cash at pickup = exactly the owner's price (owner never learns the guest price).
+  const now = full ? tot : Math.max(0, Math.min(tot, tot - oTot)), later = tot - now;
   return { rent, del, tot, now, later, deposit: Number(p.deposit) || 0, oRent, oFixed, oDel, oTot, fromAviel: oTot - later, commission: tot - oTot };
 }
 const isTest = (name: unknown) => String(name ?? "").trim().toUpperCase().startsWith("TEST");
@@ -110,8 +111,8 @@ Deno.serve(async (req) => {
     `New request #${ref}`, "", `Unit: ${u.unitName("en")} (${u.unit.slug}) – owner: ${u.prov.name}`,
     `Pickup: ${r.pd} at ${PLACE.en[r.pl] ?? "-"}`, `Return: ${r.rd} at ${PLACE.en[r.rl] ?? "-"}`, `Days: ${days}`, `People: ${r.ppl}`, "",
     `Name: ${r.name}`, `Phone: ${r.phone}`, `Email: ${r.email}`, `Notes: ${r.note || "-"}`, `Language: ${r.lang}`, "",
-    "CUSTOMER", `Total: EUR ${P.tot}`, `Payment: ${r.full ? "full amount upfront" : "50% upfront"}`, `Paid to you at booking: EUR ${P.now}`, `Balance to owner at pickup: EUR ${P.later}`, "",
-    "OWNER", `Owner total: EUR ${P.oTot}`, P.fromAviel >= 0 ? `You transfer to owner: EUR ${P.fromAviel}` : `Owner transfers to you: EUR ${-P.fromAviel}`, "",
+    "CUSTOMER", `Total: EUR ${P.tot}`, `Payment: ${r.full ? "full amount upfront" : "advance = your share, owner price in cash at pickup"}`, `Paid to you at booking: EUR ${P.now}`, `Balance to owner at pickup: EUR ${P.later}`, "",
+    "OWNER", `Owner total: EUR ${P.oTot}`, P.fromAviel === 0 ? "No transfers between you and the owner." : P.fromAviel > 0 ? `You transfer to owner: EUR ${P.fromAviel}` : `Owner transfers to you: EUR ${-P.fromAviel}`, "",
     `YOUR COMMISSION: EUR ${P.commission}`, "", `Owner decision page: ${link}`,
   ].join("\n");
   try {

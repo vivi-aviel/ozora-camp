@@ -96,7 +96,7 @@ label.fl small{font-weight:400;color:var(--muted)}
 
 <h2>4. תשלום</h2>
 <ul>
-<li><b>בהזמנה:</b> המקדמה (50% מהסכום הכולל, או 100% אם משלמים הכל מראש) משולמת דרך Ozora Camp, לפי הסכם ב׳. הקרוואן משוריין רק אחרי שהתשלום התקבל.</li>
+<li><b>בהזמנה:</b> המקדמה שמופיעה בראש ההסכם (או 100% אם משלמים הכל מראש) משולמת דרך Ozora Camp, לפי הסכם ב׳. הקרוואן משוריין רק אחרי שהתשלום התקבל.</li>
 <li><b>באיסוף:</b> היתרה שמופיעה בראש ההסכם, במזומן, ישירות לבעל הקרוואן.</li>
 <li>המקדמה מקוזזת מהסכום הכולל.</li><li>הבקשה נשלחת לבעל הקרוואן, והאישור מתקבל תוך 48 שעות. אם הקרוואן לא פנוי, מוחזר הסכום ששולם במלואו.</li>
 </ul>
@@ -166,9 +166,9 @@ label.fl small{font-weight:400;color:var(--muted)}
 </ul>
 <h2>3. תשלום, אישור וביטול</h2>
 <ul>
-<li>המקדמה (50% מהסכום הכולל, או 100% אם משלמים הכל מראש) משולמת לסוכן אחרי החתימה.</li>
+<li>המקדמה שמופיעה בראש ההסכם (או 100% אם משלמים הכל מראש) משולמת לסוכן אחרי החתימה. היתרה משולמת במזומן לבעל היחידה באיסוף.</li>
 <li>האישור של בעל הקרוואן מתקבל תוך 48 שעות. אם הקרוואן לא פנוי, הסכום ששולם מוחזר במלואו.</li>
-<li>ביטול יותר מ-30 יום לפני האיסוף: <b>25% מסכום ההזמנה</b> נשארים אצל הסוכן, והיתרה מוחזרת.</li>
+<li>ביטול יותר מ-30 יום לפני האיסוף: <b>25% מסכום ההזמנה</b> (ולא יותר ממה ששולם) נשארים אצל הסוכן, והיתרה מוחזרת.</li>
 <li>ביטול פחות מ-30 יום לפני האיסוף: <b>המקדמה ששולמה לא מוחזרת</b>.</li>
 <li>העברת ההזמנה לאדם אחר אפשרית רק בתיאום מראש עם הסוכן ובאותם תנאים. העברה אינה מזכה בהחזר.</li>
 </ul>
@@ -244,7 +244,7 @@ label.fl small{font-weight:400;color:var(--muted)}
 
 <h2>4. Payment</h2>
 <ul>
-<li><b>At booking:</b> the advance (50% of the total, or 100% if you pay everything upfront) is paid through Ozora Camp, under Agreement B. The motorhome is reserved only after payment is received.</li>
+<li><b>At booking:</b> the advance shown at the top of this agreement (or 100% if you pay everything upfront) is paid through Ozora Camp, under Agreement B. The motorhome is reserved only after payment is received.</li>
 <li><b>At pickup:</b> the balance in cash, directly to the owner.</li>
 <li>The advance is deducted from the total.</li><li>The request is sent to the owner, and confirmation arrives within 48 hours. If the motorhome is not available, the full amount paid is refunded.</li>
 </ul>
@@ -314,9 +314,9 @@ label.fl small{font-weight:400;color:var(--muted)}
 </ul>
 <h2>3. Payment, confirmation and cancellation</h2>
 <ul>
-<li>The advance (50% of the total, or 100% if paid in full upfront) is paid to the agent after signing.</li>
+<li>The advance shown at the top of this agreement (or 100% if paid in full upfront) is paid to the agent after signing. The balance is paid in cash to the owner at pickup.</li>
 <li>The owner's confirmation arrives within 48 hours. If the motorhome is not available, the amount paid is refunded in full.</li>
-<li>Cancellation more than 30 days before pickup: <b>25% of the booking amount</b> stays with the agent, and the rest is refunded.</li>
+<li>Cancellation more than 30 days before pickup: <b>25% of the booking amount</b> (not more than what was paid) stays with the agent, and the rest is refunded.</li>
 <li>Cancellation less than 30 days before pickup: <b>the advance paid is not refunded</b>.</li>
 <li>The booking can be transferred to another person only with prior coordination with the agent and on the same terms. A transfer is not refunded.</li>
 </ul>
@@ -433,7 +433,7 @@ const pd=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return null;const [y,m,d]=s.s
 const days=(pd(B.rd)-pd(B.pd))/864e5;
 function compute(){const pr=U&&U.price;if(!pr)return;const legs=pr.legs||{};
  valid=/^[A-Za-z0-9]{4,16}$/.test(B.ref)&&days>0&&days<60&&(pr.legs?legs[B.pl]!=null&&legs[B.rl]!=null:true)&&B.ppl>0&&B.ppl<=(U.capacity||1);
- if(!valid)return;const rent=days*pr.day,del=pr.legs?legs[B.pl]+legs[B.rl]:0,tot=rent+(pr.clean||0)+(pr.gas||0)+del,now=B.f==='1'?tot:Math.round(tot/2);P={rent,del,tot,now,later:tot-now}}
+ if(!valid)return;const rent=days*pr.day,del=pr.legs?legs[B.pl]+legs[B.rl]:0,tot=rent+(pr.clean||0)+(pr.gas||0)+del;P={rent,del,tot,now:B.f==='1'?tot:null,later:B.f==='1'?0:null}}
 const eur=n=>'<span class="num">€'+n.toLocaleString('en-US')+'</span>';
 const eurT=n=>'€'+Number(n).toLocaleString('en-US');
 const fd=s=>{const [y,m,d]=s.split('-');return `<span class="num">${d}.${m}.${y}</span>`};
@@ -455,6 +455,8 @@ try{L=localStorage.getItem('lang')||(/^he/.test(navigator.language)?'he':'en')}c
 async function init(){
  try{if(/^[a-z0-9-]{1,40}$/.test(B.type||'')){const r=await fetch(SUPABASE_URL+'/rest/v1/rentals?select=slug,capacity,name_he,name_en,owner_name,price,terms_he,terms_en&slug=eq.'+encodeURIComponent(B.type),{headers:{apikey:SUPABASE_KEY},signal:AbortSignal.timeout?AbortSignal.timeout(5000):undefined});if(r.ok){const a=await r.json();if(a&&a[0])U=a[0]}}}catch(e){}
  if(!U)U=FALLBACK[B.type]||null;compute();
+ if(valid&&P.now==null){try{const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/rental_quote',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY},body:JSON.stringify({p_slug:B.type,p_days:days,p_pl:B.pl||'',p_rl:B.rl||'',p_full:false}),signal:AbortSignal.timeout?AbortSignal.timeout(6000):undefined});if(r.ok){const j=await r.json();if(j&&j.now!=null){P.now=j.now;P.later=P.tot-j.now}}}catch(e){}
+  if(P.now==null)valid=false}
  if(!valid){document.getElementById('all').hidden=true;document.getElementById('invalid').hidden=false}
  else if(B.name)document.querySelector('[name=name]').value=B.name;
  render();if(valid){S1.size();S2.size()}

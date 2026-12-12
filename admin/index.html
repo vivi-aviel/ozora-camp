@@ -386,8 +386,8 @@ const uUnit=slug=>uUnits.find(u=>u.slug===slug);
 const uLabel=slug=>{const u=uUnit(slug);return u?(lang==='he'?u.name_he:u.name_en):slug};
 function rvCalc(d){const days=nightsBetween(d.pd,d.rd);if(!days||days<1)return null;const u=uUnit(d.type);if(!u)return null;
   const p=u.price||{},lg=p.legs,o=uCosts[d.type]||{},ol=o.legs;
-  const del=lg?(+lg[d.pl]||0)+(+lg[d.rl]||0):0,tot=days*(+p.day||0)+(+p.clean||0)+(+p.gas||0)+del,now=d.full?tot:Math.round(tot/2);
-  const joz=days*(+o.day||0)+(+o.fixed||0)+(ol?(+ol[d.pl]||0)+(+ol[d.rl]||0):0);return{days,del,tot,now,later:tot-now,joz,mine:tot-joz}}
+  const del=lg?(+lg[d.pl]||0)+(+lg[d.rl]||0):0,tot=days*(+p.day||0)+(+p.clean||0)+(+p.gas||0)+del;
+  const joz=days*(+o.day||0)+(+o.fixed||0)+(ol?(+ol[d.pl]||0)+(+ol[d.rl]||0):0),now=d.full?tot:Math.max(0,Math.min(tot,tot-joz));return{days,del,tot,now,later:tot-now,joz,mine:tot-joz}}
 const eurF=n=>'€'+Number(n).toLocaleString('en-US');
 async function rvLoad(){rvErr=null;uErrT=null;
   try{const {data,error}=await sb.from('rv_contracts').select('id,ref,booking,signer_name,passport,licence,phone,email,driver2,signed_at').order('signed_at',{ascending:false});if(error)throw error;rvList=data||[]}catch(e){rvErr=e;rvList=[]}
