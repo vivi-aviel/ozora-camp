@@ -1,0 +1,2 @@
+-- Website room/caravan requests must be at least the season's minimum nights (applied 2026-12-12).
+-- submit_request now raises 'min_nights' when p_out - p_in < seasons.min_nights.
