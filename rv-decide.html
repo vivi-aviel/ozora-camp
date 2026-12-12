@@ -34,7 +34,7 @@ button:disabled{opacity:.6}
   <table id="tbl"></table>
   <div id="form" hidden>
     <label for="gnote">Megjegyzés a vendégnek</label>
-    <textarea id="gnote" maxlength="1000" dir="ltr" lang="en"></textarea>
+    <textarea id="gnote" maxlength="1000"></textarea>
     <label for="note">Megjegyzés</label>
     <textarea id="note" maxlength="1000"></textarea>
     <div class="btns">
@@ -51,11 +51,11 @@ const URL_='https://agihjbqthsdcnandfxmm.supabase.co/functions/v1/decide-motorho
 const KEY='sb_publishable_ACfHU3z5UXEioXVqwsK4DQ_XGJyfDTx';
 const q=new URLSearchParams(location.search),id=q.get('id')||'',k=q.get('k')||'';
 const T={
- hu:{title:'Foglalási kérés',loading:'Betöltés…',unit:'Egység',pick:'Átvétel',ret:'Visszaadás',days:'Napok',ppl:'Személyek',guest:'Bérlő',note:'Megjegyzés csak az Ozora Campnek (nem kötelező)',gnote:'Megjegyzés a vendégnek – kérlek, ANGOLUL írd (nem kötelező)',yes:'✔ Jóváhagyom – szabad',no:'✖ Nem szabad',
+ hu:{title:'Foglalási kérés',loading:'Betöltés…',unit:'Egység',pick:'Átvétel',ret:'Visszaadás',days:'Napok',ppl:'Személyek',guest:'Bérlő',note:'Megjegyzés csak az Ozora Campnek (nem kötelező)',gnote:'Megjegyzés a vendégnek – írhatsz magyarul, angolra fordítjuk (nem kötelező)',yes:'✔ Jóváhagyom – szabad',no:'✖ Nem szabad',
   bad:'Ez a link nem érvényes.',err:'Hiba történt. Próbáld újra.',okY:'Köszönöm! A bérlő megkapta a szerződést aláírásra.',okN:'Rendben, a bérlőt értesítettük, hogy nem szabad.',doneY:'Ezt a kérést már jóváhagytad. Köszönöm!',doneN:'Ezt a kérést már elutasítottad.',again:'Erről a kérésről már döntöttél.',sure:'Biztos, hogy nem szabad?'},
- en:{title:'Booking request',loading:'Loading…',unit:'Unit',pick:'Pickup / check-in',ret:'Return / check-out',days:'Days',ppl:'People',guest:'Guest',note:'Note only for Ozora Camp (optional)',gnote:'Note for the guest – in English please (optional)',yes:'✔ Approve – available',no:'✖ Not available',
+ en:{title:'Booking request',loading:'Loading…',unit:'Unit',pick:'Pickup / check-in',ret:'Return / check-out',days:'Days',ppl:'People',guest:'Guest',note:'Note only for Ozora Camp (optional)',gnote:'Note for the guest – any language, we translate it to English (optional)',yes:'✔ Approve – available',no:'✖ Not available',
   bad:'This link is not valid.',err:'Something went wrong. Please try again.',okY:'Thank you! The guest received the agreement to sign.',okN:'OK, the guest was told it is not available.',doneY:'You already approved this request. Thank you!',doneN:'You already declined this request.',again:'You already decided on this request.',sure:'Are you sure it is not available?'},
- he:{title:'בקשת הזמנה',loading:'טוען…',unit:'יחידה',pick:'איסוף / כניסה',ret:'החזרה / יציאה',days:'ימים',ppl:'אנשים',guest:'שם הלקוח',note:'הערה רק ל-Ozora Camp (לא חובה)',gnote:'הערה ללקוח – באנגלית בבקשה (לא חובה)',yes:'✔ מאשר – פנוי',no:'✖ לא פנוי',
+ he:{title:'בקשת הזמנה',loading:'טוען…',unit:'יחידה',pick:'איסוף / כניסה',ret:'החזרה / יציאה',days:'ימים',ppl:'אנשים',guest:'שם הלקוח',note:'הערה רק ל-Ozora Camp (לא חובה)',gnote:'הערה ללקוח – בכל שפה, נתרגם לאנגלית (לא חובה)',yes:'✔ מאשר – פנוי',no:'✖ לא פנוי',
   bad:'הקישור לא תקין.',err:'משהו השתבש. נסה שוב.',okY:'תודה! הלקוח קיבל את ההסכם לחתימה.',okN:'בסדר, הלקוח עודכן שזה לא פנוי.',doneY:'כבר אישרת את הבקשה הזאת. תודה!',doneN:'כבר דחית את הבקשה הזאת.',again:'כבר החלטת על הבקשה הזאת.',sure:'בטוח שזה לא פנוי?'}};
 let L='hu';const t=x=>T[L][x];
 const $=s=>document.getElementById(s);
