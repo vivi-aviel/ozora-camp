@@ -1,6 +1,6 @@
 // Emails when a customer signs: the unit's owner gets only his own amounts (in his language);
 // Aviel gets customer price, owner amount and commission. Called by the rv_contracts trigger.
-// Secrets: GMAIL_APP_PASSWORD, NOTIFY_SECRET.
+// Secret: GMAIL_APP_PASSWORD. The contract is re-read from the database by id, so only real signed contracts send emails.
 import nodemailer from "npm:nodemailer@6.9.16";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -55,7 +55,6 @@ function prices(u: { unit: any; owner: Record<string, any> }, days: number, pl: 
 const isTest = (name: unknown) => String(name ?? "").trim().toUpperCase().startsWith("TEST");
 // ---- end shared block ----
 
-const NOTIFY_SECRET = Deno.env.get("NOTIFY_SECRET") ?? "";
 
 const OWNER_TXT: Record<Lang, (x: Record<string, string>) => [string, string]> = {
   hu: (x) => [`Aláírt szerződés #${x.ref} – Ozora Camp`, [
@@ -81,8 +80,14 @@ const FROM_A: Record<Lang, (n: number) => string> = {
 };
 
 Deno.serve(async (req) => {
-  if (!NOTIFY_SECRET || req.headers.get("x-notify-secret") !== NOTIFY_SECRET) return new Response("forbidden", { status: 403 });
-  const { record } = await req.json();
+  if (req.method !== "POST") return new Response("method not allowed", { status: 405 });
+  let id = "";
+  try { id = String((await req.json())?.record?.id ?? ""); } catch { /* bad body */ }
+  if (!/^[0-9a-f-]{36}$/.test(id)) return new Response("bad request", { status: 400 });
+  const { data: record, error: cerr } = await db.from("rv_contracts").select("id,ref,booking,signer_name,phone,email,driver2,signed_at").eq("id", id).maybeSingle();
+  if (cerr) console.error("contract load failed", cerr);
+  if (!record) return new Response("not found", { status: 404 });
+  if (Date.now() - Date.parse(record.signed_at) > 15 * 60 * 1000) return new Response("too old", { status: 409 });
   const data = record.booking ?? {};
   const b = data.booking ?? {};
   const days = Number(data.days) || Math.round((Date.parse(b.rd) - Date.parse(b.pd)) / 86400000) || 0;
