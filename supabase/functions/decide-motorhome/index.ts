@@ -59,7 +59,9 @@ const isTest = (name: unknown) => String(name ?? "").trim().toUpperCase().starts
 
 // Optional automatic translation of the owner's guest note to English (DeepL; secret DEEPL_API_KEY).
 async function toEnglish(text: string): Promise<string | null> {
-  const key = Deno.env.get("DEEPL_API_KEY") ?? "";
+  const raw = Deno.env.get("DEEPL_API_KEY") ?? "";
+  // Accept the secret even if more than the key was pasted (e.g. a whole example command).
+  const key = (raw.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(:fx)?/i) ?? [raw.trim()])[0];
   if (!key || !text) return null;
   const host = key.endsWith(":fx") ? "https://api-free.deepl.com" : "https://api.deepl.com";
   try {
