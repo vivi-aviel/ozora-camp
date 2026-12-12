@@ -107,11 +107,21 @@ tfoot td{font-weight:700;border-top:2px solid var(--fg)}
 .board td.bk .nm{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .board td.bk.room2{background:var(--room2);box-shadow:inset 0 -3px 0 var(--room2-b)}
 .board td.bk.room3{background:var(--room3);box-shadow:inset 0 -3px 0 var(--room3-b)}
+.board td.bk.motor{background:#FEF3C7;box-shadow:inset 0 -3px 0 #F59E0B}
+.board td.bk.motor.hold{background:repeating-linear-gradient(135deg,#FFFBEB 0 6px,#FEF3C7 6px 12px);box-shadow:inset 0 -3px 0 #FCD34D}
+.act{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--border);text-decoration:none;color:inherit;width:100%;background:none;border-inline:0;border-top:0;text-align:start;font:inherit;cursor:pointer;min-height:48px}
+.act:last-child{border-bottom:0}.act .n{min-width:30px;height:30px;border-radius:99px;display:inline-grid;place-items:center;font-weight:800;font-size:14px;background:var(--muted-bg)}
+.act .n.bad{background:var(--bad);color:#fff}.act .n.warn{background:#F59E0B;color:#fff}.act .n.ok{background:var(--ok-bg);color:var(--ok)}
+.act .x{flex:1;min-width:0}.act .x b{display:block}.act .x span{font-size:12.5px;color:var(--muted)}
+.more a,.more button{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--border);text-decoration:none;color:inherit;font-weight:600;min-height:52px;width:100%;background:none;border-inline:0;border-top:0;font:inherit;font-weight:600;cursor:pointer}
+.more a:last-child{border-bottom:0}.more .badge{position:static;margin-inline-start:auto}
+.sres{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:60vh;overflow:auto}
+.sres button{display:flex;gap:8px;align-items:center;text-align:start;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;font:inherit;cursor:pointer;min-height:48px;flex-wrap:wrap}
 .board td.bk.caravan{background:var(--car);box-shadow:inset 0 -3px 0 var(--car-b)}
 .board td.na{background:repeating-linear-gradient(45deg,#F1F5F9,#F1F5F9 6px,#E2E8F0 6px,#E2E8F0 12px)}
 .board .wk{color:var(--muted);font-weight:500}
 /* nav */
-nav.bottom{position:fixed;bottom:0;inset-inline:0;z-index:30;background:#fff;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(7,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom{position:fixed;bottom:0;inset-inline:0;z-index:30;background:#fff;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
 nav.bottom a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;text-decoration:none;color:var(--muted);font-size:11px;font-weight:600;min-height:56px;position:relative}
 nav.bottom a[aria-current=page]{color:var(--primary)}
 nav.bottom a[aria-current=page]::before{content:"";position:absolute;top:0;inset-inline:25%;height:3px;border-radius:0 0 3px 3px;background:var(--primary)}
@@ -156,6 +166,7 @@ pre.rep{white-space:pre-wrap;background:#F8FAFC;border:1px solid var(--border);b
   <h1 id="ttl">Ozora Camp</h1>
   <select id="seasonSel" aria-label="season"></select>
   <select id="langSel" aria-label="language"><option value="he">עב</option><option value="en">EN</option><option value="hu">HU</option></select>
+  <button type="button" class="iconbtn" id="searchBtn" aria-label="search" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
   <button type="button" class="iconbtn" id="bellBtn" aria-label="notifications" hidden><svg class="i" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
   <a class="iconbtn" href="#setup" id="setupBtn" aria-label="settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></a>
 </header>
@@ -172,7 +183,7 @@ const SUPABASE_URL='https://agihjbqthsdcnandfxmm.supabase.co';
 const SUPABASE_KEY='sb_publishable_ACfHU3z5UXEioXVqwsK4DQ_XGJyfDTx';
 /* ===================== i18n ===================== */
 const T={
-he:{app:"Ozora Camp – ניהול",rooms:"חדרים",rv:"ספקים",rvDelQ:"למחוק את חוזה #{r}? אי אפשר לשחזר.",rvDays:"ימים",rvNew:"חוזה חדש ללקוח",rvFull:"שילם/ה הכל מראש (אותו מחיר)",rvSigned:"חוזים חתומים",rvNone:"עדיין אין חוזים חתומים.",rvNoTable:"טבלת החוזים לא קיימת. צריך להריץ את הקובץ supabase/rv_contracts.sql ב־Supabase.",rvType:"קרוואן",rvBig:"גדול",rvSmall:"קומפקטי",rvPd:"תאריך איסוף",rvRd:"תאריך החזרה",rvPl:"מקום איסוף",rvRl:"מקום החזרה",rvCamp:"המתחם",rvBud:"בודפשט",rvAir:"שדה התעופה",rvPpl:"אנשים",rvCust:"שם הלקוח",rvPhone:"טלפון הלקוח",rvMake:"יצירת קישור",rvLink:"קישור לחוזה",rvCopy:"העתקה",rvCopied:"הועתק",rvSendWa:"שליחה ללקוח בוואטסאפ",rvTot:"סה״כ ללקוח",rvNow:"לך עכשיו",rvLater:"לבעל הקרוואן באיסוף",rvJoz:"לבעלים סה״כ",rvMine:"הרווח שלך",uSec:"בעלי שירות ויחידות",uNewP:"בעל שירות חדש",uNewU:"יחידה חדשה",uEdit:"עריכה",uSave:"שמירה",uNoTable:"טבלאות היחידות לא קיימות. הריצו את supabase/units.sql בסופאבייס.",uName:"שם (כמו בחוזה)",uEmail:"מייל (לבקשות ולחוזים)",uPhone:"טלפון (נמסר ללקוח רק באיסוף)",uLang:"שפת המיילים",uNotes:"הערות",uSlug:"קוד קצר באנגלית (למשל apt-anna)",uKind:"סוג",uMot:"קרוואן",uApt:"דירה",uOwner:"בעל השירות",uNameHe:"שם בעברית",uNameEn:"שם באנגלית",uNameHu:"שם בהונגרית",uCap:"מקסימום אנשים",uOwnerName:"שם המשכיר בהסכם א׳",uCust:"מחירים ללקוח",uOwn:"מחירים לבעלים (הלקוח לא רואה)",uDay:"ליום / ללילה",uClean:"ניקיון",uGas:"גז ושירותים",uDep:"פיקדון",uLegs:"יש משלוח (מתחם / בודפשט / שדה תעופה)",uLegCamp:"משלוח למתחם (לכל כיוון)",uLegBud:"משלוח לבודפשט (לכל כיוון)",uLegAir:"משלוח לשדה (לכל כיוון)",uFixed:"תשלומים קבועים לבעלים",uActive:"פעיל באתר",uSort:"סדר",uSaved:"נשמר",uReq:"בקשות אחרונות",uNoReq:"אין בקשות עדיין.",uSt_new:"ממתין לבעלים",uSt_approved:"אושר",uSt_declined:"לא פנוי",uNone:"אין עדיין.",uErr:"חסרים שדות או קוד לא תקין.",pushOn:"ההתראות פעילות במכשיר הזה ✓",rqRooms:"חדרים במתחם",bkSigned:"חוזה נחתם",bkAdvance:"מקדמה אליך",bkCashOwner:"מזומן לבעלים",rqRv:"קרוואנים ממונעים",rqDelAsk:"למחוק את הבקשה {r}? אי אפשר לבטל.",pushAsk:"להפעיל התראות על בקשות חדשות במכשיר הזה?",pushNo:"המכשיר או הדפדפן לא תומך בהתראות. באייפון: קודם להוסיף את האתר למסך הבית (שיתוף ← הוספה למסך הבית) ולפתוח משם.",pushDenied:"ההתראות חסומות. אפשר לאשר אותן בהגדרות הדפדפן.",pushErr:"לא הצלחנו להפעיל התראות. נסו שוב.",oAddr:"כתובת",oTax:"מספר מס / ת.ז.",oIban:"חשבון בנק (IBAN)",oLink:"הסכם לחתימה",oSigned:"חתם על ההסכם",oUnsigned:"טרם חתם",oLinkT:"קישור לחתימה על ההסכם",oCopy:"העתקה",oCopied:"הועתק",oWa:"שליחה בוואטסאפ",oMail:"שליחה במייל",oView:"צפייה בחתימה",uDescHe:"תיאור קצר בעברית (לאתר)",uDescEn:"תיאור קצר באנגלית (לאתר)",uTermsHe:"תנאים מיוחדים של הבעלים – עברית (שורה לכל תנאי, נכנס להסכם א׳)",uTermsEn:"תנאים מיוחדים של הבעלים – אנגלית (שורה לכל תנאי)",uPhotos:"תמונות",uAddPh:"הוספת תמונות",uUploading:"מעלה…",uDelPh:"הסרה",rvErr:"נא למלא תאריכים תקינים ומספר אנשים.",rvView:"פתיחה",rvSignedAt:"נחתם",rvPass:"דרכון",rvLic:"רישיון",rvD2:"נהג נוסף",rvMsg:"היי {n}, הקרוואן אושר ✅\nזה החוזה להזמנה מס׳ {r}. בבקשה קרא/י הכול וחתום/י, ואחרי החתימה נשלח פרטי תשלום:\n{u}",dash:"לוח ראשי",board:"תפוסה",bookings:"הזמנות",requests:"בקשות",katalin:"קטלין",setup:"הגדרות",
+he:{app:"Ozora Camp – ניהול",more:"עוד",srReq:"בקשה",srConf:"מאושר",srDecl:"נדחה",actTitle:"מה צריך לטפל",actNone:"הכל מטופל ✓",actRoomReq:"בקשות לחדרים",actRvReq:"קרוואנים – מחכים לבעלים",actUnsigned:"אושר – הלקוח עוד לא חתם",actUnpaid:"חתם – מחכה למקדמה",actArr:"מגיעים השבוע",actDep:"עוזבים השבוע",actTap:"לחיצה לפתיחה",payBtn:"מקדמה התקבלה",payTitle:"אישור תשלום",payAmt:"סכום שהתקבל (€)",payNote:"הערה (למשל: ביט / העברה)",paySave:"שמירה ושליחת אישור ללקוח",payDone:"נשמר. הלקוח יקבל מייל אישור.",paid:"שולם",unpaid:"ממתין לתשלום",paidOn:"שולם ב־",confSent:"אישור נשלח ללקוח",srch:"חיפוש לקוח",srchPh:"שם, טלפון או מייל",srchNone:"לא נמצא.",srchCamp:"מתחם",srchReq:"בקשת קרוואן",srchCon:"חוזה קרוואן",hold:"אושר, לא נחתם",inDays:"בעוד {n} ימים",todayW:"היום",tomorrowW:"מחר",moreRooms:"אפליקציית החדרים",rooms:"חדרים",rv:"ספקים",rvDelQ:"למחוק את חוזה #{r}? אי אפשר לשחזר.",rvDays:"ימים",rvNew:"חוזה חדש ללקוח",rvFull:"שילם/ה הכל מראש (אותו מחיר)",rvSigned:"חוזים חתומים",rvNone:"עדיין אין חוזים חתומים.",rvNoTable:"טבלת החוזים לא קיימת. צריך להריץ את הקובץ supabase/rv_contracts.sql ב־Supabase.",rvType:"קרוואן",rvBig:"גדול",rvSmall:"קומפקטי",rvPd:"תאריך איסוף",rvRd:"תאריך החזרה",rvPl:"מקום איסוף",rvRl:"מקום החזרה",rvCamp:"המתחם",rvBud:"בודפשט",rvAir:"שדה התעופה",rvPpl:"אנשים",rvCust:"שם הלקוח",rvPhone:"טלפון הלקוח",rvMake:"יצירת קישור",rvLink:"קישור לחוזה",rvCopy:"העתקה",rvCopied:"הועתק",rvSendWa:"שליחה ללקוח בוואטסאפ",rvTot:"סה״כ ללקוח",rvNow:"לך עכשיו",rvLater:"לבעל הקרוואן באיסוף",rvJoz:"לבעלים סה״כ",rvMine:"הרווח שלך",uSec:"בעלי שירות ויחידות",uNewP:"בעל שירות חדש",uNewU:"יחידה חדשה",uEdit:"עריכה",uSave:"שמירה",uNoTable:"טבלאות היחידות לא קיימות. הריצו את supabase/units.sql בסופאבייס.",uName:"שם (כמו בחוזה)",uEmail:"מייל (לבקשות ולחוזים)",uPhone:"טלפון (נמסר ללקוח רק באיסוף)",uLang:"שפת המיילים",uNotes:"הערות",uSlug:"קוד קצר באנגלית (למשל apt-anna)",uKind:"סוג",uMot:"קרוואן",uApt:"דירה",uOwner:"בעל השירות",uNameHe:"שם בעברית",uNameEn:"שם באנגלית",uNameHu:"שם בהונגרית",uCap:"מקסימום אנשים",uOwnerName:"שם המשכיר בהסכם א׳",uCust:"מחירים ללקוח",uOwn:"מחירים לבעלים (הלקוח לא רואה)",uDay:"ליום / ללילה",uClean:"ניקיון",uGas:"גז ושירותים",uDep:"פיקדון",uLegs:"יש משלוח (מתחם / בודפשט / שדה תעופה)",uLegCamp:"משלוח למתחם (לכל כיוון)",uLegBud:"משלוח לבודפשט (לכל כיוון)",uLegAir:"משלוח לשדה (לכל כיוון)",uFixed:"תשלומים קבועים לבעלים",uActive:"פעיל באתר",uSort:"סדר",uSaved:"נשמר",uReq:"בקשות אחרונות",uNoReq:"אין בקשות עדיין.",uSt_new:"ממתין לבעלים",uSt_approved:"אושר",uSt_declined:"לא פנוי",uNone:"אין עדיין.",uErr:"חסרים שדות או קוד לא תקין.",pushOn:"ההתראות פעילות במכשיר הזה ✓",rqRooms:"חדרים במתחם",bkSigned:"חוזה נחתם",bkAdvance:"מקדמה אליך",bkCashOwner:"מזומן לבעלים",rqRv:"קרוואנים ממונעים",rqDelAsk:"למחוק את הבקשה {r}? אי אפשר לבטל.",pushAsk:"להפעיל התראות על בקשות חדשות במכשיר הזה?",pushNo:"המכשיר או הדפדפן לא תומך בהתראות. באייפון: קודם להוסיף את האתר למסך הבית (שיתוף ← הוספה למסך הבית) ולפתוח משם.",pushDenied:"ההתראות חסומות. אפשר לאשר אותן בהגדרות הדפדפן.",pushErr:"לא הצלחנו להפעיל התראות. נסו שוב.",oAddr:"כתובת",oTax:"מספר מס / ת.ז.",oIban:"חשבון בנק (IBAN)",oLink:"הסכם לחתימה",oSigned:"חתם על ההסכם",oUnsigned:"טרם חתם",oLinkT:"קישור לחתימה על ההסכם",oCopy:"העתקה",oCopied:"הועתק",oWa:"שליחה בוואטסאפ",oMail:"שליחה במייל",oView:"צפייה בחתימה",uDescHe:"תיאור קצר בעברית (לאתר)",uDescEn:"תיאור קצר באנגלית (לאתר)",uTermsHe:"תנאים מיוחדים של הבעלים – עברית (שורה לכל תנאי, נכנס להסכם א׳)",uTermsEn:"תנאים מיוחדים של הבעלים – אנגלית (שורה לכל תנאי)",uPhotos:"תמונות",uAddPh:"הוספת תמונות",uUploading:"מעלה…",uDelPh:"הסרה",rvErr:"נא למלא תאריכים תקינים ומספר אנשים.",rvView:"פתיחה",rvSignedAt:"נחתם",rvPass:"דרכון",rvLic:"רישיון",rvD2:"נהג נוסף",rvMsg:"היי {n}, הקרוואן אושר ✅\nזה החוזה להזמנה מס׳ {r}. בבקשה קרא/י הכול וחתום/י, ואחרי החתימה נשלח פרטי תשלום:\n{u}",dash:"לוח ראשי",board:"תפוסה",bookings:"הזמנות",requests:"בקשות",katalin:"קטלין",setup:"הגדרות",
 loading:"טוען נתונים…",noDb:"אין חיבור לבסיס הנתונים. פתח את העמוד מתוך Claude כשאתה מחובר.",slow:"הנתונים עדיין לא הגיעו. ייתכן שאין חיבור – מה שמוצג עשוי להיות לא מעודכן.",
 noSeason:"אין עונה עדיין. צור עונה בהגדרות.",createSeason:"צור עונה",
 rateMissing:"לא הוגדר שער יורו→שקל לעונה. סכומים במטבעות שונים מוצגים בנפרד ולא מומרים.",setRate:"הגדר שער",
@@ -200,7 +211,7 @@ explain:"איך זה חושב",close:"סגור",rateOf:"בשער",mixedNote:"מ�
 lang:"שפה",dispCur:"הצג ב",
 ruleLine:"מחירון: אורחים × מקסימום(7, לילות) × מחיר. קטלין: לילות בפועל בלבד.",
 },
-en:{app:"Ozora Camp – Manager",rooms:"Rooms",rv:"Owners",rvDelQ:"Delete contract #{r}? This cannot be undone.",rvDays:"days",rvNew:"New contract for a customer",rvFull:"Paid the full amount upfront (same price)",rvSigned:"Signed contracts",rvNone:"No signed contracts yet.",rvNoTable:"The contracts table does not exist. Run supabase/rv_contracts.sql in Supabase.",rvType:"Motorhome",rvBig:"Large",rvSmall:"Compact",rvPd:"Pickup date",rvRd:"Return date",rvPl:"Pickup place",rvRl:"Return place",rvCamp:"Camp",rvBud:"Budapest",rvAir:"Airport",rvPpl:"People",rvCust:"Customer name",rvPhone:"Customer phone",rvMake:"Create link",rvLink:"Contract link",rvCopy:"Copy",rvCopied:"Copied",rvSendWa:"Send to customer on WhatsApp",rvTot:"Customer total",rvNow:"To you now",rvLater:"To owner at pickup",rvJoz:"Owner total",rvMine:"Your profit",uSec:"Owners and units",uNewP:"New owner",uNewU:"New unit",uEdit:"Edit",uSave:"Save",uNoTable:"The units tables do not exist. Run supabase/units.sql in Supabase.",uName:"Name (as in the agreement)",uEmail:"Email (requests and contracts)",uPhone:"Phone (given to the guest only at pickup)",uLang:"Email language",uNotes:"Notes",uSlug:"Short code in English (e.g. apt-anna)",uKind:"Type",uMot:"Motorhome",uApt:"Apartment",uOwner:"Owner",uNameHe:"Name in Hebrew",uNameEn:"Name in English",uNameHu:"Name in Hungarian",uCap:"Max people",uOwnerName:"Lessor name in Agreement A",uCust:"Customer prices",uOwn:"Owner prices (hidden from guests)",uDay:"Per day / night",uClean:"Cleaning",uGas:"Gas & toilet",uDep:"Deposit",uLegs:"Has delivery (camp / Budapest / airport)",uLegCamp:"Delivery to camp (each way)",uLegBud:"Delivery to Budapest (each way)",uLegAir:"Delivery to airport (each way)",uFixed:"Fixed fees for owner",uActive:"Active on site",uSort:"Order",uSaved:"Saved",uReq:"Recent requests",uNoReq:"No requests yet.",uSt_new:"Waiting for owner",uSt_approved:"Approved",uSt_declined:"Not available",uNone:"None yet.",uErr:"Missing fields or invalid code.",pushOn:"Notifications are on for this device ✓",rqRooms:"Camp rooms",bkSigned:"Contract signed",bkAdvance:"Advance to you",bkCashOwner:"Cash to owner",rqRv:"Motorhomes",rqDelAsk:"Delete request {r}? This cannot be undone.",pushAsk:"Turn on notifications for new requests on this device?",pushNo:"This device or browser does not support notifications. On iPhone: first add the site to the home screen (Share → Add to Home Screen) and open it from there.",pushDenied:"Notifications are blocked. You can allow them in the browser settings.",pushErr:"Could not turn on notifications. Please try again.",oAddr:"Address",oTax:"Tax / ID number",oIban:"Bank account (IBAN)",oLink:"Agreement to sign",oSigned:"Signed the agreement",oUnsigned:"Not signed yet",oLinkT:"Agreement signing link",oCopy:"Copy",oCopied:"Copied",oWa:"Send on WhatsApp",oMail:"Send by email",oView:"View signature",uDescHe:"Short description in Hebrew (site)",uDescEn:"Short description in English (site)",uTermsHe:"Owner special terms – Hebrew (one per line, goes into Agreement A)",uTermsEn:"Owner special terms – English (one per line)",uPhotos:"Photos",uAddPh:"Add photos",uUploading:"Uploading…",uDelPh:"Remove",rvErr:"Please enter valid dates and number of people.",rvView:"Open",rvSignedAt:"Signed",rvPass:"Passport",rvLic:"Licence",rvD2:"Second driver",rvMsg:"Hi {n}, your motorhome is confirmed ✅\nHere is the contract for booking no. {r}. Please read it all and sign; after signing we will send the payment details:\n{u}",dash:"Dashboard",board:"Occupancy",bookings:"Bookings",requests:"Requests",katalin:"Katalin",setup:"Settings",
+en:{app:"Ozora Camp – Manager",more:"More",srReq:"Request",srConf:"Confirmed",srDecl:"Declined",actTitle:"To do",actNone:"All done ✓",actRoomReq:"Room requests",actRvReq:"Motorhomes – waiting for owner",actUnsigned:"Approved – customer has not signed",actUnpaid:"Signed – waiting for advance",actArr:"Arriving this week",actDep:"Leaving this week",actTap:"Tap to open",payBtn:"Advance received",payTitle:"Confirm payment",payAmt:"Amount received (€)",payNote:"Note (e.g. transfer)",paySave:"Save and send confirmation",payDone:"Saved. The customer will get a confirmation email.",paid:"Paid",unpaid:"Waiting for payment",paidOn:"Paid on ",confSent:"Confirmation sent",srch:"Find customer",srchPh:"Name, phone or email",srchNone:"Nothing found.",srchCamp:"Camp",srchReq:"Motorhome request",srchCon:"Motorhome contract",hold:"Approved, not signed",inDays:"in {n} days",todayW:"today",tomorrowW:"tomorrow",moreRooms:"Rooms app",rooms:"Rooms",rv:"Owners",rvDelQ:"Delete contract #{r}? This cannot be undone.",rvDays:"days",rvNew:"New contract for a customer",rvFull:"Paid the full amount upfront (same price)",rvSigned:"Signed contracts",rvNone:"No signed contracts yet.",rvNoTable:"The contracts table does not exist. Run supabase/rv_contracts.sql in Supabase.",rvType:"Motorhome",rvBig:"Large",rvSmall:"Compact",rvPd:"Pickup date",rvRd:"Return date",rvPl:"Pickup place",rvRl:"Return place",rvCamp:"Camp",rvBud:"Budapest",rvAir:"Airport",rvPpl:"People",rvCust:"Customer name",rvPhone:"Customer phone",rvMake:"Create link",rvLink:"Contract link",rvCopy:"Copy",rvCopied:"Copied",rvSendWa:"Send to customer on WhatsApp",rvTot:"Customer total",rvNow:"To you now",rvLater:"To owner at pickup",rvJoz:"Owner total",rvMine:"Your profit",uSec:"Owners and units",uNewP:"New owner",uNewU:"New unit",uEdit:"Edit",uSave:"Save",uNoTable:"The units tables do not exist. Run supabase/units.sql in Supabase.",uName:"Name (as in the agreement)",uEmail:"Email (requests and contracts)",uPhone:"Phone (given to the guest only at pickup)",uLang:"Email language",uNotes:"Notes",uSlug:"Short code in English (e.g. apt-anna)",uKind:"Type",uMot:"Motorhome",uApt:"Apartment",uOwner:"Owner",uNameHe:"Name in Hebrew",uNameEn:"Name in English",uNameHu:"Name in Hungarian",uCap:"Max people",uOwnerName:"Lessor name in Agreement A",uCust:"Customer prices",uOwn:"Owner prices (hidden from guests)",uDay:"Per day / night",uClean:"Cleaning",uGas:"Gas & toilet",uDep:"Deposit",uLegs:"Has delivery (camp / Budapest / airport)",uLegCamp:"Delivery to camp (each way)",uLegBud:"Delivery to Budapest (each way)",uLegAir:"Delivery to airport (each way)",uFixed:"Fixed fees for owner",uActive:"Active on site",uSort:"Order",uSaved:"Saved",uReq:"Recent requests",uNoReq:"No requests yet.",uSt_new:"Waiting for owner",uSt_approved:"Approved",uSt_declined:"Not available",uNone:"None yet.",uErr:"Missing fields or invalid code.",pushOn:"Notifications are on for this device ✓",rqRooms:"Camp rooms",bkSigned:"Contract signed",bkAdvance:"Advance to you",bkCashOwner:"Cash to owner",rqRv:"Motorhomes",rqDelAsk:"Delete request {r}? This cannot be undone.",pushAsk:"Turn on notifications for new requests on this device?",pushNo:"This device or browser does not support notifications. On iPhone: first add the site to the home screen (Share → Add to Home Screen) and open it from there.",pushDenied:"Notifications are blocked. You can allow them in the browser settings.",pushErr:"Could not turn on notifications. Please try again.",oAddr:"Address",oTax:"Tax / ID number",oIban:"Bank account (IBAN)",oLink:"Agreement to sign",oSigned:"Signed the agreement",oUnsigned:"Not signed yet",oLinkT:"Agreement signing link",oCopy:"Copy",oCopied:"Copied",oWa:"Send on WhatsApp",oMail:"Send by email",oView:"View signature",uDescHe:"Short description in Hebrew (site)",uDescEn:"Short description in English (site)",uTermsHe:"Owner special terms – Hebrew (one per line, goes into Agreement A)",uTermsEn:"Owner special terms – English (one per line)",uPhotos:"Photos",uAddPh:"Add photos",uUploading:"Uploading…",uDelPh:"Remove",rvErr:"Please enter valid dates and number of people.",rvView:"Open",rvSignedAt:"Signed",rvPass:"Passport",rvLic:"Licence",rvD2:"Second driver",rvMsg:"Hi {n}, your motorhome is confirmed ✅\nHere is the contract for booking no. {r}. Please read it all and sign; after signing we will send the payment details:\n{u}",dash:"Dashboard",board:"Occupancy",bookings:"Bookings",requests:"Requests",katalin:"Katalin",setup:"Settings",
 loading:"Loading…",noDb:"No database connection. Open this page inside Claude while signed in.",slow:"Data hasn't arrived yet. You may be offline – what you see may be out of date.",
 noSeason:"No season yet. Create one in Settings.",createSeason:"Create season",
 rateMissing:"No EUR→ILS rate set for this season. Amounts in different currencies are shown separately, not converted.",setRate:"Set rate",
@@ -324,7 +335,7 @@ async function loadVisits(){try{const {data,error}=await sb.rpc('visit_stats',{p
 let curSeasonId=lsGet('oz_season','');
 let dispCur=lsGet('oz_cur','ILS');
 let showDeclined=false, bookFilter='all';
-const route=()=>{const h=location.hash.replace('#','');return ['dash','board','bookings','requests','katalin','rv','setup'].includes(h)?h:'dash'};
+const route=()=>{const h=location.hash.replace('#','');return ['dash','board','bookings','requests','katalin','rv','setup','more'].includes(h)?h:'dash'};
 const season=()=>S.seasons.find(s=>s.id===curSeasonId)||null;
 const unitsSorted=()=>[...S.units].sort((a,b)=>(+a.order||0)-(+b.order||0));
 const unitById=id=>S.units.find(u=>u.id===id);
@@ -352,6 +363,7 @@ katalin:'<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2
 x:'<path d="M18 6 6 18M6 6l12 12"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
 alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
 copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',cog:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
 dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
 check:'<path d="M20 6 9 17l-5-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',up:'<path d="M17 8V3h-5M17 3 9 11M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/>'
 };
@@ -364,7 +376,9 @@ function renderNav(){
   const r=route();const pend=sBookings().filter(b=>b.status==='request').length;
   try{if('setAppBadge' in navigator){(pend+rvPend+rvNew)?navigator.setAppBadge(pend+rvPend+rvNew):navigator.clearAppBadge()}}catch(e){}
   const bb=document.getElementById('bellBtn');if(bb){bb.hidden=!(session&&isAdmin);bb.style.opacity=(window.Notification&&Notification.permission==='granted')?'1':'.55'}
-  document.getElementById('nav').innerHTML=['dash','board','bookings','requests','rv','katalin'].map(k=>`<a href="#${k}" ${r===k?'aria-current="page"':''}>${icon(k)}<span>${t(k)}</span>${k==='requests'&&(pend+rvPend)?`<span class="badge">${pend+rvPend}</span>`:''}${k==='rv'&&rvNew?`<span class="badge">${rvNew}</span>`:''}</a>`).join('')+`<a href="rooms.html">${icon('rooms')}<span>${t('rooms')}</span></a>`;
+  const sb2=document.getElementById('searchBtn');if(sb2)sb2.hidden=!(session&&isAdmin);
+  const cur=['rv','katalin','setup'].includes(r)?'more':r;
+  document.getElementById('nav').innerHTML=['dash','requests','bookings','board','more'].map(k=>`<a href="#${k}" ${cur===k?'aria-current="page"':''}>${icon(k)}<span>${t(k)}</span>${k==='requests'&&(pend+rvPend)?`<span class="badge">${pend+rvPend}</span>`:''}${k==='more'&&rvNew?`<span class="badge">${rvNew}</span>`:''}</a>`).join('');
   const ss=document.getElementById('seasonSel');
   ss.innerHTML=[...S.seasons].sort((a,b)=>(b.start||'').localeCompare(a.start||'')).map(s=>`<option value="${esc(s.id)}" ${s.id===curSeasonId?'selected':''}>${esc(s.name)}</option>`).join('');
   ss.hidden=!S.seasons.length;
@@ -390,7 +404,7 @@ function render(){
   if(!S.got.seasons||!S.got.units||!S.got.bookings||!S.got.payouts){app.innerHTML=`<div class="empty">${t('loading')}</div>${S.slow?`<div class="banner warn">${icon('alert')}<span>${t('slow')}</span></div>`:''}`;return}
   const r=route();
   if(!season()&&r!=='setup'){app.innerHTML=`<div class="empty"><p>${t('noSeason')}</p><a class="btn p" href="#setup">${t('createSeason')}</a></div>`;return}
-  ({dash:vDash,board:vBoard,bookings:vBookings,requests:vRequests,katalin:vKatalin,rv:vRv,setup:vSetup})[r](app);
+  ({dash:vDash,board:vBoard,bookings:vBookings,requests:vRequests,katalin:vKatalin,rv:vRv,setup:vSetup,more:vMore})[r](app);
 }
 
 
@@ -404,12 +418,17 @@ function rvCalc(d){const days=nightsBetween(d.pd,d.rd);if(!days||days<1)return n
   const del=lg?(+lg[d.pl]||0)+(+lg[d.rl]||0):0,tot=days*(+p.day||0)+(+p.clean||0)+(+p.gas||0)+del;
   const joz=days*(+o.day||0)+(+o.fixed||0)+(ol?(+ol[d.pl]||0)+(+ol[d.rl]||0):0),now=d.full?tot:Math.max(0,Math.min(tot,tot-joz));return{days,del,tot,now,later:tot-now,joz,mine:tot-joz}}
 const eurF=n=>'€'+Number(n).toLocaleString('en-US');
-async function rvLoad(){rvErr=null;uErrT=null;
-  try{const {data,error}=await sb.from('rv_contracts').select('id,ref,booking,signer_name,passport,licence,phone,email,driver2,signed_at').order('signed_at',{ascending:false});if(error)throw error;rvList=data||[]}catch(e){rvErr=e;rvList=[]}
-  try{const [a,b,c]=await Promise.all([sb.from('providers').select('*').order('name'),sb.from('rentals').select('*').order('sort'),sb.from('rental_costs').select('*')]);
-    if(a.error||b.error||c.error)throw (a.error||b.error||c.error);uProvs=a.data||[];uUnits=b.data||[];uCosts={};(c.data||[]).forEach(x=>uCosts[x.slug]=x.owner_price||{})}catch(e){uErrT=e;uProvs=[];uUnits=[];uCosts={}}
-  try{const {data}=await sb.from('rv_requests').select('id,ref,data,status,owner_note,created_at').order('created_at',{ascending:false}).limit(30);uReqs=data||[]}catch(e){uReqs=[]}
-  render()}
+let rvBusy=null;
+async function rvLoad(){if(!sb||!session)return;if(rvBusy)return rvBusy;rvBusy=(async()=>{
+  const [k,a,b,c,q]=await Promise.all([
+    sb.from('rv_contracts').select('id,ref,booking,signer_name,phone,email,driver2,signed_at,paid_at,paid_amount,paid_note,confirm_sent_at').order('signed_at',{ascending:false}),
+    sb.from('providers').select('*').order('name'),sb.from('rentals').select('*').order('sort'),sb.from('rental_costs').select('*'),
+    sb.from('rv_requests').select('id,ref,data,status,owner_note,created_at,decided_at').order('created_at',{ascending:false}).limit(60)]).catch(e=>[{error:e},{error:e},{error:e},{error:e},{error:e}]);
+  rvErr=k.error||null;rvList=k.error?[]:(k.data||[]);
+  if(a.error||b.error||c.error){uErrT=a.error||b.error||c.error;uProvs=[];uUnits=[];uCosts={}}
+  else{uErrT=null;uProvs=a.data||[];uUnits=b.data||[];uCosts={};(c.data||[]).forEach(x=>uCosts[x.slug]=x.owner_price||{})}
+  uReqs=q.error?[]:(q.data||[]);
+  cacheSave();render()})();try{await rvBusy}finally{rvBusy=null}}
 function rvReqList(){
   return uReqs.length?uReqs.map(r=>{const d=r.data||{};return `<div class="item"><div class="t"><span class="tag ${r.status==='approved'?'ok':r.status==='declined'?'bad':'warn'}">${esc(t('uSt_'+r.status)||r.status)}</span><span>#${esc(r.ref)}</span><span>${esc(d.name||'')}</span><span class="spacer"></span><span class="small muted num">${esc(new Date(r.created_at).toLocaleString('he-IL'))}</span></div><div class="meta"><span>${esc(uLabel(d.type))}</span><span class="num">${fmtDate(d.pd)} → ${fmtDate(d.rd)}</span><span>${d.ppl||''} ${t('rvPpl')}</span>${d.tot?`<span class="num">${t('rvTot')}: ${eurF(d.tot)}</span>`:''}${r.owner_note?`<span>💬 ${esc(r.owner_note)}</span>`:''}</div><div class="row"><button class="btn bad sm" data-rqd="${esc(r.id)}" data-rqref="${esc(r.ref)}">${t('del')}</button></div></div>`}).join(''):`<div class="empty">${t('uNoReq')}</div>`;
 }
@@ -441,9 +460,19 @@ async function rvShow(id){
   const {data,error}=await sb.from('rv_contracts').select('*').eq('id',id).single();if(error||!data)return;
   const b=(data.booking&&data.booking.booking)||{},p=(data.booking&&data.booking.price)||{};
   const L=k=>t(k==='camp'?'rvCamp':k==='bud'?'rvBud':'rvAir');
-  const rows=[[t('rvType'),uLabel(b.type)],[t('rvPd'),fmtDate(b.pd)+' · '+L(b.pl)],[t('rvRd'),fmtDate(b.rd)+' · '+L(b.rl)],[t('rvPpl'),b.ppl],[t('rvCust'),data.signer_name],[t('rvPass'),data.passport],[t('rvLic'),data.licence],[t('rvPhone'),data.phone],['Email',data.email||'—'],[t('rvD2'),data.driver2||'—'],[t('rvTot'),p.tot!=null?eurF(p.tot):'—'],[t('rvNow'),p.now!=null?eurF(p.now):'—'],[t('rvLater'),p.later!=null?eurF(p.later):'—'],[t('rvSignedAt'),new Date(data.signed_at).toLocaleString('he-IL')]];
-  modal('#'+data.ref,`<div class="f"><table class="tbl" style="width:100%">${rows.map(([a,v])=>`<tr><td class="muted">${esc(a)}</td><td><b>${esc(String(v??''))}</b></td></tr>`).join('')}</table><div class="muted">A</div><div style="border:1px solid var(--border);border-radius:10px;background:#fff;padding:6px"><img src="${esc(data.signature)}" alt="signature A" style="width:100%;height:auto;display:block"></div>${data.signature_b?`<div class="muted">B</div><div style="border:1px solid var(--border);border-radius:10px;background:#fff;padding:6px"><img src="${esc(data.signature_b)}" alt="signature B" style="width:100%;height:auto;display:block"></div>`:''}</div>`);
+  const rows=[[t('rvType'),uLabel(b.type)],[t('rvPd'),fmtDate(b.pd)+' · '+L(b.pl)],[t('rvRd'),fmtDate(b.rd)+' · '+L(b.rl)],[t('rvPpl'),b.ppl],[t('rvCust'),data.signer_name],[t('rvPass'),data.passport],[t('rvLic'),data.licence],[t('rvPhone'),data.phone],['Email',data.email||'—'],[t('rvD2'),data.driver2||'—'],[t('rvTot'),p.tot!=null?eurF(p.tot):'—'],[t('rvNow'),p.now!=null?eurF(p.now):'—'],[t('rvLater'),p.later!=null?eurF(p.later):'—'],[t('rvSignedAt'),new Date(data.signed_at).toLocaleString('he-IL')],[t('paid'),data.paid_at?eurF(data.paid_amount||0)+' · '+new Date(data.paid_at).toLocaleDateString('he-IL')+(data.paid_note?' · '+data.paid_note:''):t('unpaid')],...(data.confirm_sent_at?[[t('confSent'),new Date(data.confirm_sent_at).toLocaleString('he-IL')]]:[])];
+  modal('#'+data.ref,`<div class="f"><table class="tbl" style="width:100%">${rows.map(([a,v])=>`<tr><td class="muted">${esc(a)}</td><td><b>${esc(String(v??''))}</b></td></tr>`).join('')}</table><div class="muted">A</div><div style="border:1px solid var(--border);border-radius:10px;background:#fff;padding:6px"><img src="${esc(data.signature)}" alt="signature A" style="width:100%;height:auto;display:block"></div>${data.signature_b?`<div class="muted">B</div><div style="border:1px solid var(--border);border-radius:10px;background:#fff;padding:6px"><img src="${esc(data.signature_b)}" alt="signature B" style="width:100%;height:auto;display:block"></div>`:''}${data.paid_at?'':`<button class="btn ok" id="payB" style="width:100%">${icon('check')}${t('payBtn')}</button>`}</div>`,m=>{const pb=m.querySelector('#payB');if(pb)pb.onclick=()=>payForm(data)});
 }
+function payForm(c){const p=(c.booking&&c.booking.price)||{};
+  modal(t('payTitle')+' · #'+c.ref,`<form class="f" id="payF" novalidate><p class="small muted" style="margin:0">${esc(c.signer_name||'')}</p>
+  <label class="fl">${t('payAmt')}<input class="in" name="amt" type="number" inputmode="decimal" min="0" step="1" dir="ltr" value="${esc(String(p.now??''))}"></label>
+  <label class="fl">${t('payNote')}<input class="in" name="note" maxlength="200"></label>
+  <button class="btn ok" type="submit" style="width:100%">${icon('check')}${t('paySave')}</button></form>`,m=>{
+    m.querySelector('#payF').onsubmit=async e=>{e.preventDefault();const f=e.target;const amt=+f.amt.value;if(!(amt>=0)||f.amt.value===''){toast(t('errAmount'));return}
+      const btn=f.querySelector('button[type=submit]');btn.disabled=true;
+      const {error}=await sb.from('rv_contracts').update({paid_at:new Date().toISOString(),paid_amount:amt,paid_note:f.note.value.trim()||null}).eq('id',c.id);
+      if(error){btn.disabled=false;toast(t('saveErr'));return}
+      closeModal();toast(t('payDone'));rvLoad()}})}
 
 function provForm(p){p=p||{};
   const html=`<form class="f" id="pf" novalidate>
@@ -569,7 +598,7 @@ function vDash(app){
   const pct=profIls!=null&&target?Math.min(100,profIls/target*100):null;
   const pend=sBookings().filter(b=>b.status==='request').length;
   const occPct=tot.capNights?Math.round(tot.occNights/tot.capNights*100):null;
-  app.innerHTML=`${rateBanner(s)}
+  app.innerHTML=`${rateBanner(s)}${actionCenter()}
   <div class="grid g2">
     <button class="kpi hero" data-x="profit"><span class="l">${t('profit')} · ${t('accom')}</span><span class="v">${showMix(tot.profit,s)}</span>
       <span class="h">${t('target')}: ${money(target,'ILS')}${pct!=null?` · <b class="num">${fmtNum(pct,0)}%</b> ${t('ofTarget')}`:''}</span>
@@ -590,6 +619,58 @@ function vDash(app){
   ${visitsCard()}
   <div class="card sec"><h3>${t('perBooking')}</h3>${perBookingTable(tot,s)}</div>`;
   app.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>explainTotal(b.dataset.x));
+  bindActions(app);
+}
+function whenTxt(d){const n=nightsBetween(today(),d);return n===0?t('todayW'):n===1?t('tomorrowW'):t('inDays',{n})}
+function actionCenter(){
+  if(rvList===null){rvLoad();}
+  const rv=rvList||[],td=today(),wk=addDays(td,7),inWk=d=>d&&d>=td&&d<=wk;
+  const roomReq=sBookings().filter(b=>b.status==='request');
+  const rvReq=uReqs.filter(r=>r.status==='new');
+  const signedRefs=new Set(rv.map(c=>c.ref));
+  const unsigned=uReqs.filter(r=>r.status==='approved'&&!signedRefs.has(r.ref)&&(r.data||{}).pd>=td);
+  const unpaid=rv.filter(c=>!c.paid_at);
+  const conf=S.bookings.filter(b=>b.status==='confirmed');
+  const B=c=>(c.booking||{}).booking||{};
+  const arr=[...conf.filter(b=>inWk(b.checkIn)).map(b=>({d:b.checkIn,n:b.names,u:unitById(b.unitId)?.name||'',b:b.id})),...rv.filter(c=>inWk(B(c).pd)).map(c=>({d:B(c).pd,n:c.signer_name,u:uLabel(B(c).type),c:c.id}))].sort((a,b)=>a.d.localeCompare(b.d));
+  const dep=[...conf.filter(b=>inWk(b.checkOut)).map(b=>({d:b.checkOut,n:b.names,u:unitById(b.unitId)?.name||'',b:b.id})),...rv.filter(c=>inWk(B(c).rd)).map(c=>({d:B(c).rd,n:c.signer_name,u:uLabel(B(c).type),c:c.id}))].sort((a,b)=>a.d.localeCompare(b.d));
+  const row=(n,cls,title,sub,attrs)=>`<button type="button" class="act" ${attrs}><span class="n ${cls}">${n}</span><span class="x"><b>${esc(title)}</b>${sub?`<span>${sub}</span>`:''}</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;opacity:.45"><path d="${lang==='he'?'m15 18-6-6 6-6':'m9 18 6-6-6-6'}"/></svg></button>`;
+  const names=a=>esc(a.slice(0,3).map(x=>x.n||x).join(' · ')+(a.length>3?' …':''));
+  let h='';
+  if(roomReq.length)h+=row(roomReq.length,'bad',t('actRoomReq'),names(roomReq.map(b=>b.names||'')),'data-go="requests" data-tab="rooms"');
+  if(rvReq.length)h+=row(rvReq.length,'warn',t('actRvReq'),names(rvReq.map(r=>(r.data||{}).name||'')),'data-go="requests" data-tab="rv"');
+  if(unsigned.length)h+=row(unsigned.length,'warn',t('actUnsigned'),names(unsigned.map(r=>(r.data||{}).name||'')),'data-go="requests" data-tab="rv"');
+  unpaid.forEach(c=>{const p=(c.booking||{}).price||{};h+=row('€','bad',t('actUnpaid')+' · '+(c.signer_name||''),`<span class="num">${fmtDate(B(c).pd)} → ${fmtDate(B(c).rd)}</span> · ${eurF(p.now||0)}`,`data-pay="${esc(c.id)}"`)});
+  arr.forEach(x=>{h+=row('↓','ok',t('actArr')+' · '+x.n,`${esc(x.u)} · ${whenTxt(x.d)} (${fmtDate(x.d)})`,x.b?`data-b="${esc(x.b)}"`:`data-rvv="${esc(x.c)}"`)});
+  dep.forEach(x=>{h+=row('↑','',t('actDep')+' · '+x.n,`${esc(x.u)} · ${whenTxt(x.d)} (${fmtDate(x.d)})`,x.b?`data-b="${esc(x.b)}"`:`data-rvv="${esc(x.c)}"`)});
+  return `<div class="card sec" style="margin-bottom:14px"><h3>${t('actTitle')}</h3>${h||`<p class="muted" style="margin:6px 0 2px">${t('actNone')}</p>`}</div>`;
+}
+function bindActions(root){
+  root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.tab){reqTab=b.dataset.tab;lsSet('oz_reqtab',reqTab)}location.hash='#'+b.dataset.go});
+  root.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{const c=(rvList||[]).find(x=>x.id===b.dataset.pay);if(c)payForm(c)});
+  root.querySelectorAll('.act[data-rvv]').forEach(b=>b.onclick=()=>rvShow(b.dataset.rvv));
+}
+function vMore(app){
+  app.innerHTML=`<div class="card more" style="padding:0">
+   <a href="#rv">${icon('rv')}<span>${t('rv')}</span>${rvNew?`<span class="badge">${rvNew}</span>`:''}</a>
+   <a href="#katalin">${icon('katalin')}<span>${t('katalin')}</span></a>
+   <a href="rooms.html">${icon('rooms')}<span>${t('moreRooms')}</span></a>
+   <a href="#setup">${icon('cog')}<span>${t('setup')}</span></a></div>`;
+}
+function searchOpen(){
+  modal(t('srch'),`<input class="in" id="sq" type="search" placeholder="${esc(t('srchPh'))}" autocomplete="off"><div class="sres" id="sr"></div>`,m=>{
+    const q=m.querySelector('#sq'),out=m.querySelector('#sr');
+    const norm=v=>String(v||'').toLowerCase().replace(/[\s\-+()]/g,'');
+    const run=()=>{const v=norm(q.value);if(v.length<2){out.innerHTML='';return}
+      const hit=(...f)=>f.some(x=>norm(x).includes(v));const res=[];
+      S.bookings.forEach(b=>{if(hit(b.names,b.phone,b.email))res.push({k:'b',id:b.id,d:b.checkIn||'',h:`<span class="tag ${unitKind(unitById(b.unitId))}">${esc(t('srchCamp'))}</span><b>${esc(b.names||'—')}</b><span class="num muted">${fmtDate(b.checkIn)} → ${fmtDate(b.checkOut)}</span><span class="small muted">${esc(t(b.status==='request'?'srReq':b.status==='declined'?'srDecl':'srConf'))}</span>`})});
+      (rvList||[]).forEach(c=>{const b=(c.booking||{}).booking||{};if(hit(c.signer_name,c.phone,c.email,c.ref))res.push({k:'c',id:c.id,d:b.pd||'',h:`<span class="tag motor">${esc(t('srchCon'))}</span><b>${esc(c.signer_name||'')}</b><span class="num muted">${fmtDate(b.pd)} → ${fmtDate(b.rd)}</span><span class="tag ${c.paid_at?'ok':'warn'}">${t(c.paid_at?'paid':'unpaid')}</span>`})});
+      uReqs.forEach(r=>{const d=r.data||{};if(hit(d.name,d.phone,d.email,r.ref))res.push({k:'r',id:r.id,d:d.pd||'',h:`<span class="tag mut">${esc(t('srchReq'))}</span><b>${esc(d.name||'')}</b><span class="num muted">${fmtDate(d.pd)} → ${fmtDate(d.rd)}</span><span class="small muted">${esc(t('uSt_'+r.status))}</span>`})});
+      res.sort((a,b)=>b.d.localeCompare(a.d));
+      out.innerHTML=res.length?res.slice(0,40).map(x=>`<button type="button" data-k="${x.k}" data-id="${esc(x.id)}">${x.h}</button>`).join(''):`<p class="muted">${t('srchNone')}</p>`;
+      out.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,id=b.dataset.id;closeModal();
+        if(k==='b'){const bk=S.bookings.find(x=>x.id===id);if(bk)bookingForm(bk)}else if(k==='c')rvShow(id);else{reqTab='rv';lsSet('oz_reqtab','rv');location.hash='#requests'}})};
+    q.oninput=run;});
 }
 function visitsCard(){
   if(VS===undefined)return '';
@@ -633,9 +714,22 @@ function vBoard(app){
         h+=`<td class="bk ${k}" colspan="${span}" data-b="${esc(b.id)}" title="${esc(b.names)}"><span class="nm" style="max-width:${span*38-12}px">${esc(b.names||'')} · ${b.guests}</span></td>`;i+=span-1;}
       else h+=`<td class="c" data-u="${esc(u.id)}" data-d="${d}" aria-label="${esc(u.name)} ${d}"></td>`;}
     h+='</tr>'}
+  if(rvList===null)rvLoad();
+  const signedRefs=new Set((rvList||[]).map(c=>c.ref));
+  const rvItems=[...(rvList||[]).map(c=>{const b=(c.booking||{}).booking||{};return{type:b.type,pd:b.pd,rd:b.rd,name:c.signer_name,id:c.id,hold:false}}),
+    ...uReqs.filter(r=>r.status==='approved'&&!signedRefs.has(r.ref)).map(r=>{const d=r.data||{};return{type:d.type,pd:d.pd,rd:d.rd,name:d.name,id:null,hold:true}})];
+  for(const u of uUnits.filter(u=>u.active!==false)){
+    h+=`<tr><td class="u">${esc(lang==='he'?u.name_he:u.name_en)}<br><span class="tag motor" style="font-size:10.5px">${t('rqRv')}</span></td>`;
+    for(let i=0;i<days.length;i++){const d=days[i];
+      const x=rvItems.find(x=>x.type===u.slug&&x.pd&&x.rd&&pd(x.pd)<=pd(d)&&pd(d)<=pd(x.rd));
+      if(x){let span=1;while(i+span<days.length&&pd(days[i+span])<=pd(x.rd))span++;
+        h+=`<td class="bk motor${x.hold?' hold':''}" colspan="${span}" ${x.id?`data-rvb="${esc(x.id)}"`:''} title="${esc(x.name||'')}${x.hold?' · '+esc(t('hold')):''}"><span class="nm" style="max-width:${span*38-12}px">${esc(x.name||'')}</span></td>`;i+=span-1;}
+      else h+=`<td class="c rvc"></td>`;}
+    h+='</tr>'}
   h+='</tbody></table></div>';
   app.innerHTML=h;
   app.querySelectorAll('td[data-u]').forEach(td=>td.onclick=()=>bookingForm(null,{unitId:td.dataset.u,checkIn:td.dataset.d,checkOut:addDays(td.dataset.d,7)}));
+  app.querySelectorAll('td[data-rvb]').forEach(td=>td.onclick=()=>rvShow(td.dataset.rvb));
 }
 function bookingCard(b,s){
   const u=unitById(b.unitId);const c=calcBooking(b,u,s);const k=unitKind(u);
@@ -647,7 +741,7 @@ function bookingCard(b,s){
 }
 function rvBookingCard(c){const b=(c.booking&&c.booking.booking)||{},p=(c.booking&&c.booking.price)||{};const nights=nightsBetween(b.pd,b.rd);
   const L=k=>k?t(k==='camp'?'rvCamp':k==='bud'?'rvBud':'rvAir'):'';
-  return `<button class="item" data-rvv="${esc(c.id)}"><div class="t"><span class="tag motor">${esc(uLabel(b.type))}</span><span>${esc(c.signer_name||'—')}</span><span class="spacer"></span><span class="tag ok">${t('bkSigned')}</span></div>
+  return `<button class="item" data-rvv="${esc(c.id)}"><div class="t"><span class="tag motor">${esc(uLabel(b.type))}</span><span>${esc(c.signer_name||'—')}</span><span class="spacer"></span>${c.paid_at?`<span class="tag ok">${t('paid')}</span>`:`<span class="tag warn">${t('unpaid')}</span>`}</div>
   <div class="meta"><span class="num">${fmtDate(b.pd)} → ${fmtDate(b.rd)}</span><span>${b.ppl||''} ${t('rvPpl')} · ${nights} ${t('nights')}</span>${b.pl?`<span>${esc(L(b.pl))} → ${esc(L(b.rl))}</span>`:''}${c.phone?`<span class="num">${esc(c.phone)}</span>`:''}<span class="muted">#${esc(c.ref)}</span></div>
   ${p.tot?`<div class="money"><div>${t('rvTot')}<b>${eurF(p.tot)}</b></div><div>${t('bkAdvance')}<b>${eurF(p.now||0)}</b></div><div>${t('bkCashOwner')}<b>${eurF(p.later||0)}</b></div></div>`:''}</button>`}
 function vBookings(app){
@@ -952,13 +1046,29 @@ async function saveDoc(col,id,data,quiet){if(!sb){toast(t('noDb'));return false}
   if(error){console.error(error);toast(t('saveErr')+' ('+(error.message||error.code)+')');return false}
   if(!quiet){toast(t('saved'));await reload()}return true}
 async function delDoc(col,id){if(!sb)return;const {error}=await sb.from(col).delete().eq('id',id);if(error){toast(t('saveErr'));return}toast(t('deleted'));await reload()}
+const CACHE_KEY='oz_cache_v1';
+function cacheSave(){try{if(!session)return;localStorage.setItem(CACHE_KEY,JSON.stringify({uid:session.user.id,at:Date.now(),seasons:S.seasons,units:S.units,bookings:S.bookings,payouts:S.payouts,rvList,uProvs,uUnits,uCosts,uReqs}))}catch(e){}}
+function cacheLoad(uid){try{const c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(!c||c.uid!==uid||Date.now()-c.at>14*864e5)return false;
+  ['seasons','units','bookings','payouts'].forEach(k=>{S[k]=c[k]||[];S.got[k]=true});S.cached=true;
+  if(c.rvList){rvList=c.rvList;uProvs=c.uProvs||[];uUnits=c.uUnits||[];uCosts=c.uCosts||{};uReqs=c.uReqs||[]}
+  if(!S.seasons.find(s=>s.id===curSeasonId)&&S.seasons.length){curSeasonId=([...S.seasons].find(s=>s.isPublic)||[...S.seasons].sort((a,b)=>(b.start||'').localeCompare(a.start||''))[0]).id}
+  return true}catch(e){return false}}
+let rlTimer=null,rvTimer=null;
+function soon(kind){if(kind==='rv'){clearTimeout(rvTimer);rvTimer=setTimeout(()=>{rvLoad();loadBadges()},600)}else{clearTimeout(rlTimer);rlTimer=setTimeout(reload,600)}}
+let rtChan=null;
+function startRealtime(){if(rtChan||!sb)return;try{rtChan=sb.channel('admin-live');
+  ['bookings','payouts','seasons','units'].forEach(tb=>rtChan.on('postgres_changes',{event:'*',schema:'public',table:tb},()=>soon('camp')));
+  ['rv_requests','rv_contracts','providers','rentals'].forEach(tb=>rtChan.on('postgres_changes',{event:'*',schema:'public',table:tb},()=>soon('rv')));
+  rtChan.subscribe()}catch(e){rtChan=null}}
+let reloading=null;
 async function reload(){
-  if(!sb||!session)return;
+  if(!sb||!session)return;if(reloading)return reloading;reloading=reload2();try{await reloading}finally{reloading=null}}
+async function reload2(){
   try{
     const res=await Promise.all(['seasons','units','bookings','payouts'].map(c=>sb.from(c).select('*')));
     const bad=res.find(r=>r.error);if(bad)throw bad.error;
     ['seasons','units','bookings','payouts'].forEach((c,i)=>{S[c]=res[i].data.map(toApp);S.got[c]=true});
-    S.err=null;
+    S.err=null;S.cached=false;cacheSave();
     if(!S.seasons.find(s=>s.id===curSeasonId)&&S.seasons.length){curSeasonId=([...S.seasons].find(s=>s.isPublic)||[...S.seasons].sort((a,b)=>(b.start||'').localeCompare(a.start||''))[0]).id}
   }catch(e){console.error(e);S.err='load'}
   render();
@@ -1001,15 +1111,17 @@ async function enableAdminPush(ask){
     let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUBLIC)});
     const j=sub.toJSON();const {error}=await sb.rpc('push_save_admin',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(error)throw error;
     if(ask)toast(t('pushOn'));renderNav()}catch(e){if(ask)toast(t('pushErr'))}}
+document.getElementById('searchBtn').onclick=()=>searchOpen();
 document.getElementById('bellBtn').onclick=()=>{if(window.Notification&&Notification.permission==='granted'){enableAdminPush(true)}else if(confirm(t('pushAsk')))enableAdminPush(true)};
 window.addEventListener('hashchange',()=>{closeModal();render()});
 render();
 async function onSession(sess){
   booting=false;session=sess;isAdmin=null;
   if(!session){render();return}
+  if(cacheLoad(session.user.id)){isAdmin=true;render()}
   const {data,error}=await sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
   isAdmin=!!(data&&!error);
-  if(isAdmin){await reload();await loadVisits();render();loadBadges();enableAdminPush(false)}else render();
+  if(isAdmin){startRealtime();await Promise.all([reload(),rvLoad(),loadVisits()]);render();loadBadges();enableAdminPush(false)}else{S.cached=false;render()}
 }
 (async()=>{
   if(!window.supabase){booting=false;S.err='nodb';render();return}
@@ -1017,8 +1129,9 @@ async function onSession(sess){
   const {data}=await sb.auth.getSession();
   await onSession(data.session);
   sb.auth.onAuthStateChange((ev,sess)=>{if(ev==='SIGNED_OUT'){session=null;render()}});
-  setInterval(async()=>{if(session&&isAdmin&&document.visibilityState==='visible'&&!document.getElementById('modalRoot').innerHTML){await loadVisits();reload();loadBadges();if(rvList!==null&&(route()==='requests'||route()==='rv'))rvLoad()}},60000);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&session&&isAdmin){reload();loadBadges()}});
+  setInterval(async()=>{if(session&&isAdmin&&document.visibilityState==='visible'&&!document.getElementById('modalRoot').innerHTML){await loadVisits();reload();rvLoad();loadBadges()}},300000);
+  let lastVis=Date.now();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&session&&isAdmin&&Date.now()-lastVis>20000){lastVis=Date.now();reload();rvLoad();loadBadges()}});
 })();
 </script>
 </body>
