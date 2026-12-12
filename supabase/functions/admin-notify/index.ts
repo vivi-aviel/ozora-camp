@@ -17,7 +17,13 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, serverKey(), { auth: { pe
 webpush.setVapidDetails(Deno.env.get("VAPID_SUBJECT") ?? "mailto:ozoracamp.app@gmail.com", Deno.env.get("VAPID_PUBLIC_KEY")!, Deno.env.get("VAPID_PRIVATE_KEY")!);
 
 const TYPE_HE: Record<string, string> = { room2: "חדר ל-2", room3: "חדר ל-3", caravan: "קרוואן במתחם" };
-const d = (s: string) => (s || "").slice(8, 10) + "/" + (s || "").slice(5, 7);
+const d = (s: string) => (s || "").slice(8, 10) + "." + (s || "").slice(5, 7);
+// dates as one left-to-right block so they don't get mixed up inside Hebrew text
+const range = (a: string, b: string) => {
+  const n = a && b ? Math.round((Date.parse(b) - Date.parse(a)) / 86400000) : 0;
+  return `\u2066${d(a)}–${d(b)}\u2069${n ? ` (${n} לילות)` : ""}`;
+};
+const name = (x: unknown) => `\u2068${String(x ?? "").trim()}\u2069`;
 const recent = (iso: string | null, min = 10) => !!iso && Date.now() - Date.parse(iso) < min * 60000;
 
 async function pushAdmins(payload: Record<string, unknown>) {
@@ -44,24 +50,24 @@ Deno.serve(async (req) => {
   if (table === "bookings") {
     const { data: r } = await db.from("bookings").select("id,source,status,req_type,guests,names,check_in,check_out,created_at").eq("id", id).maybeSingle();
     if (r && r.source === "website" && r.status === "request" && recent(r.created_at)) {
-      p = { title: `📩 בקשה חדשה · ${TYPE_HE[r.req_type] ?? r.req_type}`, body: `${r.names} · ${r.guests} אורחים · ${d(r.check_in)} → ${d(r.check_out)}`, tag: "bk" + r.id, url: "./admin/#requests" };
+      p = { title: `בקשה חדשה – ${TYPE_HE[r.req_type] ?? r.req_type}`, body: `${name(r.names)}, ${r.guests} אורחים\n${range(r.check_in, r.check_out)}`, tag: "bk" + r.id, url: "./admin/#requests" };
     }
   } else if (table === "rv_requests") {
     const { data: r } = await db.from("rv_requests").select("id,ref,data,status,created_at,decided_at,owner_note").eq("id", id).maybeSingle();
     if (r) {
       const x = r.data ?? {};
       if (op === "INSERT" && recent(r.created_at)) {
-        p = { title: `🚐 בקשת קרוואן חדשה · #${r.ref}`, body: `${x.name} · ${d(x.pd)} → ${d(x.rd)} · ${x.ppl} אנשים · ממתין לבעלים`, tag: "rq" + r.id, url: "./admin/#rv" };
+        p = { title: `בקשה חדשה – קרוואן ממונע`, body: `${name(x.name)}, ${x.ppl} אנשים\n${range(x.pd, x.rd)} · ממתין לאישור הבעלים`, tag: "rq" + r.id, url: "./admin/#rv" };
       } else if (op === "UPDATE" && r.status !== "new" && recent(r.decided_at)) {
         const ok = r.status === "approved";
-        p = { title: ok ? `✅ הבעלים אישר · #${r.ref}` : `❌ לא פנוי · #${r.ref}`, body: `${x.name} · ${d(x.pd)} → ${d(x.rd)}${ok ? " · נשלח חוזה ללקוח" : ""}`, tag: "rd" + r.id, url: "./admin/#rv" };
+        p = { title: ok ? `הבעלים אישר – קרוואן ממונע` : `לא פנוי – קרוואן ממונע`, body: `${name(x.name)}\n${range(x.pd, x.rd)}${ok ? " · החוזה נשלח ללקוח" : ""}`, tag: "rd" + r.id, url: "./admin/#rv" };
       }
     }
   } else if (table === "rv_contracts") {
     const { data: r } = await db.from("rv_contracts").select("id,ref,signer_name,booking,signed_at").eq("id", id).maybeSingle();
     if (r && recent(r.signed_at)) {
       const b = r.booking?.booking ?? {};
-      p = { title: `✍️ חוזה נחתם · #${r.ref}`, body: `${r.signer_name} · ${d(b.pd)} → ${d(b.rd)} · לשלוח פרטי תשלום`, tag: "ct" + r.id, url: "./admin/#rv" };
+      p = { title: `חוזה נחתם – קרוואן ממונע`, body: `${name(r.signer_name)}\n${range(b.pd, b.rd)} · לשלוח פרטי תשלום`, tag: "ct" + r.id, url: "./admin/#rv" };
     }
   }
   if (!p) return new Response("skip");
