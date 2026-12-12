@@ -391,7 +391,7 @@ function rvCalc(d){const days=nightsBetween(d.pd,d.rd);if(!days||days<1)return n
 const eurF=n=>'€'+Number(n).toLocaleString('en-US');
 async function rvLoad(){rvErr=null;uErrT=null;
   try{const {data,error}=await sb.from('rv_contracts').select('id,ref,booking,signer_name,passport,licence,phone,email,driver2,signed_at').order('signed_at',{ascending:false});if(error)throw error;rvList=data||[]}catch(e){rvErr=e;rvList=[]}
-  try{const [a,b,c]=await Promise.all([sb.from('providers').select('*').order('name'),sb.from('units').select('*').order('sort'),sb.from('unit_costs').select('*')]);
+  try{const [a,b,c]=await Promise.all([sb.from('providers').select('*').order('name'),sb.from('rentals').select('*').order('sort'),sb.from('rental_costs').select('*')]);
     if(a.error||b.error||c.error)throw (a.error||b.error||c.error);uProvs=a.data||[];uUnits=b.data||[];uCosts={};(c.data||[]).forEach(x=>uCosts[x.slug]=x.owner_price||{})}catch(e){uErrT=e;uProvs=[];uUnits=[];uCosts={}}
   try{const {data}=await sb.from('rv_requests').select('id,ref,data,status,owner_note,created_at').order('created_at',{ascending:false}).limit(30);uReqs=data||[]}catch(e){uReqs=[]}
   render()}
@@ -474,8 +474,8 @@ function unitForm(u){const isNew=!u;u=u||{kind:'motorhome',capacity:2,active:tru
         price:{day:n('day'),clean:n('clean'),gas:n('gas'),deposit:n('deposit'),legs:legs?{camp:n('lc'),bud:n('lb'),air:n('la')}:null}};
       const cost={slug:unit.slug,owner_price:{day:n('oday'),fixed:n('ofixed'),legs:legs?{camp:n('olc'),bud:n('olb'),air:n('ola')}:null}};
       if(!/^[a-z0-9-]{2,40}$/.test(unit.slug)||!unit.provider_id||!unit.name_he||!unit.name_en||!unit.owner_name||!unit.price.day){er.textContent=t('uErr');return}
-      const a=await sb.from('units').upsert(unit);if(a.error){er.textContent=t('saveErr');return}
-      const b=await sb.from('unit_costs').upsert(cost);if(b.error){er.textContent=t('saveErr');return}
+      const a=await sb.from('rentals').upsert(unit);if(a.error){er.textContent=t('saveErr');return}
+      const b=await sb.from('rental_costs').upsert(cost);if(b.error){er.textContent=t('saveErr');return}
       toast(t('uSaved'));closeModal();rvLoad()})});
 }
 function rvForm(){

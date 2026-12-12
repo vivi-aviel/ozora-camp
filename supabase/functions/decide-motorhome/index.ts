@@ -29,10 +29,10 @@ const PLACE: Record<Lang, Record<string, string>> = {
 };
 async function loadUnit(slug: string) {
   if (!/^[a-z0-9-]{1,40}$/.test(slug)) return null;
-  const { data: unit, error } = await db.from("units").select("*").eq("slug", slug).maybeSingle();
+  const { data: unit, error } = await db.from("rentals").select("*").eq("slug", slug).maybeSingle();
   if (error) console.error("unit load failed", error);
   if (!unit) return null;
-  const { data: cost } = await db.from("unit_costs").select("owner_price").eq("slug", slug).maybeSingle();
+  const { data: cost } = await db.from("rental_costs").select("owner_price").eq("slug", slug).maybeSingle();
   const { data: prov } = await db.from("providers").select("*").eq("id", unit.provider_id).maybeSingle();
   if (!prov) return null;
   const lang: Lang = ["hu", "en", "he"].includes(prov.lang) ? prov.lang : "en";

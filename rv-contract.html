@@ -450,7 +450,7 @@ function render(){
 document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{L=b.dataset.l;try{localStorage.setItem('lang',L)}catch(e){}render()}));
 try{L=localStorage.getItem('lang')||(/^he/.test(navigator.language)?'he':'en')}catch(e){}if(L!=='en')L='he';
 async function init(){
- try{if(/^[a-z0-9-]{1,40}$/.test(B.type||'')){const r=await fetch(SUPABASE_URL+'/rest/v1/units?select=slug,capacity,name_he,name_en,owner_name,price&slug=eq.'+encodeURIComponent(B.type),{headers:{apikey:SUPABASE_KEY},signal:AbortSignal.timeout?AbortSignal.timeout(5000):undefined});if(r.ok){const a=await r.json();if(a&&a[0])U=a[0]}}}catch(e){}
+ try{if(/^[a-z0-9-]{1,40}$/.test(B.type||'')){const r=await fetch(SUPABASE_URL+'/rest/v1/rentals?select=slug,capacity,name_he,name_en,owner_name,price&slug=eq.'+encodeURIComponent(B.type),{headers:{apikey:SUPABASE_KEY},signal:AbortSignal.timeout?AbortSignal.timeout(5000):undefined});if(r.ok){const a=await r.json();if(a&&a[0])U=a[0]}}}catch(e){}
  if(!U)U=FALLBACK[B.type]||null;compute();
  if(!valid){document.getElementById('all').hidden=true;document.getElementById('invalid').hidden=false}
  else if(B.name)document.querySelector('[name=name]').value=B.name;
