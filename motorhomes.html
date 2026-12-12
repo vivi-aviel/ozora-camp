@@ -328,6 +328,7 @@ html{scroll-padding-top:120px}
         </div>
       </article>
     </div>
+    <div class="units" id="moreUnits" hidden></div>
     <div class="rvterms">
       <h3 data-t="rvBothT"></h3>
       <ul class="ticks" data-list="rvBoth"></ul>
@@ -558,7 +559,7 @@ let INFO={minNights:7,priceRoom:80,priceCar:50,start:null,end:null,name:'OZORA'}
 const st={type:'room2',guests:2,free:null,checking:false};
 const MAXG={room2:2,room3:3,caravan:2};
 
-function applyLang(){
+function applyLang(){try{if(typeof window.__moreUnits==='function')window.__moreUnits()}catch(e){}
   document.documentElement.lang=lang;document.documentElement.dir=t('dir');document.title=t('title');
   document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
@@ -701,7 +702,11 @@ function calc(){const d=days();const q=document.getElementById('rvQuote');docume
  q.hidden=false;q.innerHTML=`<div class="ln"><span>${t('rvRent')} · ${t('rvDays',{n:d})}</span><span>${eur(rent)}</span></div>${pr.clean?`<div class="ln"><span>${t('rvClean')}</span><span>${eur(pr.clean)}</span></div>`:''}${pr.gas?`<div class="ln"><span>${t('rvGas')}</span><span>${eur(pr.gas)}</span></div>`:''}${pr.legs?`<div class="ln"><span>${t('rvDeliv')}</span><span>${eur(del)}</span></div>`:''}<div class="ln tot"><span>${t('rvTotal')}</span><span>${eur(tot)}</span></div><div class="ln"><span>${t('rvNow')}</span><span>${eur(now)}</span></div><div class="ln"><span>${t('rvAtPick')}</span><span>${eur(later)}</span></div><div class="ln"><span>${pr.deposit?t('rvDep',{d:eur(pr.deposit)}):''}</span><span></span></div>`;
  return {d,rent,del,tot,now,later}}
 function render(){types();locs();calc()}
- fetch(SUPABASE_URL+'/rest/v1/rentals?select=slug,capacity,name_he,name_en,price&kind=eq.motorhome&order=sort',{headers:{apikey:SUPABASE_KEY}}).then(r=>r.ok?r.json():null).then(data=>{if(data&&data.length){UNITS=data;if(!UNITS.some(u=>u.slug===rt))rt=UNITS[0].slug;render()}}).catch(()=>{});
+window.__moreUnits=()=>moreUnits();
+function moreUnits(){const box=document.getElementById('moreUnits');if(!box)return;const extra=UNITS.filter(u=>!['big','small'].includes(u.slug));box.hidden=!extra.length;
+ box.innerHTML=extra.map(u=>{const he=lang==='he',d=(he?u.desc_he:u.desc_en)||u.desc_en||u.desc_he||'',tm=((he?u.terms_he:u.terms_en)||u.terms_en||u.terms_he||'').split('\n').map(x=>x.trim()).filter(Boolean),ph=u.photos||[];
+  return `<article class="unit">${ph.length?`<div class="strip">${ph.map(x=>`<a href="${esc(x)}" target="_blank" rel="noopener" style="flex:0 0 86%;scroll-snap-align:start;aspect-ratio:4/3;background:#ddd"><img src="${esc(x)}" alt="${esc(uName(u))}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover"></a>`).join('')}</div>`:''}<div class="body"><h3>${esc(uName(u))}</h3><div><span class="tag">${esc(t('upTo',{n:u.capacity}))} · €${Number(u.price?.day||0).toLocaleString('en-US')} / ${he?'יום':'day'}</span></div>${d?`<p>${esc(d)}</p>`:''}${tm.length?`<ul class="ticks">${tm.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div></article>`}).join('')}
+ fetch(SUPABASE_URL+'/rest/v1/rentals?select=slug,capacity,name_he,name_en,price,desc_he,desc_en,terms_he,terms_en,photos&kind=eq.motorhome&order=sort',{headers:{apikey:SUPABASE_KEY}}).then(r=>r.ok?r.json():null).then(data=>{if(data&&data.length){UNITS=data;if(!UNITS.some(u=>u.slug===rt))rt=UNITS[0].slug;render();moreUnits()}}).catch(()=>{});
 document.getElementById('rvTypes').addEventListener('click',e=>{const b=e.target.closest('[data-rv]');if(!b)return;rt=b.dataset.rv;if(ppl>U(rt).capacity)ppl=U(rt).capacity;types();calc()});
 document.getElementById('rvMinus').onclick=()=>{if(ppl>1){ppl--;calc()}};
 document.getElementById('rvPlus').onclick=()=>{if(ppl<U(rt).capacity){ppl++;calc()}};

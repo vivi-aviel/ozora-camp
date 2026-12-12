@@ -148,6 +148,7 @@ label.fl small{font-weight:400;color:var(--muted)}
 <ul>
 <li>ביטול והחזרים מטופלים מול Ozora Camp, לפי הסכם ב׳.</li>
 </ul>
+<div class="uTerms" data-k="he" hidden><h2>12. תנאים מיוחדים של בעל היחידה</h2><ul></ul></div>
 </section>
 <section class="box" lang="he" dir="rtl" data-lang="he">
 <h2 style="margin-top:0;font-size:20px">הסכם ב׳ – תיווך הזמנה</h2>
@@ -295,6 +296,7 @@ label.fl small{font-weight:400;color:var(--muted)}
 <ul>
 <li>Cancellations and refunds are handled with Ozora Camp, under Agreement B.</li>
 </ul>
+<div class="uTerms" data-k="en" hidden><h2>12. Special terms of the owner</h2><ul></ul></div>
 </section>
 <section class="box" lang="en" dir="ltr" data-lang="en" hidden>
 <h2 style="margin-top:0;font-size:20px">Agreement B – Booking agency</h2>
@@ -441,6 +443,7 @@ function render(){
  document.querySelectorAll('[data-lang]').forEach(s=>s.hidden=s.dataset.lang!==L);
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
  if(!valid)return;
+ document.querySelectorAll('.uTerms').forEach(d=>{const raw=(d.dataset.k==='he'?U.terms_he:U.terms_en)||U.terms_en||U.terms_he||'';const items=raw.split('\n').map(x=>x.trim()).filter(Boolean);d.hidden=!items.length;d.querySelector('ul').innerHTML=items.map(x=>'<li>'+esc(x)+'</li>').join('')});
  const pr=U.price;document.querySelectorAll('.ownerName').forEach(e=>e.textContent=U.owner_name);document.querySelectorAll('.pClean').forEach(e=>e.textContent=eurT(pr.clean||0));document.querySelectorAll('.pGas').forEach(e=>e.textContent=eurT(pr.gas||0));document.querySelectorAll('.pDep').forEach(e=>e.textContent=eurT(pr.deposit||0));
  document.getElementById('refNo').textContent='#'+B.ref;
  document.getElementById('bookTbl').innerHTML=[[t('rv'),esc(L==='he'?U.name_he:U.name_en)],[t('pick'),fd(B.pd)+' · '+esc(t(B.pl))],[t('ret'),fd(B.rd)+' · '+esc(t(B.rl))],[t('daysL'),'<span class="num">'+days+'</span>'],[t('ppl'),'<span class="num">'+B.ppl+'</span>'],...(B.name?[[t('renter'),esc(B.name)]]:[])].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
@@ -450,7 +453,7 @@ function render(){
 document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{L=b.dataset.l;try{localStorage.setItem('lang',L)}catch(e){}render()}));
 try{L=localStorage.getItem('lang')||(/^he/.test(navigator.language)?'he':'en')}catch(e){}if(L!=='en')L='he';
 async function init(){
- try{if(/^[a-z0-9-]{1,40}$/.test(B.type||'')){const r=await fetch(SUPABASE_URL+'/rest/v1/rentals?select=slug,capacity,name_he,name_en,owner_name,price&slug=eq.'+encodeURIComponent(B.type),{headers:{apikey:SUPABASE_KEY},signal:AbortSignal.timeout?AbortSignal.timeout(5000):undefined});if(r.ok){const a=await r.json();if(a&&a[0])U=a[0]}}}catch(e){}
+ try{if(/^[a-z0-9-]{1,40}$/.test(B.type||'')){const r=await fetch(SUPABASE_URL+'/rest/v1/rentals?select=slug,capacity,name_he,name_en,owner_name,price,terms_he,terms_en&slug=eq.'+encodeURIComponent(B.type),{headers:{apikey:SUPABASE_KEY},signal:AbortSignal.timeout?AbortSignal.timeout(5000):undefined});if(r.ok){const a=await r.json();if(a&&a[0])U=a[0]}}}catch(e){}
  if(!U)U=FALLBACK[B.type]||null;compute();
  if(!valid){document.getElementById('all').hidden=true;document.getElementById('invalid').hidden=false}
  else if(B.name)document.querySelector('[name=name]').value=B.name;
@@ -471,7 +474,7 @@ init();
 document.getElementById('sf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target.elements,err=document.getElementById('err');err.textContent='';
  if(!f.name.value.trim()||!f.passport.value.trim()||!f.licence.value.trim()||!f.phone.value.trim()||!f.age.checked||!f.agree.checked||!f.agree2.checked||!S1.drawn||!S2.drawn){err.textContent=t('errFill');return}
  const btn=document.getElementById('signBtn');btn.disabled=true;
- const data={booking:B,days,price:P,unit:{slug:U.slug,owner_name:U.owner_name,price:U.price},lang:L,terms_url:location.origin+location.pathname,agreements:['A-rental-v2','B-agency-v2'],agent:'Aviel Abulafia 200893360'};
+ const data={booking:B,days,price:P,unit:{slug:U.slug,owner_name:U.owner_name,price:U.price,terms_he:U.terms_he||null,terms_en:U.terms_en||null},lang:L,terms_url:location.origin+location.pathname,agreements:['A-rental-v2','B-agency-v2'],agent:'Aviel Abulafia 200893360'};
  try{
   if(!sb)throw new Error('no client');
   const {error}=await sb.rpc('sign_rv_contract2',{p_ref:B.ref,p_booking:data,p_name:f.name.value.trim(),p_passport:f.passport.value.trim(),p_licence:f.licence.value.trim(),p_phone:f.phone.value.trim(),p_email:f.email.value.trim(),p_driver2:[f.d2name.value.trim(),f.d2passport.value.trim(),f.d2licence.value.trim()].filter(Boolean).join(' | '),p_signature:S1.cv.toDataURL('image/png'),p_signature_b:S2.cv.toDataURL('image/png'),p_agent:navigator.userAgent.slice(0,300)});
