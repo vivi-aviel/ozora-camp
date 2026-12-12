@@ -56,6 +56,26 @@ function prices(u: { unit: any; owner: Record<string, any> }, days: number, pl: 
 const isTest = (name: unknown) => String(name ?? "").trim().toUpperCase().startsWith("TEST");
 // ---- end shared block ----
 
+
+// Optional automatic translation of the owner's guest note to English (DeepL; secret DEEPL_API_KEY).
+async function toEnglish(text: string): Promise<string | null> {
+  const key = Deno.env.get("DEEPL_API_KEY") ?? "";
+  if (!key || !text) return null;
+  const host = key.endsWith(":fx") ? "https://api-free.deepl.com" : "https://api.deepl.com";
+  try {
+    const r = await fetch(`${host}/v2/translate`, {
+      method: "POST",
+      headers: { "Authorization": `DeepL-Auth-Key ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ text: [text], target_lang: "EN-GB" }),
+    });
+    if (!r.ok) { console.error("translate failed", r.status, await r.text()); return null; }
+    const j = await r.json();
+    const t = j?.translations?.[0];
+    if (!t?.text || t.detected_source_language === "EN") return null;   // already English
+    return String(t.text);
+  } catch (e) { console.error("translate error", e); return null; }
+}
+
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, apikey, authorization", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
@@ -80,7 +100,9 @@ Deno.serve(async (req) => {
 
   const approve = b.decision === "approve";
   const note = typeof b.note === "string" ? b.note.trim().slice(0, 1000) : "";            // private, only to Aviel
-  const guestNote = typeof b.guest_note === "string" ? b.guest_note.trim().slice(0, 1000) : ""; // to the guest (owner writes in English)
+  const guestNoteOrig = typeof b.guest_note === "string" ? b.guest_note.trim().slice(0, 1000) : ""; // what the owner wrote
+  const translated = await toEnglish(guestNoteOrig);
+  const guestNote = translated ?? guestNoteOrig;                                                       // what the guest gets (English)
   const status = approve ? "approved" : "declined";
   await db.from("rv_requests").update({ status, owner_note: [guestNote && `GUEST: ${guestNote}`, note && `PRIVATE: ${note}`].filter(Boolean).join("\n") || null, decided_at: new Date().toISOString() }).eq("id", id);
 
@@ -92,7 +114,7 @@ Deno.serve(async (req) => {
   if (approve) {
     subject = he ? `ההזמנה אושרה – חתימה על ההסכמים (#${row.ref})` : `Your booking is available – please sign (#${row.ref})`;
     content = he
-      ? [`שלום ${r.name},`, "", `הבקשה שלך אושרה: ${r.pd} עד ${r.rd}.`, "", "השלב הבא: לקרוא ולחתום על שני ההסכמים בקישור הזה:", link, "", "אחרי החתימה נשלח לך את פרטי התשלום. ההזמנה משוריינת רק אחרי שהתשלום מתקבל.", ...(guestNote ? ["", "הערה מבעל היחידה (באנגלית):", guestNote] : []), "", "Ozora Camp"].join("\n")
+      ? [`שלום ${r.name},`, "", `הבקשה שלך אושרה: ${r.pd} עד ${r.rd}.`, "", "השלב הבא: לקרוא ולחתום על שני ההסכמים בקישור הזה:", link, "", "אחרי החתימה נשלח לך את פרטי התשלום. ההזמנה משוריינת רק אחרי שהתשלום מתקבל.", ...(guestNote ? ["", "הערה מבעל היחידה:", guestNote] : []), "", "Ozora Camp"].join("\n")
       : [`Hello ${r.name},`, "", `Your request was approved: ${r.pd} to ${r.rd}.`, "", "Next step: read and sign both agreements here:", link, "", "After signing we will send you the payment details. The booking is reserved only once payment is received.", ...(guestNote ? ["", "Note from the owner:", guestNote] : []), "", "Ozora Camp"].join("\n");
   } else {
     subject = he ? `לא פנוי בתאריכים שביקשת (#${row.ref})` : `Not available for your dates (#${row.ref})`;
@@ -101,7 +123,7 @@ Deno.serve(async (req) => {
       : [`Hello ${r.name},`, "", `Unfortunately it is not available from ${r.pd} to ${r.rd}.`, "You can send a request for other dates or another unit on our website:", `${SITE}/`, "", "Ozora Camp"].join("\n");
   }
   const copy = [`Owner ${approve ? "APPROVED" : "DECLINED"} request #${row.ref} (${r.name}, ${r.pd} to ${r.rd})`, `Unit: ${u ? u.unitName("en") : r.type} – owner: ${u?.prov.name ?? "?"}`,
-    `Note to guest (sent): ${guestNote || "-"}`, `Private note to you: ${note || "-"}`, "", approve ? `Contract link sent to ${r.email}:\n${link}` : `Customer ${r.email} was told it is not available.`].join("\n");
+    `Note to guest (sent): ${guestNote || "-"}`, ...(translated ? [`Owner wrote (original): ${guestNoteOrig}`] : []), `Private note to you: ${note || "-"}`, "", approve ? `Contract link sent to ${r.email}:\n${link}` : `Customer ${r.email} was told it is not available.`].join("\n");
   try {
     await send(r.email, subject, content);
     await send(AVIEL, `Owner ${status}: #${row.ref} ${r.name}`, copy);
