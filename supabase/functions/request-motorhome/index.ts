@@ -47,6 +47,8 @@ Deno.serve(async (req) => {
   const token = rnd(32, "abcdefghijklmnopqrstuvwxyz0123456789");
   const { data: row, error } = await db.from("rv_requests").insert({ ref, token, data: r }).select("id").single();
   if (error || !row) { console.error("save failed", error); return new Response("save failed", { status: 500, headers: CORS }); }
+  const test = r.name.toUpperCase().startsWith("TEST");
+  const ownerTo = test ? AVIEL : OWNER, tag = test ? "[TEST → owner] " : "";
   const decide = `${SITE}/rv-decide.html?id=${row.id}&k=${token}`;
 
   const hu = [
@@ -72,7 +74,7 @@ Deno.serve(async (req) => {
 
   const mailer = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: GMAIL_USER, pass: GMAIL_PASS } });
   try {
-    await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: OWNER, subject: `Foglalási kérés #${ref}: ${r.pd} – ${r.rd}`, text: hu });
+    await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: ownerTo, subject: `${tag}Foglalási kérés #${ref}: ${r.pd} – ${r.rd}`, text: hu });
     await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: AVIEL, subject: `Motorhome request #${ref}: ${r.name} (${r.pd} to ${r.rd})`, text: en });
   } catch (e) {
     console.error("send failed", e);

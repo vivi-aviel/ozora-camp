@@ -29,6 +29,8 @@ Deno.serve(async (req) => {
   const oTot = oRent + OWNER_CLEAN_GAS + oDel;
   const fromAviel = oTot - later;          // what Aviel transfers to the owner (negative = owner owes Aviel)
   const commission = tot - oTot;
+  const test = String(record.signer_name ?? "").trim().toUpperCase().startsWith("TEST");
+  const ownerTo = test ? AVIEL : OWNER_EMAIL, tag = test ? "[TEST → owner] " : "";
 
   const hu = [
     `Aláírt szerződés – foglalás #${record.ref}`, "",
@@ -64,7 +66,7 @@ Deno.serve(async (req) => {
 
   const mailer = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: GMAIL_USER, pass: GMAIL_PASS } });
   try {
-    await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: OWNER_EMAIL, subject: `Aláírt szerződés #${record.ref} – Ozora Camp`, text: hu });
+    await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: ownerTo, subject: `${tag}Aláírt szerződés #${record.ref} – Ozora Camp`, text: hu });
     await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: AVIEL, subject: `Signed contract #${record.ref}: ${record.signer_name} – commission EUR ${commission}`, text: en });
   } catch (e) {
     console.error("mail failed", e);
