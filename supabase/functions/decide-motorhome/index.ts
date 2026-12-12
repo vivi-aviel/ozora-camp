@@ -79,9 +79,10 @@ Deno.serve(async (req) => {
   if (row.status !== "new") return json({ error: "done", status: row.status }, 409);
 
   const approve = b.decision === "approve";
-  const note = typeof b.note === "string" ? b.note.trim().slice(0, 1000) : "";
+  const note = typeof b.note === "string" ? b.note.trim().slice(0, 1000) : "";            // private, only to Aviel
+  const guestNote = typeof b.guest_note === "string" ? b.guest_note.trim().slice(0, 1000) : ""; // to the guest (owner writes in English)
   const status = approve ? "approved" : "declined";
-  await db.from("rv_requests").update({ status, owner_note: note || null, decided_at: new Date().toISOString() }).eq("id", id);
+  await db.from("rv_requests").update({ status, owner_note: [guestNote && `GUEST: ${guestNote}`, note && `PRIVATE: ${note}`].filter(Boolean).join("\n") || null, decided_at: new Date().toISOString() }).eq("id", id);
 
   const q = new URLSearchParams({ r: row.ref, t: r.type, pd: r.pd, rd: r.rd, pl: r.pl, rl: r.rl, n: String(r.ppl), nm: r.name });
   if (r.full) q.set("f", "1");
@@ -91,8 +92,8 @@ Deno.serve(async (req) => {
   if (approve) {
     subject = he ? `ההזמנה אושרה – חתימה על ההסכמים (#${row.ref})` : `Your booking is available – please sign (#${row.ref})`;
     content = he
-      ? [`שלום ${r.name},`, "", `הבקשה שלך אושרה: ${r.pd} עד ${r.rd}.`, "", "השלב הבא: לקרוא ולחתום על שני ההסכמים בקישור הזה:", link, "", "אחרי החתימה נשלח לך את פרטי התשלום. ההזמנה משוריינת רק אחרי שהתשלום מתקבל.", "", "Ozora Camp"].join("\n")
-      : [`Hello ${r.name},`, "", `Your request was approved: ${r.pd} to ${r.rd}.`, "", "Next step: read and sign both agreements here:", link, "", "After signing we will send you the payment details. The booking is reserved only once payment is received.", "", "Ozora Camp"].join("\n");
+      ? [`שלום ${r.name},`, "", `הבקשה שלך אושרה: ${r.pd} עד ${r.rd}.`, "", "השלב הבא: לקרוא ולחתום על שני ההסכמים בקישור הזה:", link, "", "אחרי החתימה נשלח לך את פרטי התשלום. ההזמנה משוריינת רק אחרי שהתשלום מתקבל.", ...(guestNote ? ["", "הערה מבעל היחידה (באנגלית):", guestNote] : []), "", "Ozora Camp"].join("\n")
+      : [`Hello ${r.name},`, "", `Your request was approved: ${r.pd} to ${r.rd}.`, "", "Next step: read and sign both agreements here:", link, "", "After signing we will send you the payment details. The booking is reserved only once payment is received.", ...(guestNote ? ["", "Note from the owner:", guestNote] : []), "", "Ozora Camp"].join("\n");
   } else {
     subject = he ? `לא פנוי בתאריכים שביקשת (#${row.ref})` : `Not available for your dates (#${row.ref})`;
     content = he
@@ -100,7 +101,7 @@ Deno.serve(async (req) => {
       : [`Hello ${r.name},`, "", `Unfortunately it is not available from ${r.pd} to ${r.rd}.`, "You can send a request for other dates or another unit on our website:", `${SITE}/`, "", "Ozora Camp"].join("\n");
   }
   const copy = [`Owner ${approve ? "APPROVED" : "DECLINED"} request #${row.ref} (${r.name}, ${r.pd} to ${r.rd})`, `Unit: ${u ? u.unitName("en") : r.type} – owner: ${u?.prov.name ?? "?"}`,
-    `Owner note: ${note || "-"}`, "", approve ? `Contract link sent to ${r.email}:\n${link}` : `Customer ${r.email} was told it is not available.`].join("\n");
+    `Note to guest (sent): ${guestNote || "-"}`, `Private note to you: ${note || "-"}`, "", approve ? `Contract link sent to ${r.email}:\n${link}` : `Customer ${r.email} was told it is not available.`].join("\n");
   try {
     await send(r.email, subject, content);
     await send(AVIEL, `Owner ${status}: #${row.ref} ${r.name}`, copy);
