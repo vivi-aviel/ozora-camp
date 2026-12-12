@@ -75,7 +75,7 @@ async function toEnglish(text: string): Promise<string | null> {
     const t = j?.translations?.[0];
     if (!t?.text || t.detected_source_language === "EN") return null;   // already English
     return String(t.text);
-  } catch (e) { console.error("translate error", e); return null; }
+  } catch (e) { console.error("translate error", String(e).slice(0, 120)); return null; }
 }
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, apikey, authorization", "Access-Control-Allow-Methods": "POST, OPTIONS" };
@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
   const translated = await toEnglish(guestNoteOrig);
   const guestNote = translated ?? guestNoteOrig;                                                       // what the guest gets (English)
   const status = approve ? "approved" : "declined";
-  await db.from("rv_requests").update({ status, owner_note: [guestNote && `GUEST: ${guestNote}`, note && `PRIVATE: ${note}`].filter(Boolean).join("\n") || null, decided_at: new Date().toISOString() }).eq("id", id);
+  await db.from("rv_requests").update({ status, owner_note: [guestNote && `GUEST: ${guestNote}`, translated && `ORIGINAL: ${guestNoteOrig}`, note && `PRIVATE: ${note}`].filter(Boolean).join("\n") || null, decided_at: new Date().toISOString() }).eq("id", id);
 
   const q = new URLSearchParams({ r: row.ref, t: r.type, pd: r.pd, rd: r.rd, pl: r.pl, rl: r.rl, n: String(r.ppl), nm: r.name });
   if (r.full) q.set("f", "1");
