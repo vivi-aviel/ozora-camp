@@ -11,7 +11,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Ozora Camp – ניהול</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --primary:#1E3A8A;--primary-2:#2D4FB0;--on-primary:#fff;
@@ -158,6 +158,78 @@ label.fl small{font-weight:400;color:var(--muted)}
 details summary{cursor:pointer;font-weight:600;color:var(--primary);min-height:36px;display:flex;align-items:center}
 textarea.in{min-height:80px}
 pre.rep{white-space:pre-wrap;background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:13px;font-family:inherit;max-height:300px;overflow:auto}
+
+/* ===== Bento theme ===== */
+:root{--primary:#0A0A0A;--primary-2:#262626;--on-primary:#fff;--accent:#0A0A0A;--lime:#D9F99D;--lilac:#C4B5FD;--peach:#FED7AA;
+  --bg:#F4F4F0;--card:#fff;--fg:#0A0A0A;--muted:#6B6B66;--muted-bg:#ECECE6;--border:#E6E4DD;--r:22px;--r-sm:16px;--shadow:none;
+  --ok:#15803D;--ok-bg:#DCFCE7}
+html,body{font-family:"Rubik","IBM Plex Sans Hebrew",system-ui,-apple-system,sans-serif}
+header.top{background:var(--bg);color:var(--fg);padding:14px 16px 6px;gap:6px}
+header.top{flex-wrap:wrap}
+header.top h1{font-size:30px;font-weight:800;letter-spacing:-1px;order:9;flex-basis:100%;margin-top:4px;line-height:1.15}
+header.top #seasonSel{margin-inline-end:auto}
+header.top select{background:#fff;border:0;color:var(--fg);border-radius:99px;padding:6px 10px;min-height:38px;font-weight:600;font-size:14px}
+.iconbtn{width:42px;height:42px;border-radius:50%;background:#fff}
+.iconbtn:hover{background:var(--muted-bg)}
+.dlg .hd .iconbtn{background:var(--muted-bg)}
+.sub{background:transparent;border:0;padding:2px 16px 4px}
+.chips{background:#fff}
+.chips button[aria-pressed=true]{background:var(--fg);color:#fff;box-shadow:none}
+main{padding:10px 14px 130px}
+.card{border:0;border-radius:var(--r);box-shadow:none;padding:16px}
+.card h3,h3{font-size:17px;font-weight:800;letter-spacing:-.3px}
+.kpi{border:0;border-radius:var(--r);box-shadow:none}
+.kpi .v{font-weight:800;letter-spacing:-.5px}
+.kpi.hero{background:var(--fg)}
+.bar{background:rgba(255,255,255,.18)}.bar>i{background:var(--lime)}
+.banner{border-radius:var(--r-sm);border:0!important}
+.btn{border-radius:99px;border:1.5px solid var(--fg);background:transparent;font-weight:700}
+.btn:hover{background:#fff}
+.btn.p,.btn.ok{background:var(--fg);border-color:var(--fg);color:#fff}
+.btn.p:hover,.btn.ok:hover{background:var(--primary-2)}
+.btn.bad{border-color:#FCA5A5;color:var(--bad)}
+.item{border:0;border-radius:var(--r);box-shadow:none;padding:14px 16px}
+button.item:hover{box-shadow:inset 0 0 0 1.5px var(--fg)}
+.money div{border-radius:12px}
+.tag{border-radius:99px;padding:3px 10px}
+.seg{background:#fff;border-radius:99px;padding:5px}
+.seg button{border-radius:99px}
+.seg button[aria-pressed=true]{background:var(--fg);color:#fff;box-shadow:none}
+.in{border:1.5px solid var(--border);border-radius:14px;background:#fff}
+.in:focus{border-color:var(--fg);box-shadow:0 0 0 3px var(--lime)}
+.dlg{border-radius:28px 28px 0 0;background:var(--bg)}
+.dlg .hd{background:var(--bg)}
+@media(min-width:720px){.dlg{border-radius:28px}}
+.board{border:0;border-radius:var(--r)}
+.act{border-bottom:1px solid var(--muted-bg);padding:12px 0}
+.act .n{border-radius:12px;min-width:34px;height:34px;background:var(--muted-bg);font-size:16px}
+.act .n.bad{background:var(--fg);color:#fff}.act .n.warn{background:var(--lilac);color:var(--fg)}.act .n.ok{background:var(--lime);color:var(--fg)}
+.act .x b{font-weight:700}
+.more{border-radius:var(--r)!important}
+.more a{border-bottom:1px solid var(--muted-bg)}
+.sres button{border:0;border-radius:16px}
+/* floating pill nav */
+nav.bottom{display:flex;justify-content:space-between;align-items:center;bottom:calc(12px + env(safe-area-inset-bottom));inset-inline:14px;background:var(--fg);border:0;border-radius:99px;padding:7px;max-width:520px;margin:0 auto}
+nav.bottom a{flex-direction:row;color:#fff;min-height:46px;min-width:46px;padding:0 12px;border-radius:99px;justify-content:center;gap:6px;font-size:14px;font-weight:700}
+nav.bottom a span:not(.badge){display:none}
+nav.bottom a[aria-current=page]{background:#fff;color:var(--fg);padding:0 16px}
+nav.bottom a[aria-current=page] span:not(.badge){display:inline}
+nav.bottom a[aria-current=page]::before{display:none}
+nav.bottom .badge{top:2px;inset-inline-end:2px;background:#F43F5E}
+.fab{bottom:calc(84px + env(safe-area-inset-bottom));border-radius:20px;background:var(--lime);color:var(--fg);box-shadow:none;border:2px solid var(--fg)}
+.toast{bottom:96px;border-radius:99px;background:var(--fg)}
+/* bento tiles */
+.bento{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin-bottom:12px}
+@media(min-width:720px){.bento{grid-template-columns:1.4fr 1fr 1fr 1fr}}
+.tile{border:0;border-radius:var(--r);background:#fff;color:var(--fg);padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;text-align:start;text-decoration:none;min-height:96px;width:100%;font:inherit;cursor:pointer}
+.tile .l{font-size:12.5px;font-weight:600;opacity:.7}
+.tile .v{font-size:30px;font-weight:800;letter-spacing:-1.2px;line-height:1.05}
+.tile .h{font-size:12px;font-weight:600}
+.tile.blk{background:var(--fg);color:#fff;grid-row:span 2;min-height:200px}
+.tile.blk .v{font-size:36px}.tile.blk .h{color:var(--lime)}
+.tile.lime{background:var(--lime)}.tile.lilac{background:var(--lilac)}.tile.peach{background:var(--peach)}
+.tile.sm .v{font-size:20px;letter-spacing:-.5px}
+.tile:hover{filter:brightness(.97)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -598,18 +670,16 @@ function vDash(app){
   const pct=profIls!=null&&target?Math.min(100,profIls/target*100):null;
   const pend=sBookings().filter(b=>b.status==='request').length;
   const occPct=tot.capNights?Math.round(tot.occNights/tot.capNights*100):null;
-  app.innerHTML=`${rateBanner(s)}${actionCenter()}
-  <div class="grid g2">
-    <button class="kpi hero" data-x="profit"><span class="l">${t('profit')} · ${t('accom')}</span><span class="v">${showMix(tot.profit,s)}</span>
-      <span class="h">${t('target')}: ${money(target,'ILS')}${pct!=null?` · <b class="num">${fmtNum(pct,0)}%</b> ${t('ofTarget')}`:''}</span>
-      <span class="bar" aria-hidden="true"><i style="width:${pct||0}%"></i></span></button>
-    <div class="grid g2">
-      <button class="kpi" data-x="rev"><span class="l">${t('revenue')}</span><span class="v">${showMix(tot.rev,s)}</span></button>
-      <button class="kpi" data-x="kat"><span class="l">${t('katBal')}</span><span class="v">${showMix({EUR:tot.katBal},s)}</span><span class="h">${t('katOwed')} ${money(tot.kat,'EUR')} · ${t('katPaid')} ${money(tot.paid,'EUR')}</span></button>
-      <button class="kpi" data-x="out"><span class="l">${t('outCust')}</span><span class="v">${showMix(tot.out,s)}</span></button>
-      <a class="kpi" href="#requests" style="text-decoration:none;color:inherit"><span class="l">${t('pending')}</span><span class="v num">${pend}</span><span class="h">${t('occupancy')}: ${occPct!=null?`<span class="num">${occPct}%</span> (${tot.occNights}/${tot.capNights})`:'—'}</span></a>
-    </div>
+  app.innerHTML=`${rateBanner(s)}
+  <div class="bento">
+    <button class="tile blk" data-x="profit"><span class="l">${t('profit')}</span><span><span class="v">${showMix(tot.profit,s)}</span>${pct!=null?`<span class="h" style="display:block;margin-top:4px"><span class="num">${fmtNum(pct,0)}%</span> ${t('ofTarget')} ↗</span>`:''}<span class="bar" aria-hidden="true"><i style="width:${pct||0}%"></i></span></span></button>
+    <a class="tile lime" href="#board"><span class="v num">${occPct!=null?occPct+'%':'—'}</span><span class="l">${t('occupancy')}</span></a>
+    <a class="tile lilac" href="#requests"><span class="v num">${pend+rvPend}</span><span class="l">${t('pending')}</span></a>
+    <button class="tile sm" data-x="rev"><span class="l">${t('revenue')}</span><span class="v">${showMix(tot.rev,s)}</span></button>
+    <button class="tile sm" data-x="out"><span class="l">${t('outCust')}</span><span class="v">${showMix(tot.out,s)}</span></button>
+    <button class="tile sm peach" data-x="kat" style="grid-column:1/-1;flex-direction:row;align-items:center;min-height:0"><span class="l" style="flex:1">${t('katBal')}<br><span style="font-weight:500">${t('katOwed')} ${money(tot.kat,'EUR')} · ${t('katPaid')} ${money(tot.paid,'EUR')}</span></span><span class="v">${showMix({EUR:tot.katBal},s)}</span></button>
   </div>
+  ${actionCenter()}
   <p class="small muted" style="margin:10px 2px">${icon('info').replace('class="i"','class="i" style="width:15px;height:15px;vertical-align:-3px"')} ${t('tapExplain')}</p>
   <div class="card sec"><h3>${t('byActivity')}</h3>
     <table><tbody>
