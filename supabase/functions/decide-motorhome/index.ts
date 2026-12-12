@@ -1,14 +1,11 @@
-// Owner's decision on a motorhome request (page rv-decide.html).
-// action "get": returns the request summary. action "decide": approve/decline with an optional note.
-// On approve: emails the customer the contract link to sign; on decline: emails the customer. Aviel gets a copy.
-// Secrets: GMAIL_APP_PASSWORD. Deploy with "Verify JWT" OFF.
+// Owner's decision page (rv-decide.html) backend.
+// action "get": request summary in the owner's language. action "decide": approve/decline with an optional note.
+// Approve: the customer gets the contract link. Decline: the customer is told. The owner's note goes only to Aviel.
+// Deploy with "Verify JWT" OFF.
 import nodemailer from "npm:nodemailer@6.9.16";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const GMAIL_USER = "ozora.camp1@gmail.com";
-const GMAIL_PASS = Deno.env.get("GMAIL_APP_PASSWORD") ?? "";
-const AVIEL = "avielabulafia@gmail.com";
-const SITE = "https://vivi-aviel.github.io/ozora-camp";
+// ---- shared block (same in request-motorhome, decide-motorhome, notify-contract) ----
 function serverKey(): string {
   try {
     const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
@@ -18,6 +15,46 @@ function serverKey(): string {
   return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 }
 const db = createClient(Deno.env.get("SUPABASE_URL")!, serverKey(), { auth: { persistSession: false } });
+const GMAIL_USER = "ozora.camp1@gmail.com";
+const GMAIL_PASS = Deno.env.get("GMAIL_APP_PASSWORD") ?? "";
+const AVIEL = "avielabulafia@gmail.com";
+const SITE = "https://vivi-aviel.github.io/ozora-camp";
+const mailer = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: GMAIL_USER, pass: GMAIL_PASS } });
+const send = (to: string, subject: string, text: string) => mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to, subject, text });
+type Lang = "hu" | "en" | "he";
+const PLACE: Record<Lang, Record<string, string>> = {
+  hu: { camp: "Ozora Camp (Simontornya)", bud: "Budapest", air: "Budapesti repülőtér" },
+  en: { camp: "Ozora Camp (Simontornya)", bud: "Budapest", air: "Budapest Airport" },
+  he: { camp: "המתחם של Ozora Camp (סימונטורניה)", bud: "בודפשט", air: "שדה התעופה של בודפשט" },
+};
+async function loadUnit(slug: string) {
+  if (!/^[a-z0-9-]{1,40}$/.test(slug)) return null;
+  const { data: unit, error } = await db.from("units").select("*").eq("slug", slug).maybeSingle();
+  if (error) console.error("unit load failed", error);
+  if (!unit) return null;
+  const { data: cost } = await db.from("unit_costs").select("owner_price").eq("slug", slug).maybeSingle();
+  const { data: prov } = await db.from("providers").select("*").eq("id", unit.provider_id).maybeSingle();
+  if (!prov) return null;
+  const lang: Lang = ["hu", "en", "he"].includes(prov.lang) ? prov.lang : "en";
+  const unitName = (l: Lang) => (l === "hu" ? unit.name_hu || unit.name_en : l === "he" ? unit.name_he : unit.name_en);
+  return { unit, owner: (cost?.owner_price ?? {}) as Record<string, any>, prov, lang, unitName };
+}
+// Customer price (public) and owner price (private) for a stay.
+function prices(u: { unit: any; owner: Record<string, any> }, days: number, pl: string, rl: string, full: boolean) {
+  const p = u.unit.price ?? {}, legs = p.legs ?? null;
+  const rent = days * (Number(p.day) || 0);
+  const del = legs ? (Number(legs[pl]) || 0) + (Number(legs[rl]) || 0) : 0;
+  const tot = rent + (Number(p.clean) || 0) + (Number(p.gas) || 0) + del;
+  const now = full ? tot : Math.round(tot / 2), later = tot - now;
+  const o = u.owner, olegs = o.legs ?? null;
+  const oRent = days * (Number(o.day) || 0), oFixed = Number(o.fixed) || 0;
+  const oDel = olegs ? (Number(olegs[pl]) || 0) + (Number(olegs[rl]) || 0) : 0;
+  const oTot = oRent + oFixed + oDel;
+  return { rent, del, tot, now, later, deposit: Number(p.deposit) || 0, oRent, oFixed, oDel, oTot, fromAviel: oTot - later, commission: tot - oTot };
+}
+const isTest = (name: unknown) => String(name ?? "").trim().toUpperCase().startsWith("TEST");
+// ---- end shared block ----
+
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, apikey, authorization", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
@@ -32,7 +69,10 @@ Deno.serve(async (req) => {
   if (rerr) console.error("load failed", rerr);
   if (!row || row.token !== token) return json({ error: "notfound" }, 404);
   const r = row.data;
-  const summary = { ref: row.ref, status: row.status, type: r.type, pd: r.pd, rd: r.rd, pl: r.pl, rl: r.rl, ppl: r.ppl, days: r.days, name: r.name };
+  const u = await loadUnit(r.type);
+  const ol: Lang = u?.lang ?? "en";
+  const summary = { ref: row.ref, status: row.status, lang: ol, unit: u ? u.unitName(ol) : r.type, pd: r.pd, rd: r.rd,
+    pl: PLACE[ol][r.pl] ?? "", rl: PLACE[ol][r.rl] ?? "", ppl: r.ppl, days: r.days, name: r.name };
   if (b.action === "get") return json(summary);
   if (b.action !== "decide") return json({ error: "bad" }, 400);
   if (row.status !== "new") return json({ error: "done", status: row.status }, 409);
@@ -48,22 +88,21 @@ Deno.serve(async (req) => {
   const he = r.lang === "he";
   let subject: string, content: string;
   if (approve) {
-    subject = he ? `הקרוואן פנוי – חתימה על ההסכמים (#${row.ref})` : `Your motorhome is available – please sign (#${row.ref})`;
+    subject = he ? `ההזמנה אושרה – חתימה על ההסכמים (#${row.ref})` : `Your booking is available – please sign (#${row.ref})`;
     content = he
-      ? [`שלום ${r.name},`, "", `בעל הקרוואן אישר את הבקשה שלך: ${r.pd} עד ${r.rd}.`, "", "השלב הבא: לקרוא ולחתום על שני ההסכמים בקישור הזה:", link, "", "אחרי החתימה נשלח לך את פרטי התשלום. הקרוואן משוריין רק אחרי שהתשלום מתקבל.", "", "Ozora Camp"].join("\n")
-      : [`Hello ${r.name},`, "", `The owner approved your request: ${r.pd} to ${r.rd}.`, "", "Next step: read and sign both agreements here:", link, "", "After signing we will send you the payment details. The motorhome is reserved only once payment is received.", "", "Ozora Camp"].join("\n");
+      ? [`שלום ${r.name},`, "", `הבקשה שלך אושרה: ${r.pd} עד ${r.rd}.`, "", "השלב הבא: לקרוא ולחתום על שני ההסכמים בקישור הזה:", link, "", "אחרי החתימה נשלח לך את פרטי התשלום. ההזמנה משוריינת רק אחרי שהתשלום מתקבל.", "", "Ozora Camp"].join("\n")
+      : [`Hello ${r.name},`, "", `Your request was approved: ${r.pd} to ${r.rd}.`, "", "Next step: read and sign both agreements here:", link, "", "After signing we will send you the payment details. The booking is reserved only once payment is received.", "", "Ozora Camp"].join("\n");
   } else {
-    subject = he ? `הקרוואן לא פנוי בתאריכים שביקשת (#${row.ref})` : `Motorhome not available for your dates (#${row.ref})`;
+    subject = he ? `לא פנוי בתאריכים שביקשת (#${row.ref})` : `Not available for your dates (#${row.ref})`;
     content = he
-      ? [`שלום ${r.name},`, "", `לצערנו הקרוואן לא פנוי בתאריכים ${r.pd} עד ${r.rd}.`, "אפשר לשלוח בקשה לתאריכים אחרים או לקרוואן השני באתר:", `${SITE}/motorhomes.html`, "", "Ozora Camp"].join("\n")
-      : [`Hello ${r.name},`, "", `Unfortunately the motorhome is not available from ${r.pd} to ${r.rd}.`, "You can send a request for other dates or the other motorhome on our website:", `${SITE}/motorhomes.html`, "", "Ozora Camp"].join("\n");
+      ? [`שלום ${r.name},`, "", `לצערנו זה לא פנוי בתאריכים ${r.pd} עד ${r.rd}.`, "אפשר לשלוח בקשה לתאריכים אחרים או ליחידה אחרת באתר:", `${SITE}/`, "", "Ozora Camp"].join("\n")
+      : [`Hello ${r.name},`, "", `Unfortunately it is not available from ${r.pd} to ${r.rd}.`, "You can send a request for other dates or another unit on our website:", `${SITE}/`, "", "Ozora Camp"].join("\n");
   }
-  const copy = [`Owner ${approve ? "APPROVED" : "DECLINED"} request #${row.ref} (${r.name}, ${r.pd} to ${r.rd}).`, `Owner note: ${note || "-"}`, "", approve ? `Contract link sent to ${r.email}:\n${link}` : `Customer ${r.email} was told it is not available.`].join("\n");
-
-  const mailer = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: GMAIL_USER, pass: GMAIL_PASS } });
+  const copy = [`Owner ${approve ? "APPROVED" : "DECLINED"} request #${row.ref} (${r.name}, ${r.pd} to ${r.rd})`, `Unit: ${u ? u.unitName("en") : r.type} – owner: ${u?.prov.name ?? "?"}`,
+    `Owner note: ${note || "-"}`, "", approve ? `Contract link sent to ${r.email}:\n${link}` : `Customer ${r.email} was told it is not available.`].join("\n");
   try {
-    await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: r.email, subject, text: content });
-    await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: AVIEL, subject: `Owner ${status}: #${row.ref} ${r.name}`, text: copy });
+    await send(r.email, subject, content);
+    await send(AVIEL, `Owner ${status}: #${row.ref} ${r.name}`, copy);
   } catch (e) {
     console.error("mail failed", e);
     await db.from("rv_requests").update({ status: "new", decided_at: null }).eq("id", id);

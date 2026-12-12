@@ -1,73 +1,112 @@
-// Sends an email to the motorhome owner when a customer signs a contract.
-// Secrets needed in Supabase: GMAIL_APP_PASSWORD, NOTIFY_SECRET.
+// Emails when a customer signs: the unit's owner gets only his own amounts (in his language);
+// Aviel gets customer price, owner amount and commission. Called by the rv_contracts trigger.
+// Secrets: GMAIL_APP_PASSWORD, NOTIFY_SECRET.
 import nodemailer from "npm:nodemailer@6.9.16";
+import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const NOTIFY_SECRET = Deno.env.get("NOTIFY_SECRET") ?? "";
+// ---- shared block (same in request-motorhome, decide-motorhome, notify-contract) ----
+function serverKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    const k = keys.default ?? Object.values(keys)[0];
+    if (typeof k === "string" && k) return k;
+  } catch { /* fall back */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+const db = createClient(Deno.env.get("SUPABASE_URL")!, serverKey(), { auth: { persistSession: false } });
 const GMAIL_USER = "ozora.camp1@gmail.com";
 const GMAIL_PASS = Deno.env.get("GMAIL_APP_PASSWORD") ?? "";
-const OWNER_EMAIL = "foglalas.lakoauto@gmail.com";
-
 const AVIEL = "avielabulafia@gmail.com";
-// Owner's own prices (from the signed owner contract) - never shown to customers.
-const OWNER_DAY = 200, OWNER_CLEAN_GAS = 200, OWNER_LEG: Record<string, number> = { camp: 100, bud: 200, air: 200 };
-const PLACE_HU: Record<string, string> = { camp: "Ozora Camp (Simontornya)", bud: "Budapest", air: "Budapesti repülőtér" };
-const PLACE_EN: Record<string, string> = { camp: "Ozora Camp (Simontornya)", bud: "Budapest", air: "Budapest Airport" };
-const TYPE_HU: Record<string, string> = { big: "Nagy lakóautó (6 fő)", small: "Kompakt lakóautó (3 fő)" };
-const TYPE_EN: Record<string, string> = { big: "Large motorhome (6)", small: "Compact motorhome (3)" };
+const SITE = "https://vivi-aviel.github.io/ozora-camp";
+const mailer = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: GMAIL_USER, pass: GMAIL_PASS } });
+const send = (to: string, subject: string, text: string) => mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to, subject, text });
+type Lang = "hu" | "en" | "he";
+const PLACE: Record<Lang, Record<string, string>> = {
+  hu: { camp: "Ozora Camp (Simontornya)", bud: "Budapest", air: "Budapesti repülőtér" },
+  en: { camp: "Ozora Camp (Simontornya)", bud: "Budapest", air: "Budapest Airport" },
+  he: { camp: "המתחם של Ozora Camp (סימונטורניה)", bud: "בודפשט", air: "שדה התעופה של בודפשט" },
+};
+async function loadUnit(slug: string) {
+  if (!/^[a-z0-9-]{1,40}$/.test(slug)) return null;
+  const { data: unit, error } = await db.from("units").select("*").eq("slug", slug).maybeSingle();
+  if (error) console.error("unit load failed", error);
+  if (!unit) return null;
+  const { data: cost } = await db.from("unit_costs").select("owner_price").eq("slug", slug).maybeSingle();
+  const { data: prov } = await db.from("providers").select("*").eq("id", unit.provider_id).maybeSingle();
+  if (!prov) return null;
+  const lang: Lang = ["hu", "en", "he"].includes(prov.lang) ? prov.lang : "en";
+  const unitName = (l: Lang) => (l === "hu" ? unit.name_hu || unit.name_en : l === "he" ? unit.name_he : unit.name_en);
+  return { unit, owner: (cost?.owner_price ?? {}) as Record<string, any>, prov, lang, unitName };
+}
+// Customer price (public) and owner price (private) for a stay.
+function prices(u: { unit: any; owner: Record<string, any> }, days: number, pl: string, rl: string, full: boolean) {
+  const p = u.unit.price ?? {}, legs = p.legs ?? null;
+  const rent = days * (Number(p.day) || 0);
+  const del = legs ? (Number(legs[pl]) || 0) + (Number(legs[rl]) || 0) : 0;
+  const tot = rent + (Number(p.clean) || 0) + (Number(p.gas) || 0) + del;
+  const now = full ? tot : Math.round(tot / 2), later = tot - now;
+  const o = u.owner, olegs = o.legs ?? null;
+  const oRent = days * (Number(o.day) || 0), oFixed = Number(o.fixed) || 0;
+  const oDel = olegs ? (Number(olegs[pl]) || 0) + (Number(olegs[rl]) || 0) : 0;
+  const oTot = oRent + oFixed + oDel;
+  return { rent, del, tot, now, later, deposit: Number(p.deposit) || 0, oRent, oFixed, oDel, oTot, fromAviel: oTot - later, commission: tot - oTot };
+}
+const isTest = (name: unknown) => String(name ?? "").trim().toUpperCase().startsWith("TEST");
+// ---- end shared block ----
+
+const NOTIFY_SECRET = Deno.env.get("NOTIFY_SECRET") ?? "";
+
+const OWNER_TXT: Record<Lang, (x: Record<string, string>) => [string, string]> = {
+  hu: (x) => [`Aláírt szerződés #${x.ref} – Ozora Camp`, [
+    `Aláírt szerződés – foglalás #${x.ref}`, "", `Egység: ${x.unit}`, `Átvétel: ${x.pd} – ${x.pl}`, `Visszaadás: ${x.rd} – ${x.rl}`, `Napok: ${x.days}`, `Személyek: ${x.ppl}`, "",
+    `Bérlő: ${x.name}`, `Második sofőr: ${x.d2}`, "", "A te összegeid:", `Bérleti díj: ${x.days} nap × ${x.oday} € = ${x.orent} €`,
+    ...(x.ofixed !== "0" ? [`Fix díjak (takarítás, gáz stb.): ${x.ofixed} €`] : []), ...(x.odel !== "0" ? [`Szállítás: ${x.odel} €`] : []), `Összesen neked: ${x.otot} €`, "",
+    `Átvételkor a bérlőtől készpénzben: ${x.later} €`, x.fromA, ...(x.dep !== "0" ? [`Kaució átvételkor (készpénz, visszajár): ${x.dep} €`] : []), "", "Köszönöm! Aviel – Ozora Camp"].join("\n")],
+  en: (x) => [`Signed contract #${x.ref} – Ozora Camp`, [
+    `Signed contract – booking #${x.ref}`, "", `Unit: ${x.unit}`, `Pickup / check-in: ${x.pd} – ${x.pl}`, `Return / check-out: ${x.rd} – ${x.rl}`, `Days: ${x.days}`, `People: ${x.ppl}`, "",
+    `Guest: ${x.name}`, `Second driver: ${x.d2}`, "", "Your amounts:", `Rent: ${x.days} days × €${x.oday} = €${x.orent}`,
+    ...(x.ofixed !== "0" ? [`Fixed fees (cleaning etc.): €${x.ofixed}`] : []), ...(x.odel !== "0" ? [`Delivery: €${x.odel}`] : []), `Total for you: €${x.otot}`, "",
+    `Cash from the guest at pickup / check-in: €${x.later}`, x.fromA, ...(x.dep !== "0" ? [`Deposit at pickup (cash, refundable): €${x.dep}`] : []), "", "Thank you! Aviel – Ozora Camp"].join("\n")],
+  he: (x) => [`חוזה נחתם #${x.ref} – Ozora Camp`, [
+    `חוזה נחתם – הזמנה #${x.ref}`, "", `יחידה: ${x.unit}`, `איסוף / כניסה: ${x.pd} – ${x.pl}`, `החזרה / יציאה: ${x.rd} – ${x.rl}`, `ימים: ${x.days}`, `אנשים: ${x.ppl}`, "",
+    `שם הלקוח: ${x.name}`, `נהג נוסף: ${x.d2}`, "", "הסכומים שלך:", `שכירות: ${x.days} ימים × €${x.oday} = €${x.orent}`,
+    ...(x.ofixed !== "0" ? [`תשלומים קבועים (ניקיון וכו'): €${x.ofixed}`] : []), ...(x.odel !== "0" ? [`משלוח: €${x.odel}`] : []), `סה"כ לך: €${x.otot}`, "",
+    `מזומן מהלקוח באיסוף / בכניסה: €${x.later}`, x.fromA, ...(x.dep !== "0" ? [`פיקדון באיסוף (מזומן, חוזר): €${x.dep}`] : []), "", "תודה! אביאל – Ozora Camp"].join("\n")],
+};
+const FROM_A: Record<Lang, (n: number) => string> = {
+  hu: (n) => (n >= 0 ? `Az Ozora Camp utal neked: ${n} €` : `Te utalsz az Ozora Campnek: ${-n} €`),
+  en: (n) => (n >= 0 ? `Ozora Camp transfers to you: €${n}` : `You transfer to Ozora Camp: €${-n}`),
+  he: (n) => (n >= 0 ? `Ozora Camp מעבירה לך: €${n}` : `אתה מעביר ל-Ozora Camp: €${-n}`),
+};
 
 Deno.serve(async (req) => {
-  if (!NOTIFY_SECRET || req.headers.get("x-notify-secret") !== NOTIFY_SECRET) {
-    return new Response("forbidden", { status: 403 });
-  }
+  if (!NOTIFY_SECRET || req.headers.get("x-notify-secret") !== NOTIFY_SECRET) return new Response("forbidden", { status: 403 });
   const { record } = await req.json();
   const data = record.booking ?? {};
   const b = data.booking ?? {};
-  const p = data.price ?? {};
   const days = Number(data.days) || Math.round((Date.parse(b.rd) - Date.parse(b.pd)) / 86400000) || 0;
-  const tot = Number(p.tot) || 0, now = Number(p.now) || 0, later = Number(p.later) || 0;
-  const oRent = days * OWNER_DAY, oDel = (OWNER_LEG[b.pl] ?? 0) + (OWNER_LEG[b.rl] ?? 0);
-  const oTot = oRent + OWNER_CLEAN_GAS + oDel;
-  const fromAviel = oTot - later;          // what Aviel transfers to the owner (negative = owner owes Aviel)
-  const commission = tot - oTot;
-  const test = String(record.signer_name ?? "").trim().toUpperCase().startsWith("TEST");
-  const ownerTo = test ? AVIEL : OWNER_EMAIL, tag = test ? "[TEST → owner] " : "";
-
-  const hu = [
-    `Aláírt szerződés – foglalás #${record.ref}`, "",
-    `Lakóautó: ${TYPE_HU[b.type] ?? b.type}`,
-    `Átvétel: ${b.pd} – ${PLACE_HU[b.pl] ?? b.pl}`,
-    `Visszaadás: ${b.rd} – ${PLACE_HU[b.rl] ?? b.rl}`,
-    `Napok: ${days}`, `Személyek: ${b.ppl ?? ""}`, "",
-    `Bérlő: ${record.signer_name}`,
-    `Második sofőr: ${record.driver2 ?? "-"}`, "",
-    "A te összegeid:",
-    `Bérleti díj: ${days} nap × ${OWNER_DAY} € = ${oRent} €`,
-    `Takarítás + gáz/WC: ${OWNER_CLEAN_GAS} €`,
-    `Szállítás: ${oDel} €`,
-    `Összesen neked: ${oTot} €`, "",
-    `Átvételkor a bérlőtől készpénzben: ${later} €`,
-    fromAviel >= 0 ? `Az Ozora Camp utal neked: ${fromAviel} €` : `Te utalsz az Ozora Campnek: ${-fromAviel} €`,
-    `Kaució átvételkor (készpénz, visszajár): 1500 €`, "",
-    "Köszönöm! Aviel – Ozora Camp",
-  ].join("\n");
-
+  const u = await loadUnit(String(b.type ?? ""));
+  if (!u) { console.error("unit not found", b.type); return new Response("unit not found", { status: 404 }); }
+  const P = prices(u, days, b.pl, b.rl, b.f === "1");
+  const ol = u.lang;
+  const [oSubj, oText] = OWNER_TXT[ol]({
+    ref: record.ref, unit: u.unitName(ol), pd: b.pd, rd: b.rd, pl: PLACE[ol][b.pl] ?? "-", rl: PLACE[ol][b.rl] ?? "-", days: String(days), ppl: String(b.ppl ?? ""),
+    name: record.signer_name, d2: record.driver2 ?? "-", oday: String(u.owner.day ?? 0), orent: String(P.oRent), ofixed: String(P.oFixed), odel: String(P.oDel),
+    otot: String(P.oTot), later: String(P.later), fromA: FROM_A[ol](P.fromAviel), dep: String(P.deposit),
+  });
   const en = [
-    `Signed contract #${record.ref}`, "",
-    `Motorhome: ${TYPE_EN[b.type] ?? b.type}`,
-    `Pickup: ${b.pd} at ${PLACE_EN[b.pl] ?? b.pl}`, `Return: ${b.rd} at ${PLACE_EN[b.rl] ?? b.rl}`,
-    `Days: ${days}`, `People: ${b.ppl ?? ""}`, "",
+    `Signed contract #${record.ref}`, "", `Unit: ${u.unitName("en")} (${u.unit.slug}) – owner: ${u.prov.name}`,
+    `Pickup: ${b.pd} at ${PLACE.en[b.pl] ?? "-"}`, `Return: ${b.rd} at ${PLACE.en[b.rl] ?? "-"}`, `Days: ${days}`, `People: ${b.ppl ?? ""}`, "",
     `Customer: ${record.signer_name}`, `Phone: ${record.phone}`, `Email: ${record.email ?? "-"}`, `Second driver: ${record.driver2 ?? "-"}`, "",
-    "CUSTOMER", `Total price: EUR ${tot}`, `Paid to you at booking: EUR ${now}`, `Balance in cash to owner at pickup: EUR ${later}`, "",
-    "OWNER", `Owner total: EUR ${oTot} (rent ${oRent} + cleaning/gas ${OWNER_CLEAN_GAS} + delivery ${oDel})`,
-    fromAviel >= 0 ? `You transfer to owner: EUR ${fromAviel}` : `Owner transfers to you: EUR ${-fromAviel}`, "",
-    `YOUR COMMISSION: EUR ${commission}`, "",
-    "The owner's email shows only his own amounts.",
+    "CUSTOMER", `Total price: EUR ${P.tot}`, `Paid to you at booking: EUR ${P.now}`, `Balance in cash to owner at pickup: EUR ${P.later}`, "",
+    "OWNER", `Owner total: EUR ${P.oTot} (rent ${P.oRent} + fixed ${P.oFixed} + delivery ${P.oDel})`,
+    P.fromAviel >= 0 ? `You transfer to owner: EUR ${P.fromAviel}` : `Owner transfers to you: EUR ${-P.fromAviel}`, "",
+    `YOUR COMMISSION: EUR ${P.commission}`, "", "The owner's email shows only his own amounts.",
   ].join("\n");
-
-  const mailer = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: GMAIL_USER, pass: GMAIL_PASS } });
+  const test = isTest(record.signer_name);
   try {
-    await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: ownerTo, subject: `${tag}Aláírt szerződés #${record.ref} – Ozora Camp`, text: hu });
-    await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: AVIEL, subject: `Signed contract #${record.ref}: ${record.signer_name} – commission EUR ${commission}`, text: en });
+    await send(test ? AVIEL : u.prov.email, (test ? "[TEST → owner] " : "") + oSubj, oText);
+    await send(AVIEL, `Signed contract #${record.ref}: ${record.signer_name} – commission EUR ${P.commission}`, en);
   } catch (e) {
     console.error("mail failed", e);
     return new Response("mail failed", { status: 500 });

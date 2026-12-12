@@ -48,29 +48,37 @@ button:disabled{opacity:.6}
 const URL_='https://agihjbqthsdcnandfxmm.supabase.co/functions/v1/decide-motorhome';
 const KEY='sb_publishable_ACfHU3z5UXEioXVqwsK4DQ_XGJyfDTx';
 const q=new URLSearchParams(location.search),id=q.get('id')||'',k=q.get('k')||'';
-const TYPE={big:'Nagy lakóautó (6 fő)',small:'Kompakt lakóautó (3 fő)'};
-const PLACE={camp:'Ozora Camp (Simontornya)',bud:'Budapest',air:'Budapesti repülőtér'};
+const T={
+ hu:{title:'Foglalási kérés',loading:'Betöltés…',unit:'Egység',pick:'Átvétel',ret:'Visszaadás',days:'Napok',ppl:'Személyek',guest:'Bérlő',note:'Megjegyzés (nem kötelező)',yes:'✔ Jóváhagyom – szabad',no:'✖ Nem szabad',
+  bad:'Ez a link nem érvényes.',err:'Hiba történt. Próbáld újra.',okY:'Köszönöm! A bérlő megkapta a szerződést aláírásra.',okN:'Rendben, a bérlőt értesítettük, hogy nem szabad.',doneY:'Ezt a kérést már jóváhagytad. Köszönöm!',doneN:'Ezt a kérést már elutasítottad.',again:'Erről a kérésről már döntöttél.',sure:'Biztos, hogy nem szabad?'},
+ en:{title:'Booking request',loading:'Loading…',unit:'Unit',pick:'Pickup / check-in',ret:'Return / check-out',days:'Days',ppl:'People',guest:'Guest',note:'Note (optional)',yes:'✔ Approve – available',no:'✖ Not available',
+  bad:'This link is not valid.',err:'Something went wrong. Please try again.',okY:'Thank you! The guest received the agreement to sign.',okN:'OK, the guest was told it is not available.',doneY:'You already approved this request. Thank you!',doneN:'You already declined this request.',again:'You already decided on this request.',sure:'Are you sure it is not available?'},
+ he:{title:'בקשת הזמנה',loading:'טוען…',unit:'יחידה',pick:'איסוף / כניסה',ret:'החזרה / יציאה',days:'ימים',ppl:'אנשים',guest:'שם הלקוח',note:'הערה (לא חובה)',yes:'✔ מאשר – פנוי',no:'✖ לא פנוי',
+  bad:'הקישור לא תקין.',err:'משהו השתבש. נסה שוב.',okY:'תודה! הלקוח קיבל את ההסכם לחתימה.',okN:'בסדר, הלקוח עודכן שזה לא פנוי.',doneY:'כבר אישרת את הבקשה הזאת. תודה!',doneN:'כבר דחית את הבקשה הזאת.',again:'כבר החלטת על הבקשה הזאת.',sure:'בטוח שזה לא פנוי?'}};
+let L='hu';const t=x=>T[L][x];
 const $=s=>document.getElementById(s);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const show=(t,ok)=>{const m=$('msg');m.textContent=t;m.className='msg '+(ok?'ok':'bad');m.hidden=false};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const show=(m,ok)=>{const e=$('msg');e.textContent=m;e.className='msg '+(ok?'ok':'bad');e.hidden=false};
+const setLang=l=>{L=T[l]?l:'en';document.documentElement.lang=L;document.documentElement.dir=L==='he'?'rtl':'ltr';
+ document.querySelector('h1').textContent=t('title');document.querySelector('label[for=note]').textContent=t('note');$('yes').textContent=t('yes');$('no').textContent=t('no')};
 const call=b=>fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify({id,k,...b})}).then(async r=>({status:r.status,body:await r.json().catch(()=>({}))}));
 call({action:'get'}).then(({status,body:d})=>{
-  if(status!==200){$('refLine').textContent='';show('Ez a link nem érvényes.');return}
-  $('refLine').textContent='#'+d.ref;
-  $('tbl').innerHTML=[['Lakóautó',TYPE[d.type]||d.type],['Átvétel',d.pd+' – '+(PLACE[d.pl]||d.pl)],['Visszaadás',d.rd+' – '+(PLACE[d.rl]||d.rl)],['Napok',d.days],['Személyek',d.ppl],['Bérlő',d.name]].map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
+  if(status!==200){$('refLine').textContent='';show(t('bad'));return}
+  setLang(d.lang);$('refLine').textContent='#'+d.ref;
+  $('tbl').innerHTML=[[t('unit'),d.unit],[t('pick'),d.pd+(d.pl?' – '+d.pl:'')],[t('ret'),d.rd+(d.rl?' – '+d.rl:'')],[t('days'),d.days],[t('ppl'),d.ppl],[t('guest'),d.name]].map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
   if(d.status==='new')$('form').hidden=false;
-  else show(d.status==='approved'?'Ezt a kérést már jóváhagytad. Köszönöm!':'Ezt a kérést már elutasítottad.',d.status==='approved');
-}).catch(()=>show('Hiba történt. Próbáld újra később.'));
+  else show(d.status==='approved'?t('doneY'):t('doneN'),d.status==='approved');
+}).catch(()=>show(t('err')));
 function decide(decision){
   $('yes').disabled=$('no').disabled=true;
-  call({action:'decide',decision,note:$('note').value}).then(({status,body})=>{
-    if(status===200){$('form').hidden=true;show(decision==='approve'?'Köszönöm! A bérlő megkapta a szerződést aláírásra.':'Rendben, a bérlőt értesítettük, hogy nem szabad.',decision==='approve');return}
-    if(status===409){$('form').hidden=true;show('Erről a kérésről már döntöttél.');return}
-    show('Hiba történt. Próbáld újra.');$('yes').disabled=$('no').disabled=false;
-  }).catch(()=>{show('Hiba történt. Próbáld újra.');$('yes').disabled=$('no').disabled=false});
+  call({action:'decide',decision,note:$('note').value}).then(({status})=>{
+    if(status===200){$('form').hidden=true;show(decision==='approve'?t('okY'):t('okN'),decision==='approve');return}
+    if(status===409){$('form').hidden=true;show(t('again'));return}
+    show(t('err'));$('yes').disabled=$('no').disabled=false;
+  }).catch(()=>{show(t('err'));$('yes').disabled=$('no').disabled=false});
 }
 $('yes').onclick=()=>decide('approve');
-$('no').onclick=()=>{if(confirm('Biztos, hogy nem szabad a lakóautó?'))decide('decline')};
+$('no').onclick=()=>{if(confirm(t('sure')))decide('decline')};
 })();
 </script>
 </body>
