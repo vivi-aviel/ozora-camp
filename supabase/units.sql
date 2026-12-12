@@ -40,7 +40,7 @@ grant select, insert, update, delete on public.providers, public.rentals, public
 grant select, insert, update, delete on public.providers, public.rentals, public.rental_costs to service_role;
 
 drop policy if exists rentals_public_read on public.rentals;
-create policy rentals_public_read on public.rentals for select to anon, authenticated using (active or public.is_admin());
+create policy rentals_public_read on public.rentals for select to anon, authenticated using (active);
 drop policy if exists rentals_admin on public.rentals;
 create policy rentals_admin on public.rentals for all to authenticated using (public.is_admin()) with check (public.is_admin());
 drop policy if exists providers_admin on public.providers;
