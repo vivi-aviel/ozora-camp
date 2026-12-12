@@ -130,6 +130,7 @@ input[type=date].in{-webkit-appearance:none;appearance:none;display:block}
 .stepper button{border:0;background:transparent;width:48px;height:48px;font-size:22px;font-weight:700;color:var(--forest)}
 .stepper button:disabled{opacity:.3;cursor:not-allowed}
 .stepper output{flex:1;text-align:center;font-weight:700;font-size:18px}
+.minnote{font-size:14px;color:#6E7B74;margin-top:-4px}.minwarn{background:#FFF4D6;color:#8A5A00;border-radius:10px;padding:10px 12px;font-weight:600;margin-bottom:8px}.minchk{background:#FFF4D6;border-radius:10px;padding:10px 12px}
 .quote{background:#fff;color:var(--ink);border-radius:16px;padding:16px;display:grid;gap:6px}
 .quote .ln{display:flex;justify-content:space-between;gap:10px;font-size:15px}
 .quote .ln span:first-child{color:var(--muted)}
@@ -419,6 +420,7 @@ html{scroll-padding-top:120px}
           <label class="fl"><span data-t="checkIn"></span><input class="in" type="date" name="in" required></label>
           <label class="fl"><span data-t="checkOut"></span><input class="in" type="date" name="out" required></label>
         </div>
+        <div class="full minnote" id="minNote"></div>
         <div><div class="fl" style="margin-bottom:6px"><span data-t="guests"></span></div>
           <div class="stepper"><button type="button" id="gMinus" aria-label="-">−</button><output id="gOut" aria-live="polite">2</output><button type="button" id="gPlus" aria-label="+">+</button></div></div>
         <div id="availBox" aria-live="polite"></div>
@@ -429,6 +431,7 @@ html{scroll-padding-top:120px}
         <label class="fl"><span data-t="note"></span><textarea class="in" name="note" maxlength="1000"></textarea></label>
         <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
         <div class="full visitors" role="note"><b data-t="visTitle"></b><p data-t="visText"></p></div>
+        <label class="chk full minchk" id="minChk" hidden><input type="checkbox" name="minAgree"><span id="minAgreeT"></span></label>
         <label class="chk full"><input type="checkbox" name="visitors" required><span data-t="visAgree"></span></label>
         <label class="chk full"><input type="checkbox" name="terms" required><span data-t="terms"></span></label>
         <div class="full" id="err" role="alert"></div>
@@ -504,7 +507,7 @@ terms:'קראתי ואני מסכים/ה: תשלום מלא מראש לאישו�
 visTitle:'⚠️ חשוב לקרוא: אורחים ומבקרים',visText:'אין אפשרות להזמין להתקלח או להיכנס למתחם קרובים כמו דוד, אח, אבא, אמא, סבתא, סבא, שכן, אחיין וכו׳. שמענו את כל התירוצים בעולם, ולכן זה עדכון מראש. מי שלא לקח חדר יצטרך לעזוב את המתחם, ומי שיזמין אותו לא יורשה לחזור.',visAgree:'קראתי והבנתי: רק מי שהזמין חדר נכנס למתחם.',eVisitors:'צריך לאשר את כלל האורחים והמבקרים.',
 send:'שליחת בקשה',sending:'שולח…',
 checking:'בודק זמינות…',availOk:'יש מקום בתאריכים האלה',availNo:'אין מקום מהסוג הזה בתאריכים האלה. נסו סוג אחר או תאריכים אחרים, או כתבו לנו בוואטסאפ.',availErr:'לא הצלחנו לבדוק זמינות כרגע. אפשר לשלוח בקשה בכל זאת.',
-qNights:'לילות',qCharged:'לילות לחיוב',qMin:'(מינימום {n})',qCalc:'{g} אנשים × {n} לילות × €{p}',qTotal:'סה״כ',
+qNights:'לילות',qCharged:'לילות לחיוב',qMin:'(מינימום {n})',minNote:'מינימום {n} לילות. אפשר להגיע לפחות לילות, אבל התשלום הוא תמיד על {n} לילות לפחות.',minWarn:'בחרתם {k} לילות – התשלום הוא על {n} לילות (המינימום).',minAgree:'הבנתי שהתשלום הוא על {n} לילות לפחות, גם אם אני נשאר/ת פחות.',eMin:'נא לאשר שהתשלום הוא על {n} לילות לפחות.',qCalc:'{g} אנשים × {n} לילות × €{p}',qTotal:'סה״כ',
 eDates:'בחרו תאריך עזיבה אחרי תאריך ההגעה.',ePast:'תאריך ההגעה עבר.',eName:'כתבו שם מלא.',ePhone:'כתבו מספר טלפון תקין.',eTerms:'צריך לאשר את התנאים.',eFull:'אין מקום מהסוג הזה בתאריכים שבחרתם.',eServer:'השליחה נכשלה. נסו שוב, או שלחו לנו וואטסאפ.',eBusy:'יש עומס כרגע. נסו שוב בעוד כמה דקות או כתבו לנו בוואטסאפ.',
 doneTitle:'הבקשה נשלחה!',doneText:'נחזור אליכם תוך 24 שעות עם אישור ופרטי תשלום. ההזמנה נסגרת רק אחרי התשלום.',waMe:'רוצים להזדרז? שלחו וואטסאפ',
 waText:'היי אביאל, שלחתי עכשיו בקשת הזמנה באתר Ozora Camp',
@@ -538,7 +541,7 @@ terms:'I have read and agree: full payment upfront confirms the booking, and the
 visTitle:'⚠️ Please read: guests and visitors',visText:"You may not invite relatives or anyone else – uncle, brother, father, mother, grandmother, grandfather, neighbour, nephew, etc. – to shower at or enter the site. We've heard every excuse in the world, so we're saying it in advance. Anyone without a booked room will have to leave the site, and whoever invited them will not be allowed back.",visAgree:'I have read and understood: only people who booked a room may enter the site.',eVisitors:'Please accept the guests and visitors rule.',
 send:'Send request',sending:'Sending…',
 checking:'Checking availability…',availOk:'Available for these dates',availNo:'This type is full for these dates. Try another type or dates, or message us on WhatsApp.',availErr:"Couldn't check availability right now. You can still send a request.",
-qNights:'Nights',qCharged:'Nights charged',qMin:'(minimum {n})',qCalc:'{g} people × {n} nights × €{p}',qTotal:'Total',
+qNights:'Nights',qCharged:'Nights charged',qMin:'(minimum {n})',minNote:'Minimum {n} nights. You can stay fewer nights, but you always pay for at least {n} nights.',minWarn:'You chose {k} nights – you pay for {n} nights (the minimum).',minAgree:'I understand I pay for at least {n} nights, even if I stay fewer.',eMin:'Please confirm that you pay for at least {n} nights.',qCalc:'{g} people × {n} nights × €{p}',qTotal:'Total',
 eDates:'Choose a departure date after arrival.',ePast:'Arrival date is in the past.',eName:'Please enter your full name.',ePhone:'Please enter a valid phone number.',eTerms:'Please accept the terms.',eFull:'This type is full for the dates you chose.',eServer:'Sending failed. Please try again or message us on WhatsApp.',eBusy:'We are busy right now. Please try again in a few minutes or message us on WhatsApp.',
 doneTitle:'Request sent!',doneText:"We'll get back to you within 24 hours with confirmation and payment details. The booking is final only after payment.",waMe:'In a hurry? Message us on WhatsApp',
 waText:'Hi Aviel, I just sent a booking request on the Ozora Camp website',
@@ -583,12 +586,14 @@ const nights=()=>{const a=pd(f.elements.in.value),b=pd(f.elements.out.value);ret
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function price(){return st.type==='caravan'?+INFO.priceCar:+INFO.priceRoom}
 function renderQuote(){
-  const q=document.getElementById('quote');const n=nights();
+  const q=document.getElementById('quote');const n=nights();const mN=+INFO.minNights||7;
+  const mn=document.getElementById('minNote');if(mn)mn.textContent=t('minNote',{n:mN});
+  const mc=document.getElementById('minChk');if(mc){mc.hidden=!(n&&n<mN);document.getElementById('minAgreeT').textContent=t('minAgree',{n:mN});if(mc.hidden)f.elements.minAgree.checked=false}
   if(!n){q.hidden=true;return}
   const minN=+INFO.minNights||7;const bill=Math.max(minN,n);const total=st.guests*bill*price();
   q.hidden=false;
   q.innerHTML=`<div class="ln"><span>${t('qNights')}</span><span class="num">${n}</span></div>
-  ${bill!==n?`<div class="ln"><span>${t('qCharged')}</span><span>${bill} ${t('qMin',{n:minN})}</span></div>`:''}
+  ${bill!==n?`<div class="minwarn">${esc(t('minWarn',{k:n,n:minN}))}</div><div class="ln"><span>${t('qCharged')}</span><span>${bill} ${t('qMin',{n:minN})}</span></div>`:''}
   <div class="ln"><span>${esc(t('qCalc',{g:st.guests,n:bill,p:price()}))}</span></div>
   <div class="ln"><span style="font-weight:700;color:var(--ink)">${t('qTotal')}</span><span class="tot num">€${total.toLocaleString('en-US')}</span></div>`;
 }
@@ -626,6 +631,7 @@ f.addEventListener('submit',async e=>{
   if(!nights())E.push(t('eDates'));else if(v('in')<today())E.push(t('ePast'));
   if(v('names').length<2)E.push(t('eName'));
   if(v('phone').replace(/\D/g,'').length<6)E.push(t('ePhone'));
+  const mN2=+INFO.minNights||7,nn=nights();if(nn&&nn<mN2&&!f.elements.minAgree.checked)E.push(t('eMin',{n:mN2}));
   if(!f.elements.visitors.checked)E.push(t('eVisitors'));
   if(!f.elements.terms.checked)E.push(t('eTerms'));
   if(st.free&&st.free!=='err'&&!(st.free[st.type]>0))E.push(t('eFull'));
@@ -634,7 +640,7 @@ f.addEventListener('submit',async e=>{
   const btn=document.getElementById('sendBtn');btn.disabled=true;btn.textContent=t('sending');
   try{
     if(!sb)throw new Error('no client');
-    const {error}=await sb.rpc('submit_request',{p_type:st.type,p_guests:st.guests,p_in:v('in'),p_out:v('out'),p_names:v('names'),p_phone:v('phone'),p_email:v('email')||null,p_note:v('note')||null,p_lang:lang});
+    const {error}=await sb.rpc('submit_request',{p_type:st.type,p_guests:st.guests,p_in:v('in'),p_out:v('out'),p_names:v('names'),p_phone:v('phone'),p_email:v('email')||null,p_note:([nights()&&nights()<(+INFO.minNights||7)?`[${nights()} nights requested – charged for ${+INFO.minNights||7} (minimum), guest confirmed]`:'',v('note')].filter(Boolean).join(' ')||null),p_lang:lang});
     if(error)throw error;
     showDone();
   }catch(x){const m=String(x&&x.message||'');err.innerHTML=`<div class="err">${esc(m.includes('busy')?t('eBusy'):t('eServer'))}</div>`}
