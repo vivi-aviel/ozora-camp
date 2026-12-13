@@ -120,6 +120,16 @@ Deno.serve(async (req) => {
   } else if (table === "room_guests" && op === "INSERT") {
     await send(await staffSubs(), () => ({ title: `👤 Új vendég · ${unitLabel(record.unit_id)}`, body: `${record.name || ""} · ${record.people || 1} fő · ${record.phone || ""}`, tag: "g" + record.id, url: "./staff.html" }));
     await send(await adminSubs(), () => ({ title: `👤 אורח חדש · ${unitHe(record.unit_id)}`, body: `${record.name || ""} · ${record.people || 1} · ${record.phone || ""}`, tag: "ag" + record.id, url: "./admin/rooms.html" }));
+  } else if (table === "community_messages" && op === "INSERT" && record.sos) {
+    // camp chat SOS: every other guest in the camp, Katalin and Aviel
+    const SOS_T: Record<string, string> = { he: "🆘 מישהו במתחם צריך עזרה", en: "🆘 Someone at the camp needs help", es: "🆘 Alguien en el camping necesita ayuda", hu: "🆘 Valaki segítséget kér" };
+    const { data: active } = await sb.from("room_stays").select("id").is("ended_at", null);
+    const ids = (active ?? []).map((x: any) => x.id).filter((id: string) => id !== record.stay_id);
+    const { data: gs, error } = ids.length ? await sb.from("push_subscriptions").select("*").eq("role", "guest").in("stay_id", ids) : { data: [], error: null };
+    console.log("[push] sos guest subs:", gs?.length ?? 0, error ? "DB ERROR " + JSON.stringify(error) : "");
+    await send(gs ?? [], (lang) => ({ title: SOS_T[lang] || SOS_T.en, body: `${record.name} · ${record.unit_id.startsWith("c") ? "🚐" : "🛏"} ${record.unit_id.replace(/\D/g, "")}: ${record.tr?.[lang] || record.body}`, urgent: true, tag: "sos" + record.id, url: "./room.html#camp" }));
+    await send(await staffSubs(), () => ({ title: `🆘 Segítséget kér · ${unitLabel(record.unit_id)}`, body: `${record.name}: ${record.tr?.hu || record.body}`, urgent: true, tag: "sos" + record.id, url: "./staff.html" }));
+    await send(await adminSubs(), () => ({ title: `🆘 מבקש עזרה · ${unitHe(record.unit_id)}`, body: `${record.name}: ${record.tr?.he || record.body}`, urgent: true, tag: "asos" + record.id, url: "./admin/rooms.html" }));
   } else if (table === "push_events" && op === "INSERT") {
     const o = record.payload || {};
     if (record.kind === "late") await send(await adminSubs(), () => ({ title: `⏱ קטלין עוד לא ראתה · ${unitHe(o.unit_id)}`, body: `${orderHe(o)} · מחכה 15 דק׳`, tag: "al" + o.id, url: "./admin/rooms.html" }));

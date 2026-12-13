@@ -133,6 +133,19 @@ button,.btn,.chip,.tile,.chatrow{transition:transform .09s ease,filter .12s ease
 :root{--card:#fff;color-scheme:light}
 .card,.tile,.m.them,.chip,.x,.qty button,.b-ghost,.compose .in,.em{background-color:var(--card)}
 main>*,.chatgrid>*,.cols>*{min-width:0}
+.steps i.now{animation:ocBlink 1.4s infinite}@keyframes ocBlink{50%{opacity:.4}}
+.stepl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:11px;color:var(--muted);margin-top:4px}.stepl .cur{color:var(--ink);font-weight:500}
+.tile.camp{grid-column:1/-1;min-height:auto;background:#E3ECF7;color:#1E3F6B;grid-template-columns:auto 1fr;align-items:center;column-gap:12px}.tile.camp .ic{grid-row:span 2;margin:0;background:#fff;font-size:20px}.tile.camp span:not(.ic):not(.cnt){color:#3D5A80}
+.tile .cnt,.cats .cnt{display:inline-block;min-width:18px;border-radius:9px;background:#1E3F6B;color:#fff;font-size:11px;text-align:center;padding:0 5px}
+.quick{display:flex;gap:8px;flex-wrap:wrap}.quick .chip{text-decoration:none;color:var(--ink);background:#fff}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.mi.mc{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0 0 10px;border:0;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px rgba(34,48,43,.06)}
+.mi.mc>:not(.mph){padding-inline:10px}.mi.mc .qty{justify-content:flex-end}.mi.mc .opts{margin-top:0;width:auto}
+.mph{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--sage-bg)}.mph.ph{display:flex;align-items:center;justify-content:center;font-size:34px}
+.chip.reo{border-style:dashed}
+.sos{background:var(--bad-bg);color:#8E1C13;border-radius:16px;padding:10px 12px;display:grid;gap:4px;margin:6px 0}.sos .o{font-size:12px;opacity:.75}
+.sosb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctag{display:inline-block;font-size:12px;border-radius:99px;padding:0 8px;background:var(--sage-bg);color:var(--sage)}.m.me .ctag{background:rgba(255,255,255,.2);color:#fff}
 .sk{border-radius:var(--r);background:linear-gradient(90deg,var(--card) 25%,var(--sage-bg) 50%,var(--card) 75%);background-size:300% 100%;animation:ocSk 1.2s ease-in-out infinite}
 @keyframes ocSk{from{background-position:100% 0}to{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
@@ -154,11 +167,11 @@ main>*,.chatgrid>*,.cols>*{min-width:0}
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/js/rooms-common.js?v=1796830000"></script>
+<script src="assets/js/rooms-common.js?v=1796840000"></script>
 <script>
 const {sb,esc,eur,huf,itemName,STATUS,KIND,ROOM_ITEMS,INTEREST,EMERG,translateAll}=OC;
 const T={
-he:{kOn:'🟢 קטלין זמינה עכשיו',kOff:'🟡 קטלין תחזור ב־{t}. אפשר להזמין ולכתוב, והיא תטפל כשתחזור. בחירום היא מקבלת התראה מיד.',dir:'rtl',fillJoin:'נא למלא שם וטלפון.',hi:'שלום {n} 👋',sub:'מה אפשר להביא לכם?',joinT:'ברוכים הבאים ל{room}',joinP:'כמה פרטים, ואתם בפנים. ככה קטלין ואביאל יודעים מי בחדר.',name:'שם',people:'כמה אנשים בחדר',phone:'טלפון (וואטסאפ)',lang:'שפה',enter:'כניסה',badRoom:'קוד QR לא תקין. סרקו שוב את הקוד שבחדר.',
+he:{nCamp:'המתחם',campT:'צ׳אט המתחם',campS:'כל האורחים · מתורגם',campP:'כולם כותבים בשפה שלהם, וכולם קוראים מתורגם. מספרי טלפון לא מוצגים.',campPriv:'🔒 קטלין ואביאל רואים את הצ׳אט ויכולים להסיר הודעות. ההודעות נמחקות אחרי שבוע.',campEmpty:'עוד שקט כאן. צריכים טרמפ או עזרה? כתבו לכולם.',campPh:'הודעה לכל המתחם…',tagRide:'🚗 טרמפ',tagStuck:'🆘 נתקעתי',tagFest:'🎪 לפסטיבל',tagGear:'🔦 צריך ציוד',sosT:'🆘 נתקעתי',sosHint:'הודעת „נתקעתי” שולחת התראה לכל המתחם.',help:'אני יכול/ה לעזור',helping:'{n} בדרך',youHelp:'סימנת שאת/ה בדרך',trFrom:'תורגם',reorder:'הזמנה חוזרת בלחיצה',st1:'נשלחה',st2:'קטלין ראתה',st3:'בהכנה',st4:'מוכן',tripT:'ההזמנה שלך בדרך',quickWifi:'📶 Wi‑Fi',quickFest:'🎪 לפסטיבל',quickEm:'🚨 חירום',byDay:'{n} הזמנות',kOn:'🟢 קטלין זמינה עכשיו',kOff:'🟡 קטלין תחזור ב־{t}. אפשר להזמין ולכתוב, והיא תטפל כשתחזור. בחירום היא מקבלת התראה מיד.',dir:'rtl',fillJoin:'נא למלא שם וטלפון.',hi:'שלום {n} 👋',sub:'מה אפשר להביא לכם?',joinT:'ברוכים הבאים ל{room}',joinP:'כמה פרטים, ואתם בפנים. ככה קטלין ואביאל יודעים מי בחדר.',name:'שם',people:'כמה אנשים בחדר',phone:'טלפון (וואטסאפ)',lang:'שפה',enter:'כניסה',badRoom:'קוד QR לא תקין. סרקו שוב את הקוד שבחדר.',
 nHome:'החדר שלי',nOrders:'הזמנות',nTab:'חשבון',nChat:'צ׳אט',nInfo:'מידע',
 tMenu:'אוכל ושתייה',tMenuS:'תפריט ומחירים',tLaundry:'כביסה',tLaundryS:'המחיר אחרי הכביסה',tRoom:'לחדר',tRoomS:'מגבות, נייר, ניקיון',tPre:'הזמנה מראש',tPreS:'למחר או לשעה מסוימת',tChat:'צ׳אט עם קטלין',tChatS:'מתורגם אוטומטית',tInfo:'מידע',tInfoS:'Wi‑Fi, הגעה, מידע שימושי',optP:'בחרו תוספות (לא חובה)',pushBtn:'הפעילו התראות',pushP:'קבלו עדכון מיד כשקטלין עונה או ההזמנה מוכנה.',pushOn:'ההתראות פעילות ✓',pushNo:'ההתראות חסומות בטלפון. אפשר לשנות בהגדרות.',forAll:'מזמינים לכל החדר? בחרו כמות לכל פריט, אחד יכול להזמין לכולם. אפשר לכתוב בהערה מה למי.',
 active:'בטיפול עכשיו',noActive:'אין הזמנות פתוחות',seen:'קטלין ראתה ✓',notSeen:'עוד לא נראה',
@@ -173,7 +186,7 @@ emT:'חירום',emP:'החזיקו את הכפתור לחוץ 2 שניות כד�
 sentOk:'נשלח ✓',offline:'לא נשלח – אין קליטה. נסו שוב כשיש קליטה.',err:'משהו השתבש, נסו שוב.',chooseItem:'בחרו לפחות פריט אחד.',
 iosT:'שמרו את האפליקציה במסך הבית',iosP:'כך תקבלו עדכונים ותיכנסו בלחיצה:',ios1:'ב־Safari לחצו על כפתור השיתוף ⬆︎ (בגרסאות חדשות: על ⋯ ואז "שיתוף")',ios2:'בחרו "הוסף למסך הבית"',ios3:'פתחו מהאייקון של Ozora Camp',howTo:'איך?',ios1c:'לחצו על כפתור השיתוף ⬆︎ בשורת הכתובת (למעלה מימין)',gotIt:'הבנתי',install:'התקנת האפליקציה',installP:'התקינו את האפליקציה למסך הבית.',inApp:'פתחו את הקישור בדפדפן (Safari / Chrome) כדי לשמור את האפליקציה.',
 removed:'החדר אופס או שהוסרתם. סרקו שוב את הקוד שבחדר.',staffSender:'קטלין',adminSender:'אביאל',sysSender:'Ozora Camp',unitRoom:'חדר',unitCaravan:'קרוואן'},
-en:{kOn:'🟢 Katalin is available now',kOff:'🟡 Katalin is back at {t}. You can still order and write – she will handle it when she is back. In an emergency she is alerted right away.',dir:'ltr',fillJoin:'Please fill in your name and phone.',hi:'Hi {n} 👋',sub:'What can we bring you?',joinT:'Welcome to {room}',joinP:'A few details and you are in. This way Katalin and Aviel know who is in the room.',name:'Name',people:'People in the room',phone:'Phone (WhatsApp)',lang:'Language',enter:'Enter',badRoom:'Invalid QR code. Please scan the code in your room again.',
+en:{nCamp:'Camp',campT:'Camp chat',campS:'All guests · translated',campP:'Everyone writes in their own language and reads it translated. Phone numbers are not shown.',campPriv:'🔒 Katalin and Aviel can see this chat and remove messages. Messages are deleted after a week.',campEmpty:'All quiet. Need a ride or a hand? Write to everyone.',campPh:'Message to the whole camp…',tagRide:'🚗 Ride',tagStuck:'🆘 I\'m stuck',tagFest:'🎪 To the festival',tagGear:'🔦 Need gear',sosT:'🆘 I\'m stuck',sosHint:'An „I\'m stuck” message alerts the whole camp.',help:'I can help',helping:'{n} on the way',youHelp:'You said you\'re on the way',trFrom:'translated',reorder:'Order again in one tap',st1:'Sent',st2:'Katalin saw it',st3:'Preparing',st4:'Ready',tripT:'Your order is on its way',quickWifi:'📶 Wi‑Fi',quickFest:'🎪 Festival',quickEm:'🚨 Emergency',byDay:'{n} orders',kOn:'🟢 Katalin is available now',kOff:'🟡 Katalin is back at {t}. You can still order and write – she will handle it when she is back. In an emergency she is alerted right away.',dir:'ltr',fillJoin:'Please fill in your name and phone.',hi:'Hi {n} 👋',sub:'What can we bring you?',joinT:'Welcome to {room}',joinP:'A few details and you are in. This way Katalin and Aviel know who is in the room.',name:'Name',people:'People in the room',phone:'Phone (WhatsApp)',lang:'Language',enter:'Enter',badRoom:'Invalid QR code. Please scan the code in your room again.',
 nHome:'My room',nOrders:'Orders',nTab:'Bill',nChat:'Chat',nInfo:'Info',
 tMenu:'Food & drinks',tMenuS:'Menu and prices',tLaundry:'Laundry',tLaundryS:'Priced after washing',tRoom:'For the room',tRoomS:'Towels, paper, cleaning',tPre:'Order ahead',tPreS:'For tomorrow or a set time',tChat:'Chat with Katalin',tChatS:'Auto-translated',tInfo:'Info',tInfoS:'Wi‑Fi, directions, useful info',optP:'Choose add-ons (optional)',pushBtn:'Turn on notifications',pushP:'Get an alert as soon as Katalin replies or your order is ready.',pushOn:'Notifications are on ✓',pushNo:'Notifications are blocked on this phone. You can change it in settings.',forAll:'Ordering for the whole room? Choose a quantity for each item – one person can order for everyone. Use the note to say what is for whom.',
 active:'In progress now',noActive:'No open orders',seen:'Katalin has seen it ✓',notSeen:'Not seen yet',
@@ -188,7 +201,7 @@ emT:'Emergency',emP:'Hold the button for 2 seconds to send.',emKey:'Lost key / l
 sentOk:'Sent ✓',offline:'Not sent – no signal. Try again when you have signal.',err:'Something went wrong, please try again.',chooseItem:'Choose at least one item.',
 iosT:'Add the app to your home screen',iosP:'To get updates and open it with one tap:',ios1:'In Safari tap the share button ⬆︎ (on newer iPhones: tap ⋯ then "Share")',ios2:'Choose "Add to Home Screen"',ios3:'Open it from the Ozora Camp icon',gotIt:'Got it',howTo:'How?',ios1c:'Tap the share button ⬆︎ in the address bar (top right)',install:'Install the app',installP:'Install the app on your home screen.',inApp:'Open this link in your browser (Safari / Chrome) to save the app.',
 removed:'The room was reset or you were removed. Please scan the code in your room again.',staffSender:'Katalin',adminSender:'Aviel',sysSender:'Ozora Camp',unitRoom:'Room',unitCaravan:'Caravan'},
-es:{kOn:'🟢 Katalin está disponible ahora',kOff:'🟡 Katalin vuelve a las {t}. Puedes pedir y escribir igual; lo atenderá al volver. En una emergencia recibe un aviso al momento.',dir:'ltr',fillJoin:'Escribe tu nombre y teléfono.',hi:'Hola {n} 👋',sub:'¿Qué te podemos traer?',joinT:'Bienvenidos a {room}',joinP:'Unos datos y listo. Así Katalin y Aviel saben quién está en la habitación.',name:'Nombre',people:'Personas en la habitación',phone:'Teléfono (WhatsApp)',lang:'Idioma',enter:'Entrar',badRoom:'Código QR no válido. Escanea de nuevo el código de tu habitación.',
+es:{nCamp:'Camping',campT:'Chat del camping',campS:'Todos los huéspedes · traducido',campP:'Cada uno escribe en su idioma y lo lee traducido. No se muestran números de teléfono.',campPriv:'🔒 Katalin y Aviel ven este chat y pueden borrar mensajes. Los mensajes se borran tras una semana.',campEmpty:'Todo tranquilo. ¿Necesitas que te lleven o ayuda? Escribe a todos.',campPh:'Mensaje para todo el camping…',tagRide:'🚗 Viaje',tagStuck:'🆘 Estoy atascado',tagFest:'🎪 Al festival',tagGear:'🔦 Necesito equipo',sosT:'🆘 Estoy atascado',sosHint:'Un mensaje „Estoy atascado” avisa a todo el camping.',help:'Puedo ayudar',helping:'{n} en camino',youHelp:'Dijiste que vas en camino',trFrom:'traducido',reorder:'Volver a pedir con un toque',st1:'Enviado',st2:'Katalin lo vio',st3:'Preparando',st4:'Listo',tripT:'Tu pedido está en camino',quickWifi:'📶 Wi‑Fi',quickFest:'🎪 Festival',quickEm:'🚨 Emergencia',byDay:'{n} pedidos',kOn:'🟢 Katalin está disponible ahora',kOff:'🟡 Katalin vuelve a las {t}. Puedes pedir y escribir igual; lo atenderá al volver. En una emergencia recibe un aviso al momento.',dir:'ltr',fillJoin:'Escribe tu nombre y teléfono.',hi:'Hola {n} 👋',sub:'¿Qué te podemos traer?',joinT:'Bienvenidos a {room}',joinP:'Unos datos y listo. Así Katalin y Aviel saben quién está en la habitación.',name:'Nombre',people:'Personas en la habitación',phone:'Teléfono (WhatsApp)',lang:'Idioma',enter:'Entrar',badRoom:'Código QR no válido. Escanea de nuevo el código de tu habitación.',
 nHome:'Mi habitación',nOrders:'Pedidos',nTab:'Cuenta',nChat:'Chat',nInfo:'Info',
 tMenu:'Comida y bebida',tMenuS:'Menú y precios',tLaundry:'Lavandería',tLaundryS:'Precio después del lavado',tRoom:'Para la habitación',tRoomS:'Toallas, papel, limpieza',tPre:'Pedir con antelación',tPreS:'Para mañana o una hora',tChat:'Chat con Katalin',tChatS:'Traducción automática',tInfo:'Info',tInfoS:'Wi‑Fi, cómo llegar, info útil',optP:'Elige extras (opcional)',pushBtn:'Activar avisos',pushP:'Recibe un aviso en cuanto Katalin responda o tu pedido esté listo.',pushOn:'Avisos activados ✓',pushNo:'Los avisos están bloqueados en este teléfono. Puedes cambiarlo en ajustes.',forAll:'¿Pides para toda la habitación? Elige la cantidad de cada producto: una persona puede pedir para todos. En la nota puedes indicar qué es para quién.',
 active:'En curso ahora',noActive:'No hay pedidos abiertos',seen:'Katalin lo ha visto ✓',notSeen:'Aún no visto',
@@ -214,7 +227,7 @@ let token=null,unit=null;try{token=localStorage.getItem(K_TOKEN);unit=localStora
 if(!token&&urlTok&&/^[0-9a-f-]{36}$/i.test(urlTok)&&urlUnit){token=urlTok;unit=urlUnit;try{localStorage.setItem(K_TOKEN,token);localStorage.setItem(K_UNIT,unit)}catch(e){}}
 if(!urlUnit&&unit)urlUnit=unit;
 const keepUrl=()=>{try{if(token&&unit)history.replaceState(null,'','room.html?r='+encodeURIComponent(unit)+'&t='+encodeURIComponent(token))}catch(e){}};
-let S=null,view='home',deferredInstall=null,timer=null,knownStatus={},knownMsgs=0;
+let S=null,view=(location.hash==='#camp'?'camp':'home'),C=null,campTag='',deferredInstall=null,timer=null,knownStatus={},knownMsgs=0;
 try{S=JSON.parse(localStorage.getItem(K_STATE)||'null')}catch(e){}
 const $=id=>document.getElementById(id);
 
@@ -299,6 +312,7 @@ async function load(){
     const d=await rpc('room_state',{p_token:token});
     if(!d||!d.ok){forget();toast(t('removed'),true);return}
     notifyChanges(d);S=d;try{localStorage.setItem(K_STATE,JSON.stringify(d))}catch(e){}
+    try{C=await rpc('community_list',{p_token:token})||[]}catch(e){}
     if(OC.pushOK()&&Notification.permission==='granted')OC.enablePush(pushSave).catch(()=>{});
     if(d.me&&d.me.lang&&d.me.lang!==L&&!localStorage.getItem(K_LANG)){L=d.me.lang;applyLang()}
   }catch(e){/* offline: keep cached state */}
@@ -315,7 +329,7 @@ function notifyChanges(d){
 function remember(d){knownStatus={};for(const o of (d&&d.orders)||[])knownStatus[o.id]=o.status;knownMsgs=((d&&d.messages)||[]).filter(m=>m.sender!=='guest').length}
 
 /* ---------------- render ---------------- */
-const NAV=[['home','nHome'],['orders','nOrders'],['tab','nTab'],['chat','nChat'],['info','nInfo']];
+const NAV=[['home','nHome'],['orders','nOrders'],['tab','nTab'],['chat','nChat'],['camp','nCamp'],['info','nInfo']];
 let holding=false,pendingDraw=false;
 function go(v){view=v;render();scrollTo({top:0});const a=$('app');a.classList.remove('enter');void a.offsetWidth;a.classList.add('enter');clearTimeout(go._t);go._t=setTimeout(()=>a.classList.remove('enter'),260)}
 function render(){
@@ -327,12 +341,12 @@ function render(){
   $('nav').hidden=false;
   const unread=(S.messages||[]).filter(m=>m.sender!=='guest').length>Number(localStorage.getItem('oc_seen_msgs')||0);
   setBadge(view==='chat'?0:(S.messages||[]).filter(m=>m.sender!=='guest'&&m.sender!=='system'&&m.read===false).length);
-  $('nav').innerHTML=NAV.map(([k,lab])=>`<button data-v="${k}" ${view===k?'aria-current="page"':''}>${esc(t(lab))}${k==='chat'&&unread&&view!=='chat'?'<span class="dot"></span>':''}</button>`).join('');
+  $('nav').innerHTML=NAV.map(([k,lab])=>`<button data-v="${k}" ${view===k?'aria-current="page"':''}>${esc(t(lab))}${k==='chat'&&unread&&view!=='chat'?'<span class="dot"></span>':''}${k==='camp'&&campUnread()&&view!=='camp'?'<span class="dot"></span>':''}</button>`).join('');
   $('nav').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
   const others=(S.guests||[]).filter(g=>g.id!==S.me.id).map(g=>g.name);
   $('eye').textContent=unitLabel(S.unit)+(others.length?' · '+[S.me.name,...others].join(', '):'');
-  $('hi').textContent=t('hi',{n:S.me.name});$('sub').textContent=t('sub');
-  OC.keepUI($('app'),()=>({home:vHome,orders:vOrders,tab:vTab,chat:vChat,info:vInfo})[view]());
+  $('hi').textContent=t('hi',{n:S.me.name});$('sub').textContent=t('sub')+(WX?' · '+WX:'');
+  OC.keepUI($('app'),()=>({home:vHome,orders:vOrders,tab:vTab,chat:vChat,camp:vCamp,info:vInfo})[view]());
 }
 const ICON={menu:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',laundry:'<rect x="3" y="2" width="18" height="20" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M7 6h.01M11 6h.01"/>',room:'<path d="M4 6h16M4 12h16M4 18h10"/>',pre:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'};
 const ic=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
@@ -344,7 +358,7 @@ function orderTitle(o){
   if(o.kind==='emergency')return '🚨 '+esc((EMERG[o.subtype]||EMERG.urgent)[L]);
   return esc(KIND[o.kind][L]);
 }
-const stepIdx={sent:1,in_progress:2,ready:3};
+const stepOf=o=>o.status==='ready'?4:o.status==='in_progress'?3:o.seen?2:1;
 function orderCard(o,withCancel){
   const st=STATUS[o.status][L];
   const age=(Date.now()-new Date(o.created_at).getTime())/1000;
@@ -355,7 +369,7 @@ function orderCard(o,withCancel){
   ${items}${o.note?`<div class="small" style="margin-top:4px">📝 ${esc(o.note)}</div>`:''}
   ${(o.kind==='menu'||o.kind==='laundry')&&(+o.eur>0||+o.huf>0)?`<div class="ln" style="border:0"><span>${esc(t('total'))}</span><span class="num">${eur(o.eur)} · ${huf(o.huf)}</span></div>`:''}
   ${o.edited?`<div class="small muted">${esc(t('edited',{o:eur(o.orig_eur)}))}</div>`:''}
-  ${['sent','in_progress','ready'].includes(o.status)&&o.kind!=='emergency'?`<div class="steps"><i class="${stepIdx[o.status]>=1?'on':''}"></i><i class="${stepIdx[o.status]>=2?'on':''}"></i><i class="${stepIdx[o.status]>=3?'on':''}"></i></div>`:''}
+  ${['sent','in_progress','ready'].includes(o.status)&&o.kind!=='emergency'?(()=>{const k=stepOf(o);return `<div class="steps">${[1,2,3,4].map(n=>`<i class="${n<k?'on':n===k?'on now':''}"></i>`).join('')}</div><div class="stepl">${[1,2,3,4].map(n=>`<span class="${n===k?'cur':''}">${esc(t('st'+n))}</span>`).join('')}</div>`})():''}
   ${canCancel?`<button class="btn b-ghost b-sm" style="margin-top:8px" data-cancel="${o.id}" data-born="${o.created_at}">${esc(t('cancelLeft',{s:Math.max(0,Math.ceil(120-age))+'s'}))}</button>`:''}</div>`;
 }
 function bindCancel(root){root.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const ok=await rpc('room_cancel',{p_token:token,p_order:b.dataset.cancel});toast(ok?t('cancelled'):t('cantCancel'),!ok);await load()}catch(e){toast(isOffline(e)?t('offline'):t('err'),true);b.disabled=false}})}
@@ -371,9 +385,13 @@ function vHome(){
     <button class="tile pre" data-a="pre"><span class="ic">${ic('pre')}</span><b>${esc(t('tPre'))}</b><span>${esc(t('tPreS'))}</span></button>
     <button class="tile" data-a="chat"><span class="ic">${ic('chat')}</span><b>${esc(t('tChat'))}</b><span>${esc(t('tChatS'))}</span></button>
     <button class="tile" data-a="info"><span class="ic">${ic('info')}</span><b>${esc(t('tInfo'))}</b><span>${esc(t('tInfoS'))}</span></button>
+    <button class="tile camp" data-a="camp"><span class="ic">👥</span><b>${esc(t('campT'))}${campUnread()?` <span class="cnt">${campUnread()}</span>`:''}</b><span>${esc(t('campS'))}</span></button>
   </div>
+  <div class="quick">${S.info&&S.info.wifi_pass?`<button class="chip" data-q="wifi">${esc(t('quickWifi'))}</button>`:''}<a class="chip" href="https://www.google.com/maps/search/?api=1&query=Ozora%20Gate" target="_blank" rel="noopener">${esc(t('quickFest'))}</a><button class="chip" data-q="em" style="color:var(--bad)">${esc(t('quickEm'))}</button></div>
   ${tabSummary(true)}
   ${emergencyBox()}`;
+  const qw=$('app').querySelector('[data-q=wifi]');if(qw)qw.onclick=async()=>{try{await navigator.clipboard.writeText(S.info.wifi_pass);toast(t('copied'))}catch(e){}};
+  const qe=$('app').querySelector('[data-q=em]');if(qe)qe.onclick=()=>{const e=$('app').querySelector('.em');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})};
   $('app').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='menu')menuSheet(false);else if(a==='pre')menuSheet(true);else if(a==='laundry')laundrySheet();else if(a==='room')roomSheet();else go(a)});
   bindCancel($('app'));bindEmergency();bindTab();
 }
@@ -387,13 +405,14 @@ function totals(){
   let pe=0,ph=0;const rate=+(S.info&&S.info.huf_per_eur)||400;for(const p of S.payments||[]){if(p.currency==='EUR'){pe+=+p.amount}else{ph+=+p.amount}}
   const paidEur=pe+ph/rate;const dueEur=Math.max(0,e-paidEur);return{e,h,pe,ph,dueEur,dueHuf:Math.round(dueEur*rate),rate}
 }
+function byDay(lines){const g={};for(const o of lines){const k=new Date(o.created_at).toDateString();(g[k]=g[k]||{d:o.created_at,n:0,e:0}).n++;g[k].e+=+o.eur||0}
+  return Object.values(g).sort((a,b)=>new Date(b.d)-new Date(a.d)).map(x=>`<div class="ln"><span>${esc(dayLabel(x.d))} · ${esc(t('byDay',{n:x.n}))}</span><span class="num">${eur(x.e)}</span></div>`).join('')}
 function tabSummary(compact){
   const x=totals();const ps=S.stay&&S.stay.pay_status;
   const lines=(S.orders||[]).filter(o=>!['cancelled','out_of_stock'].includes(o.status)&&(+o.eur>0||+o.huf>0));
   return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(t('tabT'))}</h2><span class="tag ${ps==='paid'?'st-ready':ps==='partial'?'st-in_progress':'st-sent'}">${esc(t('pay_'+(ps||'owing')))}</span></div>
   ${compact?'':`<p class="small muted" style="margin:4px 0 6px">${esc(t('tabP'))}</p>`}
-  ${(compact?lines.slice(0,4):lines).map(o=>`<div class="ln"><span>${o.kind==='menu'?(o.items||[]).filter(i=>!i.out).map(i=>esc(itemName(i,L))+esc(OC.optText(i,L))+' × '+i.qty).join(', '):orderTitle(o)}${compact?'':`<span class="small muted"> · ${esc(o.by||'')}</span>`}</span><span class="num">${eur(o.eur)}</span></div>`).join('')}
-  ${compact&&lines.length>4?`<div class="small muted">+${lines.length-4}</div>`:''}
+  ${compact?byDay(lines):''}${(compact?[]:lines).map(o=>`<div class="ln"><span>${o.kind==='menu'?(o.items||[]).filter(i=>!i.out).map(i=>esc(itemName(i,L))+esc(OC.optText(i,L))+' × '+i.qty).join(', '):orderTitle(o)}${compact?'':`<span class="small muted"> · ${esc(o.by||'')}</span>`}</span><span class="num">${eur(o.eur)}</span></div>`).join('')}
   ${(x.pe||x.ph)?`<div class="ln"><span>${esc(t('paid'))}</span><span class="num">−${x.pe?eur(x.pe):''}${x.pe&&x.ph?' + ':''}${x.ph?huf(x.ph):''}</span></div>`:''}
   <div class="ln" style="font-size:17px;border:0"><b style="font-weight:500">${esc(t('toPay'))}</b><span class="num" style="font-size:18px">${eur(x.dueEur)} · ${huf(x.dueHuf)}</span></div>
   ${S.stay&&S.stay.checkout_requested_at?`<div class="small" style="color:var(--ok)">${esc(t('checkoutSent'))}</div>`:`<button class="btn b-ghost" id="coBtn" style="margin-top:8px">${esc(t('checkout'))}</button>`}</div>`;
@@ -444,8 +463,10 @@ function menuSheet(pre){
   const cats=['food','drink','snack','extra'];const qty={};const opts={};
   const menu=S.menu||[];
   const optLabel=o=>o[L]||o.en||o.he||'';
+  const past=[];for(const o of S.orders||[]){if(o.kind!=='menu'||['cancelled','out_of_stock'].includes(o.status))continue;for(const i of o.items||[]){if(i.out||!i.id)continue;const m=menu.find(x=>x.id===i.id);if(m&&m.available&&!past.some(p=>p.id===i.id))past.push({id:i.id,qty:i.qty,opts:i.opts||[],m})}if(past.length>=3)break}
   const html=`${pre?`<p class="small muted" style="margin:0 0 6px">${esc(t('preP'))}</p>`:''}<p class="small" style="margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#E8EEE9;color:#2F4A3D">👥 ${esc(t('forAll'))}</p>
-  ${cats.map(c=>{const it=menu.filter(m=>m.category===c);if(!it.length)return'';return `<div class="card" style="margin-bottom:10px"><h3 style="margin-top:0">${esc(t('cat_'+c))}</h3>${it.map(m=>`<div class="mi ${m.available?'':'na'}"><div class="nm"><b>${esc(m[L]||m.en||m.he)}</b><span class="small muted num">${eur(m.eur)} · ${huf(m.huf)}</span>${m.available?'':` <span class="tag st-out_of_stock">${esc(t('out'))}</span>`}</div>${m.available?`<div class="qty"><button type="button" data-m="${m.id}" data-d="-1" aria-label="-">−</button><output id="q_${m.id}">0</output><button type="button" data-m="${m.id}" data-d="1" aria-label="+">+</button></div>`:''}${m.available&&(m.options||[]).length?`<div class="opts" id="ow_${m.id}" hidden><span class="small muted">${esc(t('optP'))}</span><div class="chips">${m.options.map(o=>`<button type="button" class="chip" aria-pressed="false" data-o="${m.id}" data-ok="${esc(o.key)}">${esc(optLabel(o))}${+o.eur?' +'+eur(o.eur):''}</button>`).join('')}</div></div>`:''}</div>`).join('')}</div>`}).join('')}
+  ${past.length?`<div class="small muted">${esc(t('reorder'))}</div><div class="qreq" style="margin:4px 0 12px">${past.map((p,n)=>`<button type="button" class="chip reo" data-re="${n}">↻ ${esc(p.m[L]||p.m.en||p.m.he)} × ${p.qty}</button>`).join('')}</div>`:''}
+  ${cats.map(c=>{const it=menu.filter(m=>m.category===c);if(!it.length)return'';return `<h3 style="margin:6px 0 8px">${esc(t('cat_'+c))}</h3><div class="mgrid">${it.map(m=>`<div class="mi mc ${m.available?'':'na'}">${m.photo?`<img class="mph" src="${esc(m.photo)}" alt="" loading="lazy">`:`<div class="mph ph">${c==='drink'?'🥤':c==='snack'?'🍪':c==='extra'?'➕':'🍽'}</div>`}<div class="nm"><b>${esc(m[L]||m.en||m.he)}</b><span class="small muted num">${eur(m.eur)} · ${huf(m.huf)}</span>${m.available?'':` <span class="tag st-out_of_stock">${esc(t('out'))}</span>`}</div>${m.available?`<div class="qty"><button type="button" data-m="${m.id}" data-d="-1" aria-label="-">−</button><output id="q_${m.id}">0</output><button type="button" data-m="${m.id}" data-d="1" aria-label="+">+</button></div>`:''}${m.available&&(m.options||[]).length?`<div class="opts" id="ow_${m.id}" hidden><span class="small muted">${esc(t('optP'))}</span><div class="chips">${m.options.map(o=>`<button type="button" class="chip" aria-pressed="false" data-o="${m.id}" data-ok="${esc(o.key)}">${esc(optLabel(o))}${+o.eur?' +'+eur(o.eur):''}</button>`).join('')}</div></div>`:''}</div>`).join('')}</div>`}).join('')}
   <div class="card">${whenPicker(pre)}<label class="field">${esc(t('note'))}<textarea class="in" name="note" maxlength="1000"></textarea></label></div>
   <div class="sum"><div class="ln" style="border:0"><b style="font-weight:500">${esc(t('total'))}</b><span class="num" id="mt">€0 · 0 Ft</span></div><button class="btn b-sage" id="ms">${esc(t('send'))}</button></div>`;
   sheet(pre?t('preT'):t('tMenu'),html,ov=>{
@@ -453,6 +474,7 @@ function menuSheet(pre){
     const unitOf=m=>{let e=m.eur,h=m.huf;for(const k of opts[m.id]||[]){const o=(m.options||[]).find(x=>x.key===k);if(o){e+=+o.eur||0;h+=+o.huf||0}}return{e,h}};
     const upd=()=>{let e=0,h=0;for(const id in qty){const m=menu.find(x=>x.id===id);if(m){const u=unitOf(m);e+=u.e*qty[id];h+=u.h*qty[id]}}ov.querySelector('#mt').textContent=`${eur(e)} · ${huf(h)}`};
     ov.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const id=b.dataset.m;qty[id]=Math.max(0,Math.min(50,(qty[id]||0)+(+b.dataset.d)));if(!qty[id]){delete qty[id];delete opts[id];ov.querySelectorAll(`[data-o="${id}"]`).forEach(c=>c.setAttribute('aria-pressed','false'))}ov.querySelector('#q_'+id).textContent=qty[id]||0;const w=ov.querySelector('#ow_'+id);if(w)w.hidden=!qty[id];upd()});
+    ov.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{const p=past[+b.dataset.re];qty[p.id]=Math.min(50,(qty[p.id]||0)+p.qty);opts[p.id]=p.opts.slice();ov.querySelector('#q_'+p.id).textContent=qty[p.id];const w=ov.querySelector('#ow_'+p.id);if(w){w.hidden=false;w.querySelectorAll('[data-o]').forEach(c=>c.setAttribute('aria-pressed',String(p.opts.includes(c.dataset.ok))))}b.setAttribute('aria-pressed','true');upd()});
     ov.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const id=b.dataset.o,k=b.dataset.ok;const set=opts[id]=opts[id]||[];const i=set.indexOf(k);if(i>=0)set.splice(i,1);else set.push(k);b.setAttribute('aria-pressed',String(i<0));upd()});
     ov.querySelector('#ms').onclick=async e=>{const items=Object.entries(qty).map(([id,q])=>({id,qty:q,opts:opts[id]||[]}));if(!items.length){toast(t('chooseItem'),true);return}
       e.target.disabled=true;const ok=await send('menu',items,pre?readWhen(ov)||readWhen(ov):readWhen(ov),ov.querySelector('[name=note]').value.trim(),null);if(!ok)e.target.disabled=false};
@@ -509,6 +531,36 @@ async function sendText(txt){
     const tr=await translateAll(txt,L,['hu','he','en','es']);
     try{await rpc('room_message',{p_token:token,p_body:txt,p_lang:L,p_tr:tr});pendingMsgs=pendingMsgs.filter(x=>x!==tmp);await load()}
     catch(x){pendingMsgs=pendingMsgs.filter(x2=>x2!==tmp);render();toast(isOffline(x)?t('offline'):t('err'),true);const f=$('cf');if(f&&!f.msg.value)f.msg.value=txt}
+}
+
+/* ---------------- camp chat (all guests) ---------------- */
+let WX='';
+(async function weather(){try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=46.75&longitude=18.55&current=temperature_2m,weather_code');const j=await r.json();const c=j.current;const w=c.weather_code;const ic=w===0?'☀️':w<=3?'⛅':w<=48?'🌫':w<=67?'🌧':w<=77?'❄️':w<=82?'🌦':'⛈';WX=`${ic} ${Math.round(c.temperature_2m)}°`;if(S&&$('sub'))$('sub').textContent=t('sub')+' · '+WX}catch(e){}setTimeout(weather,30*60e3)})();
+const campSeen=()=>{try{return localStorage.getItem('oc_camp_seen')||''}catch(e){return''}};
+function campUnread(){if(!C||!C.length)return 0;const s=campSeen();return C.filter(m=>!m.mine&&m.created_at>s).length}
+const TAGS=[['ride','tagRide'],['stuck','tagStuck'],['fest','tagFest'],['gear','tagGear']];
+function vCamp(){
+  const list=C||[];if(list.length){try{localStorage.setItem('oc_camp_seen',list[list.length-1].created_at)}catch(e){}}
+  let lastDay='';
+  const rows=list.map(m=>{let h='';const d=new Date(m.created_at).toDateString();if(d!==lastDay){h+=`<div class="day">${esc(dayLabel(m.created_at))}</div>`;lastDay=d}
+    const shown=m.lang===L?m.body:((m.tr&&m.tr[L])||m.body);const tag=TAGS.find(x=>x[0]===m.tag);
+    const helpers=m.helpers||[];const iHelp=helpers.some(x=>x.id===S.me.id);
+    const who=`${esc(m.name)} · ${m.unit&&m.unit[0]==='c'?'🚐':'🛏'} ${esc((m.unit||'').replace(/\D/g,''))}`;
+    if(m.sos)return h+`<div class="sos"><div class="small" style="font-weight:700">${esc(t('sosT'))} · ${who}</div><div>${esc(shown)}</div>${shown!==m.body?`<div class="o">${esc(t('trFrom'))}</div>`:''}<div class="sosb">${m.mine?'':iHelp?`<span class="small">${esc(t('youHelp'))}</span>`:`<button class="btn b-red b-sm" data-help="${m.id}">${esc(t('help'))}</button>`}${helpers.length?`<span class="small">${esc(t('helping',{n:helpers.length}))}: ${esc(helpers.map(x=>x.name).join(', '))}</span>`:''}<span class="small muted" style="margin-inline-start:auto">${ftime(m.created_at)}</span></div></div>`;
+    return h+`<div class="m ${m.mine?'me':'them'} gap">${m.mine?'':`<div class="who">${who}</div>`}${tag?`<span class="ctag">${esc(t(tag[1]))}</span> `:''}${esc(shown)}<div class="meta"><span>${ftime(m.created_at)}${shown!==m.body?' · '+esc(t('trFrom')):''}</span></div></div>`}).join('');
+  $('app').innerHTML=`<div class="card"><h2>👥 ${esc(t('campT'))}</h2><p class="small muted" style="margin:0 0 8px">${esc(t('campP'))}</p>
+  <div class="msgs" id="cmsgs">${list.length?rows:`<div class="empty">${esc(t('campEmpty'))}</div>`}</div>
+  <div class="qreq">${TAGS.map(([k,lab])=>`<button type="button" class="chip" data-tag="${k}" aria-pressed="${campTag===k}">${esc(t(lab))}</button>`).join('')}</div>
+  ${campTag==='stuck'?`<p class="small" style="color:var(--bad);margin:6px 0 0">${esc(t('sosHint'))}</p>`:''}
+  <form class="compose" id="ccf"><input class="in" name="msg" placeholder="${esc(t('campPh'))}" maxlength="1000" autocomplete="off" enterkeyhint="send"><button class="send" aria-label="${esc(t('send'))}">${SEND_IC}</button></form>
+  <p class="small muted" style="margin:8px 0 0">${esc(t('campPriv'))}</p></div>`;
+  const box=$('cmsgs');if(box&&!vCamp._s){box.scrollTop=box.scrollHeight;vCamp._s=1}
+  $('app').querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>{campTag=campTag===b.dataset.tag?'':b.dataset.tag;render()});
+  $('app').querySelectorAll('[data-help]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('community_help',{p_token:token,p_id:b.dataset.help});C=await rpc('community_list',{p_token:token})||C;render()}catch(e){toast(t('err'),true);b.disabled=false}});
+  $('ccf').addEventListener('submit',async e=>{e.preventDefault();const inp=e.target.msg;const txt=inp.value.trim();if(!txt)return;inp.value='';const tag=campTag;campTag='';
+    const tmp={id:'tmp',name:S.me.name,unit:S.unit&&S.unit.id,lang:L,body:txt,tr:{},tag,sos:tag==='stuck',helpers:[],mine:true,created_at:new Date().toISOString()};C=(C||[]).concat([tmp]);render();const bx=$('cmsgs');if(bx)bx.scrollTop=bx.scrollHeight;
+    try{const tr=await translateAll(txt,L,['he','en','es','hu']);await rpc('community_post',{p_token:token,p_body:txt,p_lang:L,p_tr:tr,p_tag:tag||null});C=await rpc('community_list',{p_token:token})||[];render();const b2=$('cmsgs');if(b2)b2.scrollTop=b2.scrollHeight}
+    catch(x){C=(C||[]).filter(m=>m!==tmp);render();toast(isOffline(x)?t('offline'):t('err'),true)}});
 }
 
 /* ---------------- info ---------------- */

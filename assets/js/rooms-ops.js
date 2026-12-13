@@ -100,16 +100,17 @@
   async function load() {
     const { data: stays } = await sb.from('room_stays').select('*').is('ended_at', null);
     const ids = (stays || []).map(s => s.id); const inIds = ids.length ? ids : ['00000000-0000-0000-0000-000000000000'];
-    const [g, o, m, p, mn, st, ks] = await Promise.all([
+    const [g, o, m, p, mn, st, ks, cm] = await Promise.all([
       sb.from('room_guests').select('*').in('stay_id', inIds).order('created_at'),
       sb.from('room_orders').select('*').in('stay_id', inIds).order('created_at', { ascending: false }),
       sb.from('room_messages').select('*').in('stay_id', inIds).order('created_at'),
       sb.from('room_payments').select('*').in('stay_id', inIds).order('created_at'),
       ADMIN ? sb.from('menu_items').select('*').order('category').order('sort').order('name_he') : sb.from('menu_items').select('*').eq('active', true).order('category').order('sort'),
       sb.from('app_settings').select('value').eq('key', 'room_info').maybeSingle(),
-      sb.from('app_settings').select('value').eq('key', 'katalin_status').maybeSingle()
+      sb.from('app_settings').select('value').eq('key', 'katalin_status').maybeSingle(),
+      sb.from('community_messages').select('*').eq('removed', false).order('created_at').limit(200)
     ]);
-    D = { stays: stays || [], guests: g.data || [], orders: o.data || [], messages: m.data || [], payments: p.data || [], menu: mn.data || [], info: (st.data && st.data.value) || {}, status: (ks && ks.data && ks.data.value) || null };
+    D = { stays: stays || [], guests: g.data || [], orders: o.data || [], messages: m.data || [], payments: p.data || [], menu: mn.data || [], info: (st.data && st.data.value) || {}, status: (ks && ks.data && ks.data.value) || null, camp: (cm && cm.data) || [] };
     alerts(); render();
   }
   let reloadT = null; const reload = () => { clearTimeout(reloadT); reloadT = setTimeout(load, 250); };
@@ -173,7 +174,7 @@
 
   /* ---------- render ---------- */
   function navItems() {
-    const n = [['orders', t('tOrders')], ['pre', t('tPre')], ['chat', t('tChat')], ['rooms', t('tRooms')], ['menu', t('tMenu')]];
+    const n = [['orders', t('tOrders')], ['pre', t('tPre')], ['chat', t('tChat')], ['camp', LG === 'he' ? 'צ׳אט המתחם' : 'Közös chat'], ['rooms', t('tRooms')], ['menu', t('tMenu')]];
     if (ADMIN) { n.unshift(['home', 'המתחם עכשיו']); n.push(['settings', t('tSettings')], ['qr', t('tQR')]); }
     return n;
   }
@@ -188,7 +189,7 @@
     let top = '';
     if (!soundOk && !(('Notification' in window) && Notification.permission === 'granted')) top += `<button class="banner" id="soundBtn" style="width:100%;border:0;text-align:start">${esc(t('soundOn'))}</button>`;
     top += statusBar() + emergencyBanner() + (ADMIN ? newGuestBanner() + (view === 'home' ? '' : lateBanner()) : '');
-    const views = { home: vHome, orders: vOrders, pre: vPre, chat: vChat, rooms: vRooms, menu: ADMIN ? vMenuAdmin : vMenu, settings: vSettings, qr: vQR };
+    const views = { camp: vCamp, home: vHome, orders: vOrders, pre: vPre, chat: vChat, rooms: vRooms, menu: ADMIN ? vMenuAdmin : vMenu, settings: vSettings, qr: vQR };
     OC.keepUI($('app'), () => { $('app').innerHTML = top + '<div id="v"></div>'; views[view]($('v')); });
     const sbn = $('soundBtn'); if (sbn) sbn.onclick = enableSound;
     const stb = $('stBtn'); if (stb) stb.onclick = () => available() ? awayModal() : setStatus(true, null);
@@ -501,6 +502,19 @@
     el.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => itemModal(D.menu.find(x => x.id === b.dataset.ed)));
     el.querySelectorAll('[data-av]').forEach(b => b.onclick = async () => { const m = D.menu.find(x => x.id === b.dataset.av); const v = !m.available; m.available = v; render(); try { await upd('menu_items', m.id, { available: v }); } catch (e) { } load(); });
   }
+  /* ---------- camp chat (guests to guests): read + remove ---------- */
+  function vCamp(el) {
+    const H = LG === 'he';
+    const rows = D.camp.slice().reverse().map(c => {
+      const tx = (c.tr && c.tr[LG]) || c.body, hl = c.helpers || [];
+      return `<div class="card" style="margin-bottom:8px;${c.sos ? 'border:2px solid var(--bad);' : ''}"><div class="small muted">${c.sos ? '🆘 ' : ''}${esc(c.name)} · ${esc(unitName(c.unit_id))} · ${fWhen(c.created_at)}</div>
+        <div style="margin:4px 0">${esc(tx)}</div>${tx !== c.body ? `<div class="small muted">${esc(c.body)}</div>` : ''}
+        ${hl.length ? `<div class="small">🤝 ${esc(hl.map(x => x.name).join(', '))}</div>` : ''}
+        <button class="btn b-ghost b-sm" data-crm="${c.id}" style="margin-top:6px">🗑 ${H ? 'הסר' : 'Törlés'}</button></div>`;
+    }).join('');
+    el.innerHTML = `<p class="small muted">${H ? 'צ׳אט פתוח בין האורחים. ההודעות נמחקות אחרי שבוע. רק „נתקעתי” שולח התראה.' : 'A vendégek közös chatje. Az üzenetek egy hét után törlődnek. Csak a „Elakadtam” küld értesítést.'}</p>${rows || `<div class="empty">${H ? 'אין הודעות' : 'Nincs üzenet'}</div>`}`;
+    el.querySelectorAll('[data-crm]').forEach(b => b.onclick = async () => { b.disabled = true; try { await upd('community_messages', b.dataset.crm, { removed: true }); D.camp = D.camp.filter(x => x.id !== b.dataset.crm); render(); } catch (e) { b.disabled = false; } });
+  }
   function itemModal(m) {
     m = m || { category: 'food', name_he: '', name_en: '', name_es: '', name_hu: '', price_eur: '', price_huf: '', available: true, active: true, sort: 0 };
     const rate = +D.info.huf_per_eur || 400;
@@ -511,12 +525,19 @@
       <div class="two"><label class="field">${esc(t('nameEn'))}<input class="in" name="name_en" dir="ltr" value="${esc(m.name_en)}"></label><label class="field">${esc(t('nameEs'))}<input class="in" name="name_es" dir="ltr" value="${esc(m.name_es)}"></label></div>
       <label class="field">${esc(t('nameHu'))}<input class="in" name="name_hu" dir="ltr" value="${esc(m.name_hu)}"></label>
       <div class="two"><label class="field">${esc(t('priceEur'))}<input class="in" name="price_eur" type="number" step="0.5" min="0" value="${esc(m.price_eur)}"></label><label class="field">${esc(t('priceHuf'))}<input class="in" name="price_huf" type="number" step="50" min="0" value="${esc(m.price_huf)}"></label></div>
+      <div class="field">📷 ${LG === 'he' ? 'תמונה' : 'Fotó'}<div style="display:flex;gap:10px;align-items:center;margin-top:6px"><img id="mph" src="${esc(m.photo_url || '')}" alt="" style="width:96px;height:72px;object-fit:cover;border-radius:12px;background:#eef1ec" ${m.photo_url ? '' : 'hidden'}><label class="btn b-ghost b-sm">${LG === 'he' ? 'בחירת תמונה' : 'Fotó választása'}<input type="file" accept="image/*" id="mphIn" hidden></label>${m.photo_url ? `<button type="button" class="btn b-ghost b-sm" id="mphDel">✕</button>` : ''}<span class="small muted" id="mphSt"></span></div></div>
       <h3>${esc(t('optT'))}</h3><p class="small muted" style="margin:0 0 6px">${esc(t('optHint'))}</p>
       <div id="optList">${(m.options || []).map(optRow).join('')}</div>
       <button type="button" class="btn b-ghost b-sm" id="addOpt" style="margin-top:6px">＋ ${esc(t('optAdd'))}</button>
       <label class="chk"><input type="checkbox" name="active" ${m.active ? 'checked' : ''}> ${esc(t('activeLbl'))}</label>
       <button class="btn b-sage" style="margin-top:12px">${esc(t('save'))}</button></form>`, ov => {
       const f = ov.querySelector('#imf');
+      let photo = m.photo_url || null;
+      const shrink = file => new Promise((res, rej) => { const img = new Image(); img.onload = () => { const k = Math.min(1, 800 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => b ? res(b) : rej(new Error('img')), 'image/jpeg', .82); URL.revokeObjectURL(img.src); }; img.onerror = rej; img.src = URL.createObjectURL(file); });
+      const pd = ov.querySelector('#mphDel'); if (pd) pd.onclick = () => { photo = null; ov.querySelector('#mph').hidden = true; pd.remove(); };
+      ov.querySelector('#mphIn').addEventListener('change', async e => { const file = e.target.files[0]; if (!file) return; const st = ov.querySelector('#mphSt'); st.textContent = '…';
+        try { const blob = await shrink(file); const path = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`; const { error } = await sb.storage.from('menu').upload(path, blob, { contentType: 'image/jpeg' }); if (error) throw error;
+          photo = sb.storage.from('menu').getPublicUrl(path).data.publicUrl; const im = ov.querySelector('#mph'); im.src = photo; im.hidden = false; st.textContent = ''; } catch (x) { st.textContent = ''; toast(t('err'), true); } e.target.value = ''; });
       ov.querySelector('#addOpt').onclick = () => ov.querySelector('#optList').insertAdjacentHTML('beforeend', optRow({}));
       ov.querySelector('#optList').addEventListener('click', e => { const b = e.target.closest('[data-odel]'); if (b) b.closest('.optrow').remove(); });
       f.price_eur.oninput = () => { if (f.price_eur.value !== '' && !m.id) f.price_huf.value = Math.round(+f.price_eur.value * rate / 50) * 50; };
@@ -525,6 +546,7 @@
         e.preventDefault();
         const row = { category: f.category.value, name_he: f.name_he.value.trim(), name_en: f.name_en.value.trim(), name_es: f.name_es.value.trim(), name_hu: f.name_hu.value.trim(), price_eur: +f.price_eur.value || 0, price_huf: Math.round(+f.price_huf.value || 0), active: f.active.checked };
         if (!row.name_he) return;
+        if (ADMIN) row.photo_url = photo;
         const prev = m.options || [];
         row.options = [];
         for (const r of f.querySelectorAll('.optrow')) {
@@ -585,7 +607,7 @@
     await load();
     try {
       const ch = sb.channel('ops');
-      ['room_orders', 'room_messages', 'room_guests', 'room_stays', 'room_payments', 'menu_items'].forEach(tb => ch.on('postgres_changes', { event: '*', schema: 'public', table: tb }, reload));
+      ['room_orders', 'room_messages', 'room_guests', 'room_stays', 'room_payments', 'menu_items', 'community_messages'].forEach(tb => ch.on('postgres_changes', { event: '*', schema: 'public', table: tb }, reload));
       ch.subscribe();
     } catch (e) { }
     if (OC.pushOK() && Notification.permission === 'granted') OC.enablePush(pushSaveStaff).catch(() => { });
