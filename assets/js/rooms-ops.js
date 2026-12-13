@@ -314,7 +314,7 @@
       ${i.em ? `<div class="alert"><b>🚨 ${esc(orderTitle(i.em))}</b><div class="small">${esc(ago(i.em.created_at))} · קטלין עוד לא אישרה</div></div>` : ''}
       ${i.open.length ? `<h3>בקשות פתוחות</h3>${i.open.map(o => orderCard(o) + (!o.seen_at ? `<button class="btn b-ghost b-sm nudge" data-nudge="${o.id}">🔔 תזכורת לקטלין</button>` : '')).join('')}` : ''}
       <h3>צ׳אט אחרון</h3>${msgs.length ? `<div class="msgs" style="max-height:none">${msgs.map(m => { const mine = m.sender !== 'guest'; return `<div class="m ${mine ? 'me' : 'them'}">${esc(mine ? m.body : ((m.tr && m.tr.he) || m.body))}<div class="meta">${mine ? (m.read_at ? '✓✓' : '✓') : ''} <span>${fTime(m.created_at)}</span></div></div>`; }).join('')}</div>` : '<p class="muted small">אין הודעות עדיין.</p>'}
-      <h3>חשבון</h3><div class="card" style="padding:12px 14px"><div class="ln"><span>סה״כ</span><span class="num">${eur(x.e)}</span></div><div class="ln"><span>שולם</span><span class="num">${eur(x.pe + x.ph / (+D.info.huf_per_eur || 400))}</span></div><div class="ln" style="border:0;font-size:17px"><b style="font-weight:500">לתשלום</b><span class="num">${eur(x.due)} · ${huf(x.dueHuf)}</span></div>
+      <h3>חשבון</h3><div class="card" style="padding:12px 14px">${billDetail(D.orders.filter(o => o.stay_id === i.s.id && !['cancelled', 'out_of_stock'].includes(o.status) && (+o.total_eur || +o.total_huf)))}<div class="ln"><span>סה״כ</span><span class="num">${eur(x.e)}</span></div><div class="ln"><span>שולם</span><span class="num">${eur(x.pe + x.ph / (+D.info.huf_per_eur || 400))}</span></div><div class="ln" style="border:0;font-size:17px"><b style="font-weight:500">לתשלום</b><span class="num">${eur(x.due)} · ${huf(x.dueHuf)}</span></div>
       ${i.s.checkout_requested_at ? `<div class="banner" style="margin-top:6px">🧾 ביקש צ׳ק־אאוט · ${fTime(i.s.checkout_requested_at)}</div>` : ''}</div>
       <div class="ln" style="margin-top:12px"><span>אורחים בחדר: ${i.gs.length} / ${(u === 'r8' ? 10 : 3) + (+i.s.extra_guests || 0)}</span><button class="btn b-ghost b-sm" id="rsSlot">➕ אישור אורח נוסף</button></div>
       <button class="btn b-ghost" id="rsReset" style="width:100%;margin-top:14px;color:var(--bad)">איפוס חדר (אחרי צ׳ק־אאוט)</button>`, ov => {
@@ -457,6 +457,19 @@
     el.querySelectorAll('[data-q]').forEach(b => b.onclick = () => sendMsg(t('quick')[+b.dataset.q]));
     const cf = $('cf'); if (cf) cf.addEventListener('submit', async e => { e.preventDefault(); const txt = cf.msg.value; cf.msg.value = ''; cf.msg.focus(); const ok = await sendMsg(txt); if (ok === false && $('cf') && !$('cf').msg.value) $('cf').msg.value = txt; });
   }
+  function billDetail(lines) {
+    if (!lines.length) return `<div class="small muted">—</div>`;
+    const ls = lines.slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at)); let day = '', h = ''; const per = {};
+    const dl = iso => new Date(iso).toLocaleDateString(LG === 'he' ? 'he-IL' : 'hu-HU', { weekday: 'long', day: 'numeric', month: 'numeric' });
+    for (const o of ls) {
+      const d = new Date(o.created_at).toDateString(); if (d !== day) { day = d; h += `<div class="small muted" style="font-weight:500;margin:10px 0 2px">${esc(dl(o.created_at))}</div>`; }
+      const who = (guestById(o.guest_id) || {}).name || '—'; per[who] = per[who] || { e: 0, h: 0 }; per[who].e += +o.total_eur || 0; per[who].h += +o.total_huf || 0;
+      h += `<div class="ln small"><span><b style="font-weight:500">${esc(who)}</b> · ${esc(orderTitle(o))} <span class="muted">${fTime(o.created_at)}</span>${o.edited_by_staff ? ` <span class="muted">(${esc(t('edited'))})</span>` : ''}</span><span class="num">${eur(o.total_eur)} · ${huf(o.total_huf)}</span></div>`;
+    }
+    const names = Object.keys(per);
+    if (names.length > 1) h += `<div class="small muted" style="font-weight:500;margin:10px 0 2px">${LG === 'he' ? 'לפי אורח' : 'Vendégenként'}</div>` + names.map(n => `<div class="ln small"><span>${esc(n)}</span><span class="num">${eur(per[n].e)} · ${huf(per[n].h)}</span></div>`).join('');
+    return h;
+  }
   function vRooms(el) {
     el.innerHTML = UNITS.map(u => {
       const s = D.stays.find(x => x.unit_id === u);
@@ -467,7 +480,7 @@
       return `<div class="card room"><div class="oh"><span class="rn">${esc(u.replace(/\D/g, ''))}</span><b style="flex:1;font-weight:500">${esc(unitName(u))}</b><span class="tag pay-${s.pay_status}">${esc(t('pay_' + s.pay_status))}</span></div>
         ${s.checkout_requested_at ? `<div class="banner" style="margin-top:8px">🧾 ${esc(t('checkoutReq'))} · ${fTime(s.checkout_requested_at)}</div>` : ''}
         <h3>${esc(t('guests'))}</h3>${gs.map(g => `<div class="ln"><span>${esc(g.name)} · ${g.people} · <a class="num" href="tel:${esc(g.phone.replace(/[^\d+]/g, ''))}">${esc(g.phone)}</a> · ${esc(g.lang)}</span>${ADMIN ? `<button class="btn b-ghost b-xs" data-gdel="${g.id}" data-n="${esc(g.name)}">✕</button>` : ''}</div>`).join('') || `<div class="small muted">—</div>`}
-        <h3>${esc(t('bill'))}</h3>${lines.map(o => `<div class="ln small"><span>${esc(orderTitle(o))} <span class="muted">· ${esc((guestById(o.guest_id) || {}).name || '')} · ${fTime(o.created_at)}</span>${o.edited_by_staff ? ` <span class="muted">(${esc(t('edited'))})</span>` : ''}</span><span class="num">${eur(o.total_eur)} · ${huf(o.total_huf)}</span></div>`).join('') || `<div class="small muted">—</div>`}
+        <h3>${esc(t('bill'))}</h3>${billDetail(lines)}
         ${pays.map(p => `<div class="ln small"><span>${esc(t('paidLbl'))} · ${esc(p.method || '')} · ${fTime(p.created_at)}</span><span class="num">−${p.currency === 'EUR' ? eur(p.amount) : huf(p.amount)}</span></div>`).join('')}
         <div class="ln" style="border:0;font-size:17px"><b style="font-weight:500">${esc(t('toPay'))}</b><span class="num">${eur(x.due)} · ${huf(x.dueHuf)}</span></div>
         <div class="chips">${['owing', 'partial', 'paid'].map(k => `<button class="chip" aria-pressed="${s.pay_status === k}" data-pay="${s.id}" data-k="${k}">${esc(t('pay_' + k))}</button>`).join('')}<button class="chip" data-addpay="${s.id}">＋ ${esc(t('addPay'))}</button></div>
