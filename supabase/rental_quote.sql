@@ -11,7 +11,7 @@ begin
   p := r.price; lg := p->'legs'; olg := c->'legs';
   v_rent := p_days * coalesce((p->>'day')::numeric, 0);
   v_del := case when jsonb_typeof(lg) = 'object' then coalesce((lg->>p_pl)::numeric, 0) + coalesce((lg->>p_rl)::numeric, 0) else 0 end;
-  v_tot := v_rent + coalesce((p->>'clean')::numeric, 0) + coalesce((p->>'gas')::numeric, 0) + v_del;
+  v_tot := v_rent + coalesce((p->>'clean')::numeric, 0) + coalesce((p->>'gas')::numeric, 0) + coalesce((p->>'fee')::numeric, 0) + v_del;
   v_otot := p_days * coalesce((c->>'day')::numeric, 0) + coalesce((c->>'fixed')::numeric, 0)
           + case when jsonb_typeof(olg) = 'object' then coalesce((olg->>p_pl)::numeric, 0) + coalesce((olg->>p_rl)::numeric, 0) else 0 end;
   v_now := v_tot;  -- full payment upfront (p_full kept for compatibility)

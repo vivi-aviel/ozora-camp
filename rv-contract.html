@@ -405,12 +405,12 @@ const SUPABASE_URL='https://agihjbqthsdcnandfxmm.supabase.co';
 const SUPABASE_KEY='sb_publishable_ACfHU3z5UXEioXVqwsK4DQ_XGJyfDTx';
 const PHONE='972526821668';
 const sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-const FALLBACK={big:{slug:'big',capacity:6,name_he:'קרוואן גדול (עד 6 אנשים)',name_en:'Large motorhome (up to 6 people)',owner_name:'Vidák József, Hungary',price:{day:360,clean:150,gas:50,legs:{camp:100,bud:200,air:200},deposit:1500}},small:{slug:'small',capacity:3,name_he:'קרוואן קומפקטי – Citroën Jumper (עד 3 אנשים)',name_en:'Compact motorhome – Citroën Jumper (up to 3 people)',owner_name:'Vidák József, Hungary',price:{day:360,clean:150,gas:50,legs:{camp:100,bud:200,air:200},deposit:1500}}};
+const FALLBACK={big:{slug:'big',capacity:6,name_he:'קרוואן גדול (עד 6 אנשים)',name_en:'Large motorhome (up to 6 people)',owner_name:'Vidák József, Hungary',price:{day:360,clean:150,gas:50,fee:50,legs:{camp:100,bud:200,air:200},deposit:1500}},small:{slug:'small',capacity:3,name_he:'קרוואן קומפקטי – Citroën Jumper (עד 3 אנשים)',name_en:'Compact motorhome – Citroën Jumper (up to 3 people)',owner_name:'Vidák József, Hungary',price:{day:360,clean:150,gas:50,fee:50,legs:{camp:100,bud:200,air:200},deposit:1500}}};
 let U=null,valid=false,P=null;
 const T={he:{invalid:'הקישור לחוזה לא תקין. בקשו קישור חדש בוואטסאפ.',title:'חוזה השכרת קרוואן',ref:'הזמנה מס׳',bookT:'פרטי ההזמנה',priceT:'מחיר ותשלום',
 rv:'קרוואן',big:'קרוואן גדול (עד 6 אנשים)',small:'קרוואן קומפקטי – Citroën Jumper (עד 3 אנשים)',pick:'איסוף',ret:'החזרה',days:'ימים',daysL:'מספר ימים',ppl:'מספר אנשים',renter:'שם המזמין',
 camp:'המתחם של Ozora Camp (סימונטורניה)',bud:'בודפשט',air:'שדה התעופה של בודפשט',
-rent:'שכירות',clean:'ניקיון',gas:'גז ושירותים',deliv:'איסוף והחזרה',tot:'סה״כ',now:'לתשלום עכשיו ל־Ozora Camp (אחרי החתימה)',later:'באיסוף, ישירות לבעל הקרוואן',dep:'פיקדון באיסוף לבעל הקרוואן (חוזר)',
+rent:'שכירות',fee:'דמי הזמנה',clean:'ניקיון',gas:'גז ושירותים',deliv:'איסוף והחזרה',tot:'סה״כ',now:'לתשלום עכשיו ל־Ozora Camp (אחרי החתימה)',later:'באיסוף, ישירות לבעל הקרוואן',dep:'פיקדון באיסוף לבעל הקרוואן (חוזר)',
 signT:'פרטים וחתימה',fName:'שם מלא (נהג ראשי)',fPass:'מספר דרכון',fLic:'מספר רישיון נהיגה',fPhone:'טלפון',fEmail:'מייל',fD2:'נהג נוסף (לא חובה)',fD2h:'שם מלא, דרכון ורישיון',
 cAge:'כל הנהגים בני 25 ומעלה, עם לפחות 5 שנות נהיגה.',cAgree:'קראתי את הסכם א׳ (השכרה מול בעל הקרוואן), הבנתי אותו ואני מסכים/ה לכל סעיפיו.',cAgree2:'קראתי את הסכם ב׳ (תיווך מול Ozora Camp), כולל ויתור על תביעות ותקרת אחריות, ואני מסכים/ה לכל סעיפיו.',fSig:'חתימה על הסכם א׳ (השכרה מול בעל הקרוואן)',fSig2:'חתימה על הסכם ב׳ (תיווך מול Ozora Camp)',sigHint:'חתמו עם האצבע או העכבר',sigClear:'ניקוי',signBtn:'שליחת החתימות',
 errFill:'נא למלא שם, דרכון, רישיון וטלפון, לסמן את כל התיבות ולחתום פעמיים.',errSave:'החתימה לא נשמרה. נסו שוב או כתבו לנו בוואטסאפ.',
@@ -418,7 +418,7 @@ doneT:'החוזה נחתם ✅',doneP:'שלחו לנו הודעה, ונשלח ל
 en:{invalid:'This contract link is not valid. Please ask us for a new link on WhatsApp.',title:'Motorhome rental contract',ref:'Booking no.',bookT:'Booking details',priceT:'Price and payment',
 rv:'Motorhome',big:'Large motorhome (up to 6 people)',small:'Compact motorhome – Citroën Jumper (up to 3 people)',pick:'Pickup',ret:'Return',days:'days',daysL:'Days',ppl:'People',renter:'Booked by',
 camp:'Ozora Camp site (Simontornya)',bud:'Budapest',air:'Budapest Airport',
-rent:'Rental',clean:'Cleaning',gas:'Gas & toilet service',deliv:'Pickup & return',tot:'Total',now:'Pay now to Ozora Camp (after signing)',later:'At pickup, directly to the owner',dep:'Deposit at pickup to the owner (refundable)',
+rent:'Rental',fee:'Booking fee',clean:'Cleaning',gas:'Gas & toilet service',deliv:'Pickup & return',tot:'Total',now:'Pay now to Ozora Camp (after signing)',later:'At pickup, directly to the owner',dep:'Deposit at pickup to the owner (refundable)',
 signT:'Details and signature',fName:'Full name (main driver)',fPass:'Passport number',fLic:'Driving licence number',fPhone:'Phone',fEmail:'Email',fD2:'Second driver (optional)',fD2h:'Full name, passport and licence',
 cAge:'All drivers are 25 or older, with at least 5 years of driving.',cAgree:'I have read Agreement A (rental with the owner), understand it and accept all its terms.',cAgree2:'I have read Agreement B (agency with Ozora Camp), including the waiver of claims and limit of liability, and accept all its terms.',fSig:'Signature for Agreement A (rental with the owner)',fSig2:'Signature for Agreement B (agency with Ozora Camp)',sigHint:'Sign with your finger or mouse',sigClear:'Clear',signBtn:'Submit signatures',
 errFill:'Please fill in name, passport, licence and phone, tick all boxes and sign twice.',errSave:'The signature was not saved. Try again or message us on WhatsApp.',
@@ -431,7 +431,7 @@ const pd=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return null;const [y,m,d]=s.s
 const days=(pd(B.rd)-pd(B.pd))/864e5;
 function compute(){const pr=U&&U.price;if(!pr)return;const legs=pr.legs||{};
  valid=/^[A-Za-z0-9]{4,16}$/.test(B.ref)&&days>0&&days<60&&(pr.legs?legs[B.pl]!=null&&legs[B.rl]!=null:true)&&B.ppl>0&&B.ppl<=(U.capacity||1);
- if(!valid)return;const rent=days*pr.day,del=pr.legs?legs[B.pl]+legs[B.rl]:0,tot=rent+(pr.clean||0)+(pr.gas||0)+del;P={rent,del,tot,now:tot,later:0}}
+ if(!valid)return;const rent=days*pr.day,del=pr.legs?legs[B.pl]+legs[B.rl]:0,tot=rent+(pr.clean||0)+(pr.gas||0)+(pr.fee||0)+del;P={rent,del,tot,now:tot,later:0}}
 const eur=n=>'<span class="num">€'+n.toLocaleString('en-US')+'</span>';
 const eurT=n=>'€'+Number(n).toLocaleString('en-US');
 const fd=s=>{const [y,m,d]=s.split('-');return `<span class="num">${d}.${m}.${y}</span>`};
@@ -445,7 +445,7 @@ function render(){
  const pr=U.price;document.querySelectorAll('.ownerName').forEach(e=>e.textContent=U.owner_name);document.querySelectorAll('.pClean').forEach(e=>e.textContent=eurT(pr.clean||0));document.querySelectorAll('.pGas').forEach(e=>e.textContent=eurT(pr.gas||0));document.querySelectorAll('.pDep').forEach(e=>e.textContent=eurT(pr.deposit||0));
  document.getElementById('refNo').textContent='#'+B.ref;
  document.getElementById('bookTbl').innerHTML=[[t('rv'),esc(L==='he'?U.name_he:U.name_en)],[t('pick'),fd(B.pd)+' · '+esc(t(B.pl))],[t('ret'),fd(B.rd)+' · '+esc(t(B.rl))],[t('daysL'),'<span class="num">'+days+'</span>'],[t('ppl'),'<span class="num">'+B.ppl+'</span>'],...(B.name?[[t('renter'),esc(B.name)]]:[])].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
- document.getElementById('priceTbl').innerHTML=`<tr><td>${t('rent')} · ${days} ${t('days')}</td><td>${eur(P.rent)}</td></tr>${pr.clean?`<tr><td>${t('clean')}</td><td>${eur(pr.clean)}</td></tr>`:''}${pr.gas?`<tr><td>${t('gas')}</td><td>${eur(pr.gas)}</td></tr>`:''}${pr.legs?`<tr><td>${t('deliv')}</td><td>${eur(P.del)}</td></tr>`:''}<tr class="sum"><td>${t('tot')}</td><td>${eur(P.tot)}</td></tr><tr class="hl"><td>${t('now')}</td><td>${eur(P.now)}</td></tr>${P.later?`<tr class="hl"><td>${t('later')}</td><td>${eur(P.later)}</td></tr>`:''}${pr.deposit?`<tr><td>${t('dep')}</td><td>${eur(pr.deposit)}</td></tr>`:''}`;
+ document.getElementById('priceTbl').innerHTML=`<tr><td>${t('rent')} · ${days} ${t('days')}</td><td>${eur(P.rent)}</td></tr>${pr.clean?`<tr><td>${t('clean')}</td><td>${eur(pr.clean)}</td></tr>`:''}${pr.gas?`<tr><td>${t('gas')}</td><td>${eur(pr.gas)}</td></tr>`:''}${pr.legs?`<tr><td>${t('deliv')}</td><td>${eur(P.del)}</td></tr>`:''}${pr.fee?`<tr><td>${t('fee')}</td><td>${eur(pr.fee)}</td></tr>`:''}<tr class="sum"><td>${t('tot')}</td><td>${eur(P.tot)}</td></tr><tr class="hl"><td>${t('now')}</td><td>${eur(P.now)}</td></tr>${P.later?`<tr class="hl"><td>${t('later')}</td><td>${eur(P.later)}</td></tr>`:''}${pr.deposit?`<tr><td>${t('dep')}</td><td>${eur(pr.deposit)}</td></tr>`:''}`;
  document.getElementById('doneWa').href=`https://wa.me/${PHONE}?text=`+encodeURIComponent(t('waMsg',{r:B.ref}));
 }
 document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{L=b.dataset.l;try{localStorage.setItem('lang',L)}catch(e){}render()}));

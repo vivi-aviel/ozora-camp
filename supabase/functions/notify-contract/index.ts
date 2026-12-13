@@ -43,7 +43,7 @@ function prices(u: { unit: any; owner: Record<string, any> }, days: number, pl: 
   const p = u.unit.price ?? {}, legs = p.legs ?? null;
   const rent = days * (Number(p.day) || 0);
   const del = legs ? (Number(legs[pl]) || 0) + (Number(legs[rl]) || 0) : 0;
-  const tot = rent + (Number(p.clean) || 0) + (Number(p.gas) || 0) + del;
+  const tot = rent + (Number(p.clean) || 0) + (Number(p.gas) || 0) + (Number(p.fee) || 0) + del;
   const o = u.owner, olegs = o.legs ?? null;
   const oRent = days * (Number(o.day) || 0), oFixed = Number(o.fixed) || 0;
   const oDel = olegs ? (Number(olegs[pl]) || 0) + (Number(olegs[rl]) || 0) : 0;
