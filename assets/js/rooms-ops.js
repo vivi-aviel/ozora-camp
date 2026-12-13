@@ -3,9 +3,10 @@
 (function () {
   const MODE = window.OPS_MODE || 'staff';
   const ADMIN = MODE === 'admin';
+  if (ADMIN) document.body.classList.add('adm');
   const LG = ADMIN ? 'he' : 'hu';
   const { sb, esc, eur, huf, itemName, STATUS, KIND, ROOM_ITEMS, INTEREST, EMERG, sysTr, translateAll, chime, siren, unlockAudio } = OC;
-  const UNITS = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'c1', 'c2'];
+  const UNITS = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'c1', 'c2'];
   const ESCALATE_MS = 3 * 60 * 1000;
 
   const T = {
@@ -48,7 +49,7 @@
   const $ = id => document.getElementById(id);
 
   let D = { stays: [], guests: [], orders: [], messages: [], payments: [], menu: [], info: {} };
-  const lateNotified = new Set(); let view = 'orders', chatStay = null, soundOk = false, wake = null, lastSeen = { orders: null, msgs: null, guests: null }, sirenTimer = null, booted = false;
+  const lateNotified = new Set(); let view = ADMIN ? 'home' : 'orders', chatStay = null, soundOk = false, wake = null, lastSeen = { orders: null, msgs: null, guests: null }, sirenTimer = null, booted = false;
 
   /* ---------- UI shell ---------- */
   function toast(m, err) { const el = $('toast'); el.textContent = m; el.className = 'toast' + (err ? ' err' : ''); el.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => el.hidden = true, 3200); }
@@ -59,6 +60,7 @@
   const closeModal = () => $('modal').innerHTML = '';
   /* keyboard shortcuts on a computer: 1–5 switch tabs, Esc closes a window, / jumps to the message box (never while typing) */
   document.addEventListener('keydown', e => {
+    if (ADMIN && (e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); palette(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '');
     if (e.key === 'Escape' && $('modal').innerHTML) { closeModal(); return; }
@@ -172,7 +174,7 @@
   /* ---------- render ---------- */
   function navItems() {
     const n = [['orders', t('tOrders')], ['pre', t('tPre')], ['chat', t('tChat')], ['rooms', t('tRooms')], ['menu', t('tMenu')]];
-    if (ADMIN) n.push(['settings', t('tSettings')], ['qr', t('tQR')]);
+    if (ADMIN) { n.unshift(['home', 'המתחם עכשיו']); n.push(['settings', t('tSettings')], ['qr', t('tQR')]); }
     return n;
   }
   function render() {
@@ -185,8 +187,8 @@
     $('sub').textContent = D.stays.length + ' / ' + UNITS.length + ' · ' + new Date().toLocaleDateString(LG === 'he' ? 'he-IL' : 'hu-HU', { weekday: 'long', day: 'numeric', month: 'long' });
     let top = '';
     if (!soundOk && !(('Notification' in window) && Notification.permission === 'granted')) top += `<button class="banner" id="soundBtn" style="width:100%;border:0;text-align:start">${esc(t('soundOn'))}</button>`;
-    top += statusBar() + emergencyBanner() + (ADMIN ? newGuestBanner() + lateBanner() : '');
-    const views = { orders: vOrders, pre: vPre, chat: vChat, rooms: vRooms, menu: ADMIN ? vMenuAdmin : vMenu, settings: vSettings, qr: vQR };
+    top += statusBar() + emergencyBanner() + (ADMIN ? newGuestBanner() + (view === 'home' ? '' : lateBanner()) : '');
+    const views = { home: vHome, orders: vOrders, pre: vPre, chat: vChat, rooms: vRooms, menu: ADMIN ? vMenuAdmin : vMenu, settings: vSettings, qr: vQR };
     OC.keepUI($('app'), () => { $('app').innerHTML = top + '<div id="v"></div>'; views[view]($('v')); });
     const sbn = $('soundBtn'); if (sbn) sbn.onclick = enableSound;
     const stb = $('stBtn'); if (stb) stb.onclick = () => available() ? awayModal() : setStatus(true, null);
@@ -198,7 +200,8 @@
   const fBack = iso => { const d = new Date(iso); return (d.toDateString() === new Date().toDateString() ? '' : d.toLocaleDateString(LG === 'he' ? 'he-IL' : 'hu-HU', { weekday: 'short' }) + ' ') + fTime(iso); };
   function statusBar() {
     const on = available();
-    return `<div class="status ${on ? 'on' : 'off'}"><span style="flex:1">${esc(on ? t('avOn') : t('avOff', { t: fBack(D.status.back_at) }))}</span>${ADMIN ? '' : `<button class="btn b-ghost b-sm" id="stBtn">${esc(on ? t('setOff') : t('setOn'))}</button>`}</div>`;
+    const last = ADMIN ? lastKatalin() : null;
+    return `<div class="status ${on ? 'on' : 'off'}"><span style="flex:1">${esc(on ? t('avOn') : t('avOff', { t: fBack(D.status.back_at) }))}${last ? ` <span style="opacity:.8">· הגיבה לאחרונה ${esc(ago(last))}</span>` : ''}</span>${ADMIN ? '' : `<button class="btn b-ghost b-sm" id="stBtn">${esc(on ? t('setOff') : t('setOn'))}</button>`}</div>`;
   }
   async function setStatus(av, backAt) {
     D.status = { available: av, back_at: backAt }; closeModal(); render();
@@ -236,6 +239,102 @@
   function bindNewGuest() {
     document.querySelectorAll('[data-gok]').forEach(b => b.onclick = async () => { await upd('room_guests', b.dataset.gok, { seen_by_admin: true }); load(); });
     document.querySelectorAll('[data-gdel]').forEach(b => b.onclick = async () => { if (!await ask(t('removeQ', { n: b.dataset.n }), t('removeGuest'))) return; await upd('room_guests', b.dataset.gdel, { removed: true, seen_by_admin: true }); load(); });
+  }
+
+  /* ================= Aviel: "the camp now" home, room panel, search ================= */
+  const ago = iso => { const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000)); return m < 1 ? 'עכשיו' : m < 60 ? `לפני ${m} דק׳` : m < 1440 ? `לפני ${Math.round(m / 60)} שע׳` : `לפני ${Math.round(m / 1440)} ימים`; };
+  function lastKatalin() {
+    let t0 = 0;
+    for (const m of D.messages) if (m.sender === 'staff') t0 = Math.max(t0, +new Date(m.created_at));
+    for (const o of D.orders) { if (o.seen_at) t0 = Math.max(t0, +new Date(o.seen_at)); if (o.updated_at && o.status !== 'sent') t0 = Math.max(t0, +new Date(o.updated_at)); }
+    return t0 ? new Date(t0).toISOString() : null;
+  }
+  const isOpenReq = o => ['sent', 'in_progress'].includes(o.status) && o.kind !== 'emergency' && !(o.scheduled_for && new Date(o.scheduled_for) > Date.now() + 30 * 60e3);
+  function unitInfo(u) {
+    const s = D.stays.find(x => x.unit_id === u); if (!s) return { u, st: 'free', gs: [], open: [], unread: 0, due: 0 };
+    const gs = D.guests.filter(g => g.stay_id === s.id && !g.removed);
+    const open = D.orders.filter(o => o.stay_id === s.id && isOpenReq(o));
+    const em = D.orders.find(o => o.stay_id === s.id && o.kind === 'emergency' && o.status !== 'cancelled' && !o.seen_at);
+    const unread = D.messages.filter(m => m.stay_id === s.id && m.sender === 'guest' && 'read_at' in m && !m.read_at).length;
+    const due = totals(s.id).due;
+    const st = em ? 'em' : (open.length || s.checkout_requested_at || unread) ? 'open' : 'busy';
+    return { u, s, gs, open, em, unread, due, st };
+  }
+  function vHome(el) {
+    const infos = UNITS.map(unitInfo); const occ = infos.filter(i => i.s);
+    const open = D.orders.filter(isOpenReq); const oldest = open.reduce((m, o) => Math.max(m, Date.now() - new Date(o.created_at)), 0);
+    const unreadU = occ.filter(i => i.unread); const unread = unreadU.reduce((n, i) => n + i.unread, 0);
+    const dueU = occ.filter(i => i.due > 0.01); const due = dueU.reduce((n, i) => n + i.due, 0); const rate = +D.info.huf_per_eur || 400;
+    const kpi = (lbl, big, sub, extra = '') => `<div class="kpi"><div class="kl">${esc(lbl)}</div><div class="kb">${big}</div>${extra}<div class="ks">${esc(sub)}</div></div>`;
+    const tile = i => {
+      const g = i.gs && i.gs[0];
+      const meta = !i.s ? 'מוכן לאורחים' : i.em ? 'חירום · ' + ago(i.em.created_at) : i.s.checkout_requested_at ? 'ביקש צ׳ק־אאוט' : i.open.length ? orderTitle(i.open[0]).slice(0, 34) + ' · ' + ago(i.open[0].created_at) : i.due > 0.01 ? 'חייב ' + eur(i.due) : 'שילם הכל';
+      const badge = i.em ? '🚨' : i.s && i.s.checkout_requested_at ? '🧾' : i.open.length ? '⏱ ' + i.open.length : i.unread ? '💬 ' + i.unread : '';
+      return `<button class="utile u-${i.st}" data-unit="${i.u}"><span class="ut"><b>${esc(unitName(i.u))}</b><span>${badge}</span></span><span class="ug">${i.s ? esc((g ? g.name : '') + ' · ' + i.gs.reduce((n, x) => n + (+x.people || 1), 0)) : 'פנוי'}</span><span class="um">${esc(meta)}</span></button>`;
+    };
+    el.innerHTML = `<div class="hhead"><div><h2 style="margin:0">${esc(greet())} אביאל</h2><div class="muted small">${esc(new Date().toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' }))} · ${occ.length} מתוך ${UNITS.length} יחידות תפוסות</div></div>
+      <button class="search" id="pal"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>חיפוש חדר, אורח, טלפון…</span><kbd>⌘K</kbd></button></div>
+      <div class="kpis">${kpi('תפוסה', `${occ.length}<small> / ${UNITS.length}</small>`, occ.length ? `${occ.reduce((n, i) => n + i.gs.reduce((a, x) => a + (+x.people || 1), 0), 0)} אורחים במתחם` : 'המתחם ריק', `<div class="bar"><i style="width:${Math.round(occ.length / UNITS.length * 100)}%"></i></div>`)}
+      ${kpi('בקשות פתוחות', open.length, open.length ? 'הוותיקה מחכה ' + Math.round(oldest / 60000) + ' דק׳' : 'הכל מטופל ✓')}
+      ${kpi('הודעות שלא נקראו', unread, unread ? unreadU.map(i => unitName(i.u)).join(', ') : 'קטלין קראה הכל')}
+      ${kpi('ממתין לגבייה', eur(due), due ? huf(Math.round(due * rate)) + ' · ' + dueU.length + ' יחידות' : 'אין חובות')}</div>
+      <div class="hgrid"><section class="card hmap"><div class="hrow"><h3 style="margin:0">מפת המתחם</h3><span class="legend"><i class="u-free"></i>פנוי <i class="u-busy"></i>תפוס <i class="u-open"></i>בקשה פתוחה <i class="u-em"></i>חירום</span></div>
+        <div class="umap">${infos.map(tile).join('')}</div></section>
+        <section class="card hfeed"><div class="hrow"><h3 style="margin:0">מה קורה עכשיו</h3><span class="live"><i></i>חי</span></div>${feedHtml()}</section></div>`;
+    el.querySelectorAll('[data-unit]').forEach(b => b.onclick = () => roomSheet(b.dataset.unit));
+    el.querySelector('#pal').onclick = palette;
+  }
+  function greet() { const h = new Date().getHours(); return h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב'; }
+  function feedHtml() {
+    const ev = [];
+    const gName = id => (guestById(id) || {}).name || '';
+    for (const g of D.guests) if (!g.removed) ev.push({ t: g.created_at, i: '👤', c: 'f-sage', u: g.unit_id, x: `${g.name} נכנס/ה ל${unitName(g.unit_id)} · ${g.people || 1} אנשים` });
+    for (const o of D.orders) {
+      if (o.kind === 'emergency') ev.push({ t: o.created_at, i: '🚨', c: 'f-red', u: o.unit_id, x: `${unitName(o.unit_id)} · חירום: ${orderTitle(o)}` });
+      else if (o.kind === 'checkout') ev.push({ t: o.created_at, i: '🧾', c: 'f-amber', u: o.unit_id, x: `${unitName(o.unit_id)} ביקש צ׳ק־אאוט` });
+      else ev.push({ t: o.created_at, i: o.kind === 'menu' ? '🍽' : o.kind === 'laundry' ? '👕' : o.kind === 'room' ? '🧺' : '❓', c: 'f-sage', u: o.unit_id, x: `${unitName(o.unit_id)} · ${gName(o.guest_id)}: ${orderTitle(o)}` });
+      if (o.status === 'ready' && o.updated_at) ev.push({ t: o.updated_at, i: '✓', c: 'f-ok', u: o.unit_id, x: `קטלין סימנה מוכן: ${orderTitle(o)} · ${unitName(o.unit_id)}` });
+      if (o.kind === 'emergency' && o.seen_at) ev.push({ t: o.seen_at, i: '✓', c: 'f-ok', u: o.unit_id, x: `קטלין אישרה את החירום ב${unitName(o.unit_id)}` });
+    }
+    for (const p of D.payments) { const s = stayById(p.stay_id); ev.push({ t: p.created_at, i: '💶', c: 'f-ok', u: s && s.unit_id, x: `${s ? unitName(s.unit_id) : ''} שילם ${p.currency === 'EUR' ? eur(p.amount) : huf(p.amount)}${p.method ? ' · ' + p.method : ''}` }); }
+    for (const m of D.messages) if (m.sender === 'guest') ev.push({ t: m.created_at, i: '💬', c: 'f-blue', u: m.unit_id, x: `${unitName(m.unit_id)} · ${gName(m.guest_id)}: ״${((m.tr && m.tr.he) || m.body).slice(0, 60)}״` });
+    ev.sort((a, b) => new Date(b.t) - new Date(a.t));
+    const rows = ev.slice(0, 14);
+    return rows.length ? rows.map(e => `<button class="frow" data-unit="${e.u || ''}"><span class="fi ${e.c}">${e.i}</span><span class="ft"><span>${esc(e.x)}</span><small>${esc(ago(e.t))}</small></span></button>`).join('') : `<div class="empty">עוד שקט במתחם.</div>`;
+  }
+  function roomSheet(u) {
+    if (!u) return; const i = unitInfo(u);
+    if (!i.s) { modal(unitName(u), `<div class="card empty">היחידה פנויה ומוכנה לאורחים.</div>`); return; }
+    const x = totals(i.s.id); const g0 = i.gs[0] || {}; const phone = (g0.phone || '').replace(/[^\d+]/g, '');
+    const msgs = D.messages.filter(m => m.stay_id === i.s.id && m.sender !== 'system').slice(-3);
+    const since = new Date(i.s.started_at).toLocaleDateString('he-IL', { weekday: 'long' });
+    modal(unitName(u), `<div class="rhead"><span class="rn big u-${i.st}">${esc(u.replace(/\D/g, ''))}</span><div><div>${esc(i.gs.map(g => g.name + ' · ' + (g.people || 1)).join(', '))}</div><div class="small muted">${esc(i.gs.map(g => g.lang).join(', '))} · מאז ${esc(since)}</div></div></div>
+      <div class="qacts">${phone ? `<a class="qa b-sage" href="tel:${esc(phone)}">📞<span>התקשר</span></a>` : ''}<button class="qa" id="rsMsg">💬<span>הודעה</span></button><button class="qa" id="rsPay">💶<span>רשום תשלום</span></button></div>
+      ${i.em ? `<div class="alert"><b>🚨 ${esc(orderTitle(i.em))}</b><div class="small">${esc(ago(i.em.created_at))} · קטלין עוד לא אישרה</div></div>` : ''}
+      ${i.open.length ? `<h3>בקשות פתוחות</h3>${i.open.map(o => orderCard(o) + (!o.seen_at ? `<button class="btn b-ghost b-sm nudge" data-nudge="${o.id}">🔔 תזכורת לקטלין</button>` : '')).join('')}` : ''}
+      <h3>צ׳אט אחרון</h3>${msgs.length ? `<div class="msgs" style="max-height:none">${msgs.map(m => { const mine = m.sender !== 'guest'; return `<div class="m ${mine ? 'me' : 'them'}">${esc(mine ? m.body : ((m.tr && m.tr.he) || m.body))}<div class="meta">${mine ? (m.read_at ? '✓✓' : '✓') : ''} <span>${fTime(m.created_at)}</span></div></div>`; }).join('')}</div>` : '<p class="muted small">אין הודעות עדיין.</p>'}
+      <h3>חשבון</h3><div class="card" style="padding:12px 14px"><div class="ln"><span>סה״כ</span><span class="num">${eur(x.e)}</span></div><div class="ln"><span>שולם</span><span class="num">${eur(x.pe + x.ph / (+D.info.huf_per_eur || 400))}</span></div><div class="ln" style="border:0;font-size:17px"><b style="font-weight:500">לתשלום</b><span class="num">${eur(x.due)} · ${huf(x.dueHuf)}</span></div>
+      ${i.s.checkout_requested_at ? `<div class="banner" style="margin-top:6px">🧾 ביקש צ׳ק־אאוט · ${fTime(i.s.checkout_requested_at)}</div>` : ''}</div>
+      <button class="btn b-ghost" id="rsReset" style="width:100%;margin-top:14px;color:var(--bad)">איפוס חדר (אחרי צ׳ק־אאוט)</button>`, ov => {
+      bindOrders(ov);
+      ov.querySelector('#rsMsg').onclick = () => { closeModal(); chatStay = i.s.id; view = 'chat'; render(); scrollTo({ top: 0 }); };
+      ov.querySelector('#rsPay').onclick = () => payModal(i.s.id);
+      ov.querySelectorAll('[data-nudge]').forEach(b => b.onclick = async () => { b.disabled = true; const { error } = await sb.rpc('admin_nudge', { p_order: b.dataset.nudge }); toast(error ? t('err') : 'נשלחה תזכורת לקטלין', !!error); });
+      ov.querySelector('#rsReset').onclick = async () => { if (!await ask(t('resetQ', { r: unitName(u) }), t('reset'))) return; const { error } = await sb.rpc('room_reset', { p_unit: u }); if (error) return toast(t('err'), true); closeModal(); toast(t('saved')); load(); };
+    });
+  }
+  function palette() {
+    const acts = navItems().map(([k, l]) => ({ k: 'v:' + k, l: '→ ' + l, s: l }));
+    const units = UNITS.map(u => { const i = unitInfo(u); return { k: 'u:' + u, l: unitName(u) + (i.s ? ' · ' + i.gs.map(g => g.name).join(', ') : ' · פנוי'), s: unitName(u) + ' ' + u + ' ' + (i.gs || []).map(g => g.name + ' ' + g.phone).join(' ') }; });
+    const all = units.concat(acts);
+    modal('', `<input class="in" id="pq" placeholder="חדר, שם אורח, טלפון או מסך…" autocomplete="off" style="font-size:17px"><div id="pr" class="pres"></div>`, ov => {
+      const q = ov.querySelector('#pq'), r = ov.querySelector('#pr'); let sel = 0, list = all;
+      const go = it => { closeModal(); if (it.k.startsWith('u:')) roomSheet(it.k.slice(2)); else { view = it.k.slice(2); render(); scrollTo({ top: 0 }); } };
+      const draw = () => { const v = q.value.trim().toLowerCase(); list = all.filter(it => !v || it.s.toLowerCase().includes(v) || it.l.toLowerCase().includes(v)).slice(0, 10); sel = Math.min(sel, Math.max(0, list.length - 1)); r.innerHTML = list.map((it, n) => `<button class="pitem ${n === sel ? 'on' : ''}" data-n="${n}">${esc(it.l)}</button>`).join('') || '<div class="muted small" style="padding:10px">לא נמצא</div>'; r.querySelectorAll('[data-n]').forEach(b => b.onclick = () => go(list[+b.dataset.n])); };
+      q.oninput = () => { sel = 0; draw(); };
+      q.onkeydown = e => { if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, list.length - 1); draw(); e.preventDefault(); } else if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); draw(); e.preventDefault(); } else if (e.key === 'Enter' && list[sel]) go(list[sel]); };
+      draw(); setTimeout(() => q.focus(), 30);
+    });
   }
 
   /* ---------- order card ---------- */

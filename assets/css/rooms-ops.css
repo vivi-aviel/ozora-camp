@@ -124,3 +124,48 @@ main>*,.chatgrid>*,.cols>*{min-width:0}
 .status{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-radius:14px;padding:8px 12px;font-size:15px}
 .status.on{background:var(--ok-bg);color:var(--ok)}
 .status.off{background:var(--amber-bg);color:var(--amber)}
+/* ================= Aviel 2027: home, map, feed, sidebar ================= */
+.hhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.hhead h2{font-size:26px;font-weight:800}
+.search{display:flex;align-items:center;gap:10px;min-width:min(100%,340px);min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--muted);font:inherit;font-size:15px;cursor:pointer}
+.search kbd{margin-inline-start:auto;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;font-family:inherit;direction:ltr}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 1px 2px rgba(34,48,43,.05)}
+.kl{color:var(--muted);font-size:14px}.kb{font-size:32px;font-weight:800;line-height:1.15}.kb small{font-size:17px;color:var(--muted);font-weight:500}.ks{color:var(--muted);font-size:13px}
+.bar{height:6px;border-radius:3px;background:var(--sage-bg);margin:6px 0 4px}.bar i{display:block;height:6px;border-radius:3px;background:var(--sage)}
+.hgrid{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.hmap{flex:999 1 520px;min-width:0;padding:18px 20px}.hfeed{flex:1 1 300px;min-width:0;padding:18px 18px 8px}
+.hrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px}
+.umap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.utile{border:0;border-radius:16px;padding:12px;text-align:start;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:108px;font:inherit}
+.ut{display:flex;justify-content:space-between;align-items:center;gap:6px}.ut b{font-size:16px;font-weight:700}.ut span{font-size:12px;font-weight:700}
+.ug{font-size:14px;font-weight:500}.um{font-size:12px;opacity:.85;margin-top:auto;line-height:1.35}
+.u-free{background:#EEF7F1;color:#1F6B3A}.u-busy{background:#E3ECF7;color:#1E3F6B}.u-open{background:#FBEFD9;color:#6B4600}.u-em{background:#B42318;color:#fff;animation:ocPulse 1.6s infinite}
+@keyframes ocPulse{0%,100%{box-shadow:0 0 0 0 rgba(180,35,24,.4)}50%{box-shadow:0 0 0 8px rgba(180,35,24,0)}}
+.live{display:flex;align-items:center;gap:6px;font-size:12px;color:#1F6B3A}.live i{width:8px;height:8px;border-radius:4px;background:#2E9E5B;animation:ocPulse 1.6s infinite}
+.frow{display:flex;gap:12px;align-items:flex-start;width:100%;padding:10px 0;border:0;border-bottom:1px solid #EEF1ED;background:transparent;text-align:start;cursor:pointer;font:inherit;color:inherit}
+.frow:last-child{border-bottom:0}
+.fi{flex:none;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.f-sage{background:var(--sage-bg)}.f-red{background:var(--bad-bg)}.f-amber{background:var(--amber-bg)}.f-ok{background:var(--ok-bg);color:var(--ok)}.f-blue{background:#E3ECF7}
+.ft{flex:1;min-width:0;display:flex;flex-direction:column;font-size:14px;line-height:1.4}.ft small{color:var(--muted);font-size:12px}
+.rhead{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.rn.big{width:48px;height:48px;border-radius:14px;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.qacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.qa{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:13px;text-decoration:none;cursor:pointer}
+.qa.b-sage{background:var(--sage);color:#fff;border-color:var(--sage)}
+.nudge{margin:-4px 0 10px}
+.pres{display:grid;gap:4px;margin-top:10px}
+.pitem{text-align:start;border:0;border-radius:12px;background:transparent;padding:10px 12px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+.pitem.on,.pitem:hover{background:var(--sage-bg)}
+@media (max-width:760px){.ut b{font-size:14px}.ug{font-size:13px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.umap{grid-template-columns:repeat(3,minmax(0,1fr))}.utile{min-height:84px;padding:10px}.search{order:3;min-width:100%}.hhead h2{font-size:22px}}
+@media (min-width:1000px){
+  body.adm{padding-inline-start:240px}
+  body.adm .hero{height:120px}
+  body.adm .htxt{display:none}
+  body.adm .cats{position:fixed;top:0;bottom:0;inset-inline-start:0;width:240px;box-sizing:border-box;flex-direction:column;gap:4px;margin:0;padding:24px 14px;background:#22302B;overflow-y:auto;z-index:30}
+  body.adm .cats::before{content:"Ozora Camp · ניהול";color:#fff;font-weight:700;font-size:16px;padding:0 10px 18px}
+  body.adm .cats button{background:transparent;box-shadow:none;color:#C9D6CE;text-align:start;border-radius:12px;min-height:44px;padding:0 14px;font-size:15px}
+  body.adm .cats button[aria-current=page]{background:#fff;color:var(--ink);font-weight:700}
+}
