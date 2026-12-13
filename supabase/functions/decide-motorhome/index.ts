@@ -49,8 +49,8 @@ function prices(u: { unit: any; owner: Record<string, any> }, days: number, pl: 
   const oRent = days * (Number(o.day) || 0), oFixed = Number(o.fixed) || 0;
   const oDel = olegs ? (Number(olegs[pl]) || 0) + (Number(olegs[rl]) || 0) : 0;
   const oTot = oRent + oFixed + oDel;
-  // Advance to Ozora Camp = agent's share; cash at pickup = exactly the owner's price (owner never learns the guest price).
-  const now = full ? tot : Math.max(0, Math.min(tot, tot - oTot)), later = tot - now;
+  // The guest pays everything upfront to Ozora Camp; Aviel transfers the owner price (owner never learns the guest price).
+  void full; const now = tot, later = 0;
   return { rent, del, tot, now, later, deposit: Number(p.deposit) || 0, oRent, oFixed, oDel, oTot, fromAviel: oTot - later, commission: tot - oTot };
 }
 const isTest = (name: unknown) => String(name ?? "").trim().toUpperCase().startsWith("TEST");

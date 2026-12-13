@@ -47,8 +47,8 @@ function prices(u: { unit: any; owner: Record<string, any> }, days: number, pl: 
   const oRent = days * (Number(o.day) || 0), oFixed = Number(o.fixed) || 0;
   const oDel = olegs ? (Number(olegs[pl]) || 0) + (Number(olegs[rl]) || 0) : 0;
   const oTot = oRent + oFixed + oDel;
-  // Advance to Ozora Camp = agent's share; cash at pickup = exactly the owner's price (owner never learns the guest price).
-  const now = full ? tot : Math.max(0, Math.min(tot, tot - oTot)), later = tot - now;
+  // The guest pays everything upfront to Ozora Camp; Aviel transfers the owner price (owner never learns the guest price).
+  void full; const now = tot, later = 0;
   return { rent, del, tot, now, later, deposit: Number(p.deposit) || 0, oRent, oFixed, oDel, oTot, fromAviel: oTot - later, commission: tot - oTot };
 }
 const isTest = (name: unknown) => String(name ?? "").trim().toUpperCase().startsWith("TEST");
@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
   try { d = await req.json(); } catch { return new Response("bad request", { status: 400, headers: CORS }); }
 
   const r = {
-    type: str(d.type, 40), ppl: Number(d.ppl) || 0, pl: str(d.pl, 10), rl: str(d.rl, 10), pd: str(d.pd, 20), rd: str(d.rd, 20), full: !!d.full,
+    type: str(d.type, 40), ppl: Number(d.ppl) || 0, pl: str(d.pl, 10), rl: str(d.rl, 10), pd: str(d.pd, 20), rd: str(d.rd, 20), full: true,
     name: str(d.name, 120), phone: str(d.phone, 40), email: str(d.email, 120), note: str(d.note, 1000), lang: d.lang === "he" ? "he" : "en",
     days: 0, tot: 0, now: 0, later: 0,
   };
@@ -111,7 +111,7 @@ Deno.serve(async (req) => {
     `New request #${ref}`, "", `Unit: ${u.unitName("en")} (${u.unit.slug}) – owner: ${u.prov.name}`,
     `Pickup: ${r.pd} at ${PLACE.en[r.pl] ?? "-"}`, `Return: ${r.rd} at ${PLACE.en[r.rl] ?? "-"}`, `Days: ${days}`, `People: ${r.ppl}`, "",
     `Name: ${r.name}`, `Phone: ${r.phone}`, `Email: ${r.email}`, `Notes: ${r.note || "-"}`, `Language: ${r.lang}`, "",
-    "CUSTOMER", `Total: EUR ${P.tot}`, `Payment: ${r.full ? "full amount upfront" : "advance = your share, owner price in cash at pickup"}`, `Paid to you at booking: EUR ${P.now}`, `Balance to owner at pickup: EUR ${P.later}`, "",
+    "CUSTOMER", `Total: EUR ${P.tot}`, `Payment: full amount upfront (transfer the owner price to the owner)`, `Paid to you at booking: EUR ${P.now}`, "",
     "OWNER", `Owner total: EUR ${P.oTot}`, P.fromAviel === 0 ? "No transfers between you and the owner." : P.fromAviel > 0 ? `You transfer to owner: EUR ${P.fromAviel}` : `Owner transfers to you: EUR ${-P.fromAviel}`, "",
     `YOUR COMMISSION: EUR ${P.commission}`, "", `Owner decision page: ${link}`,
   ].join("\n");

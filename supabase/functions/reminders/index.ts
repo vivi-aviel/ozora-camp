@@ -1,7 +1,7 @@
 // Hourly reminders (run by pg_cron):
 //  - owner has not answered a motorhome request for 24h  -> email the owner again (his language) + push Aviel
 //  - customer approved 24h ago but has not signed         -> email the customer again + push Aviel
-//  - contract signed 48h ago but advance not marked paid  -> push Aviel
+//  - contract signed 48h ago but payment not marked paid  -> push Aviel
 // Each reminder is sent once (reminded_* columns). Secrets: GMAIL_APP_PASSWORD, VAPID_*. Deploy with "Verify JWT" OFF.
 import nodemailer from "npm:nodemailer@6.9.16";
 import webpush from "npm:web-push@3.6.7";
@@ -78,12 +78,12 @@ Deno.serve(async () => {
     done.push("customer:" + r.ref);
   }
 
-  // 3. signed 48h ago, advance not marked as paid
+  // 3. signed 48h ago, payment not marked as paid
   const { data: unpaid } = await db.from("rv_contracts").select("id,ref,signer_name,booking,signed_at").is("paid_at", null).is("reminded_unpaid_at", null);
   for (const c of unpaid ?? []) {
     if (now - Date.parse(c.signed_at) < 48 * H) continue;
     const b = c.booking?.booking ?? {};
-    await pushAviel("חוזה חתום בלי תשלום (48 שעות)", `${c.signer_name} · ${d(b.pd)}–${d(b.rd)} · לבדוק אם המקדמה התקבלה`, "ru" + c.id);
+    await pushAviel("חוזה חתום בלי תשלום (48 שעות)", `${c.signer_name} · ${d(b.pd)}–${d(b.rd)} · לבדוק אם התשלום התקבל`, "ru" + c.id);
     await db.from("rv_contracts").update({ reminded_unpaid_at: new Date().toISOString() }).eq("id", c.id);
     done.push("unpaid:" + c.ref);
   }

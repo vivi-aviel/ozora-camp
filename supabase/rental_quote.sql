@@ -1,5 +1,5 @@
--- Price quote for guests. The advance (paid to Ozora Camp) is the agent's share;
--- the balance paid in cash at pickup is exactly the owner's price, so the owner never learns the guest price.
+-- Price quote for guests. The guest pays the full total upfront to Ozora Camp;
+-- Aviel transfers the owner price to the owner (the owner never learns the guest price).
 create or replace function public.rental_quote(p_slug text, p_days int, p_pl text, p_rl text, p_full boolean)
 returns jsonb language plpgsql stable security definer set search_path = public as $$
 declare r public.rentals; c jsonb; p jsonb; lg jsonb; olg jsonb;
@@ -14,7 +14,7 @@ begin
   v_tot := v_rent + coalesce((p->>'clean')::numeric, 0) + coalesce((p->>'gas')::numeric, 0) + v_del;
   v_otot := p_days * coalesce((c->>'day')::numeric, 0) + coalesce((c->>'fixed')::numeric, 0)
           + case when jsonb_typeof(olg) = 'object' then coalesce((olg->>p_pl)::numeric, 0) + coalesce((olg->>p_rl)::numeric, 0) else 0 end;
-  v_now := case when p_full then v_tot else greatest(0, least(v_tot, v_tot - v_otot)) end;
+  v_now := v_tot;  -- full payment upfront (p_full kept for compatibility)
   return jsonb_build_object('rent', v_rent, 'del', v_del, 'tot', v_tot, 'now', v_now, 'later', v_tot - v_now);
 end $$;
 revoke all on function public.rental_quote(text,int,text,text,boolean) from public;

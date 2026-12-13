@@ -1,5 +1,5 @@
 // Confirmation email to the customer once paid:
-//  - motorhome: when the admin marks the advance as received (rv_contracts.paid_at set)
+//  - motorhome: when the admin marks the payment as received (rv_contracts.paid_at set)
 //  - camp room/caravan: when a website request is confirmed (bookings.status = confirmed) and has an email
 // Called by database triggers with {kind, id}. The row is re-read; each email is sent once (confirm_sent_at).
 // Secret: GMAIL_APP_PASSWORD. Deploy with "Verify JWT" OFF.
