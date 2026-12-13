@@ -316,11 +316,13 @@
       <h3>צ׳אט אחרון</h3>${msgs.length ? `<div class="msgs" style="max-height:none">${msgs.map(m => { const mine = m.sender !== 'guest'; return `<div class="m ${mine ? 'me' : 'them'}">${esc(mine ? m.body : ((m.tr && m.tr.he) || m.body))}<div class="meta">${mine ? (m.read_at ? '✓✓' : '✓') : ''} <span>${fTime(m.created_at)}</span></div></div>`; }).join('')}</div>` : '<p class="muted small">אין הודעות עדיין.</p>'}
       <h3>חשבון</h3><div class="card" style="padding:12px 14px"><div class="ln"><span>סה״כ</span><span class="num">${eur(x.e)}</span></div><div class="ln"><span>שולם</span><span class="num">${eur(x.pe + x.ph / (+D.info.huf_per_eur || 400))}</span></div><div class="ln" style="border:0;font-size:17px"><b style="font-weight:500">לתשלום</b><span class="num">${eur(x.due)} · ${huf(x.dueHuf)}</span></div>
       ${i.s.checkout_requested_at ? `<div class="banner" style="margin-top:6px">🧾 ביקש צ׳ק־אאוט · ${fTime(i.s.checkout_requested_at)}</div>` : ''}</div>
+      <div class="ln" style="margin-top:12px"><span>אורחים בחדר: ${i.gs.length} / ${(u === 'r8' ? 10 : 3) + (+i.s.extra_guests || 0)}</span><button class="btn b-ghost b-sm" id="rsSlot">➕ אישור אורח נוסף</button></div>
       <button class="btn b-ghost" id="rsReset" style="width:100%;margin-top:14px;color:var(--bad)">איפוס חדר (אחרי צ׳ק־אאוט)</button>`, ov => {
       bindOrders(ov);
       ov.querySelector('#rsMsg').onclick = () => { closeModal(); chatStay = i.s.id; view = 'chat'; render(); scrollTo({ top: 0 }); };
       ov.querySelector('#rsPay').onclick = () => payModal(i.s.id);
       ov.querySelectorAll('[data-nudge]').forEach(b => b.onclick = async () => { b.disabled = true; const { error } = await sb.rpc('admin_nudge', { p_order: b.dataset.nudge }); toast(error ? t('err') : 'נשלחה תזכורת לקטלין', !!error); });
+      ov.querySelector('#rsSlot').onclick = async () => { const { error } = await sb.rpc('admin_add_guest_slot', { p_unit: u }); if (error) return toast(t('err'), true); i.s.extra_guests = (+i.s.extra_guests || 0) + 1; toast('אפשר להירשם עוד אורח אחד'); closeModal(); load(); };
       ov.querySelector('#rsReset').onclick = async () => { if (!await ask(t('resetQ', { r: unitName(u) }), t('reset'))) return; const { error } = await sb.rpc('room_reset', { p_unit: u }); if (error) return toast(t('err'), true); closeModal(); toast(t('saved')); load(); };
     });
   }
