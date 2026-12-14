@@ -96,6 +96,8 @@ Deno.serve(async (req) => {
     console.error("bad request", JSON.stringify({ type: r.type, days, ppl: r.ppl, pl: r.pl, rl: r.rl, unit: !!u }));
     return new Response("missing fields", { status: 400, headers: CORS });
   }
+  const minDays = Number(u.unit.price?.min_days) || 0;
+  if (minDays && days < minDays) return new Response("min_days", { status: 400, headers: CORS });
   const P = prices(u, days, r.pl, r.rl, r.full);   // computed here, not trusted from the browser
   Object.assign(r, { days, tot: P.tot, now: P.now, later: P.later });
 

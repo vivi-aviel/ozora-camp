@@ -82,7 +82,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
 // Sends the result to the guest: contract link (approve) or "not available" (decline). Only Aviel triggers this from the admin.
-async function sendToGuest(row: any, approve: boolean) {
+async function sendToGuest(row: any, approve: boolean, minDays = 0) {
   const r = row.data ?? {};
   const guestNote = String(row.owner_note ?? "").split("\n").find((l: string) => l.startsWith("GUEST: "))?.slice(7) ?? "";
   const q = new URLSearchParams({ r: row.ref, t: r.type, pd: r.pd, rd: r.rd, pl: r.pl, rl: r.rl, n: String(r.ppl), nm: r.name });
@@ -95,6 +95,11 @@ async function sendToGuest(row: any, approve: boolean) {
     content = he
       ? [`שלום ${r.name},`, "", `הבקשה שלך אושרה: ${r.pd} עד ${r.rd}.`, "", "השלב הבא: לקרוא ולחתום על שני ההסכמים בקישור הזה:", link, "", "אחרי החתימה נשלח לך את פרטי התשלום. ההזמנה משוריינת רק אחרי שהתשלום מתקבל.", ...(guestNote ? ["", "הערה מבעל היחידה:", guestNote] : []), "", "Ozora Camp"].join("\n")
       : [`Hello ${r.name},`, "", `Your request was approved: ${r.pd} to ${r.rd}.`, "", "Next step: read and sign both agreements here:", link, "", "After signing we will send you the payment details. The booking is reserved only once payment is received.", ...(guestNote ? ["", "Note from the owner:", guestNote] : []), "", "Ozora Camp"].join("\n");
+  } else if (minDays) {
+    subject = he ? `מינימום ${minDays} ימים להשכרה (#${row.ref})` : `Minimum rental is ${minDays} days (#${row.ref})`;
+    content = he
+      ? [`שלום ${r.name},`, "", `תודה על הבקשה (${r.pd} עד ${r.rd}).`, `מינימום ההשכרה של הקרוואן הוא ${minDays} ימים, ולכן לא נוכל לאשר בקשה ל-${r.days} ימים.`, "", `אם מתאים לך, אפשר לשלוח בקשה חדשה ל-${minDays} ימים לפחות באתר:`, `${SITE}/motorhomes.html`, "", "Ozora Camp"].join("\n")
+      : [`Hello ${r.name},`, "", `Thank you for your request (${r.pd} to ${r.rd}).`, `The minimum rental for the motorhome is ${minDays} days, so we cannot approve a request for ${r.days} days.`, "", `If it suits you, you can send a new request for at least ${minDays} days on our website:`, `${SITE}/motorhomes.html`, "", "Ozora Camp"].join("\n");
   } else {
     subject = he ? `לא פנוי בתאריכים שביקשת (#${row.ref})` : `Not available for your dates (#${row.ref})`;
     content = he
@@ -123,7 +128,9 @@ Deno.serve(async (req) => {
     if (!row) return json({ error: "notfound" }, 404);
     if (!["new", "owner_ok", "owner_no"].includes(row.status)) return json({ error: "done", status: row.status }, 409);
     const approve = b.decision === "approve";
-    try { await sendToGuest(row, approve); } catch (e) { console.error("mail failed", e); return json({ error: "mail" }, 500); }
+    let minDays = 0;
+    if (b.decision === "short") { const u = await loadUnit(row.data?.type ?? ""); minDays = Number(u?.unit.price?.min_days) || 7; }
+    try { await sendToGuest(row, approve, minDays); } catch (e) { console.error("mail failed", e); return json({ error: "mail" }, 500); }
     const status = approve ? "approved" : "declined";
     await db.from("rv_requests").update({ status, decided_at: new Date().toISOString() }).eq("id", id);
     return json({ ok: true, status });
