@@ -58,9 +58,9 @@ Deno.serve(async (req) => {
       const x = r.data ?? {};
       if (op === "INSERT" && recent(r.created_at)) {
         p = { title: `בקשה חדשה – קרוואן ממונע`, body: `${name(x.name)}, ${x.ppl} אנשים\n${range(x.pd, x.rd)} · ממתין לאישור הבעלים`, tag: "rq" + r.id, url: "./admin/#rv" };
-      } else if (op === "UPDATE" && r.status !== "new" && recent(r.decided_at)) {
-        const ok = r.status === "approved";
-        p = { title: ok ? `הבעלים אישר – קרוואן ממונע` : `לא פנוי – קרוואן ממונע`, body: `${name(x.name)}\n${range(x.pd, x.rd)}${ok ? " · החוזה נשלח ללקוח" : ""}`, tag: "rd" + r.id, url: "./admin/#rv" };
+      } else if (op === "UPDATE" && (r.status === "owner_ok" || r.status === "owner_no") && recent(r.decided_at)) {
+        const ok = r.status === "owner_ok";
+        p = { title: ok ? `הבעלים אישר – לשלוח חוזה?` : `הבעלים: לא פנוי`, body: `${name(x.name)}\n${range(x.pd, x.rd)} · מחכה לאישור שלך`, tag: "rd" + r.id, url: "./admin/#requests" };
       }
     }
   } else if (table === "rv_contracts") {

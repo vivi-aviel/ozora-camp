@@ -1,6 +1,6 @@
 // Owner's decision page (rv-decide.html) backend.
 // action "get": request summary in the owner's language. action "decide": approve/decline with an optional note.
-// Approve: the customer gets the contract link. Decline: the customer is told. The owner's note goes only to Aviel.
+// The owner's answer goes ONLY to Aviel (status owner_ok / owner_no). Aviel then sends the contract or "not available" from the admin (action "send").
 // Deploy with "Verify JWT" OFF.
 import nodemailer from "npm:nodemailer@6.9.16";
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -81,33 +81,10 @@ async function toEnglish(text: string): Promise<string | null> {
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, apikey, authorization", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
-  if (req.method !== "POST") return json({ error: "method" }, 405);
-  let b: Record<string, unknown>;
-  try { b = await req.json(); } catch { return json({ error: "bad" }, 400); }
-  const id = String(b.id ?? ""), token = String(b.k ?? "");
-  if (!/^[0-9a-f-]{36}$/.test(id) || token.length < 20) return json({ error: "bad" }, 400);
-  const { data: row, error: rerr } = await db.from("rv_requests").select("*").eq("id", id).single();
-  if (rerr) console.error("load failed", rerr);
-  if (!row || row.token !== token) return json({ error: "notfound" }, 404);
-  const r = row.data;
-  const u = await loadUnit(r.type);
-  const ol: Lang = u?.lang ?? "en";
-  const summary = { ref: row.ref, status: row.status, lang: ol, unit: u ? u.unitName(ol) : r.type, pd: r.pd, rd: r.rd,
-    pl: PLACE[ol][r.pl] ?? "", rl: PLACE[ol][r.rl] ?? "", ppl: r.ppl, days: r.days, name: r.name };
-  if (b.action === "get") return json(summary);
-  if (b.action !== "decide") return json({ error: "bad" }, 400);
-  if (row.status !== "new") return json({ error: "done", status: row.status }, 409);
-
-  const approve = b.decision === "approve";
-  const note = typeof b.note === "string" ? b.note.trim().slice(0, 1000) : "";            // private, only to Aviel
-  const guestNoteOrig = typeof b.guest_note === "string" ? b.guest_note.trim().slice(0, 1000) : ""; // what the owner wrote
-  const translated = await toEnglish(guestNoteOrig);
-  const guestNote = translated ?? guestNoteOrig;                                                       // what the guest gets (English)
-  const status = approve ? "approved" : "declined";
-  await db.from("rv_requests").update({ status, owner_note: [guestNote && `GUEST: ${guestNote}`, translated && `ORIGINAL: ${guestNoteOrig}`, note && `PRIVATE: ${note}`].filter(Boolean).join("\n") || null, decided_at: new Date().toISOString() }).eq("id", id);
-
+// Sends the result to the guest: contract link (approve) or "not available" (decline). Only Aviel triggers this from the admin.
+async function sendToGuest(row: any, approve: boolean) {
+  const r = row.data ?? {};
+  const guestNote = String(row.owner_note ?? "").split("\n").find((l: string) => l.startsWith("GUEST: "))?.slice(7) ?? "";
   const q = new URLSearchParams({ r: row.ref, t: r.type, pd: r.pd, rd: r.rd, pl: r.pl, rl: r.rl, n: String(r.ppl), nm: r.name });
   if (r.full) q.set("f", "1");
   const link = `${SITE}/rv-contract.html?${q}`;
@@ -124,15 +101,63 @@ Deno.serve(async (req) => {
       ? [`שלום ${r.name},`, "", `לצערנו זה לא פנוי בתאריכים ${r.pd} עד ${r.rd}.`, "אפשר לשלוח בקשה לתאריכים אחרים או ליחידה אחרת באתר:", `${SITE}/`, "", "Ozora Camp"].join("\n")
       : [`Hello ${r.name},`, "", `Unfortunately it is not available from ${r.pd} to ${r.rd}.`, "You can send a request for other dates or another unit on our website:", `${SITE}/`, "", "Ozora Camp"].join("\n");
   }
-  const copy = [`Owner ${approve ? "APPROVED" : "DECLINED"} request #${row.ref} (${r.name}, ${r.pd} to ${r.rd})`, `Unit: ${u ? u.unitName("en") : r.type} – owner: ${u?.prov.name ?? "?"}`,
-    `Note to guest (sent): ${guestNote || "-"}`, ...(translated ? [`Owner wrote (original): ${guestNoteOrig}`] : []), `Private note to you: ${note || "-"}`, "", approve ? `Contract link sent to ${r.email}:\n${link}` : `Customer ${r.email} was told it is not available.`].join("\n");
-  try {
-    await send(r.email, subject, content);
-    await send(AVIEL, `Owner ${status}: #${row.ref} ${r.name}`, copy);
-  } catch (e) {
-    console.error("mail failed", e);
-    await db.from("rv_requests").update({ status: "new", decided_at: null }).eq("id", id);
-    return json({ error: "mail" }, 500);
+  await send(r.email, subject, content);
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+  let b: Record<string, unknown>;
+  try { b = await req.json(); } catch { return json({ error: "bad" }, 400); }
+  const id = String(b.id ?? "");
+  if (!/^[0-9a-f-]{36}$/.test(id)) return json({ error: "bad" }, 400);
+
+  // ---- Aviel (admin, signed in) sends the result to the guest ----
+  if (b.action === "send") {
+    const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const { data: ud } = await db.auth.getUser(jwt);
+    const uid = ud?.user?.id;
+    const { data: adm } = uid ? await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle() : { data: null };
+    if (!adm) return json({ error: "forbidden" }, 403);
+    const { data: row } = await db.from("rv_requests").select("*").eq("id", id).maybeSingle();
+    if (!row) return json({ error: "notfound" }, 404);
+    if (!["new", "owner_ok", "owner_no"].includes(row.status)) return json({ error: "done", status: row.status }, 409);
+    const approve = b.decision === "approve";
+    try { await sendToGuest(row, approve); } catch (e) { console.error("mail failed", e); return json({ error: "mail" }, 500); }
+    const status = approve ? "approved" : "declined";
+    await db.from("rv_requests").update({ status, decided_at: new Date().toISOString() }).eq("id", id);
+    return json({ ok: true, status });
   }
-  return json({ ok: true, status });
+
+  // ---- owner page (link with token) ----
+  const token = String(b.k ?? "");
+  if (token.length < 20) return json({ error: "bad" }, 400);
+  const { data: row, error: rerr } = await db.from("rv_requests").select("*").eq("id", id).single();
+  if (rerr) console.error("load failed", rerr);
+  if (!row || row.token !== token) return json({ error: "notfound" }, 404);
+  const r = row.data;
+  const u = await loadUnit(r.type);
+  const ol: Lang = u?.lang ?? "en";
+  const ownerStatus = row.status === "owner_ok" || row.status === "approved" ? "approved" : row.status === "owner_no" || row.status === "declined" ? "declined" : row.status;
+  const summary = { ref: row.ref, status: ownerStatus, lang: ol, unit: u ? u.unitName(ol) : r.type, pd: r.pd, rd: r.rd,
+    pl: PLACE[ol][r.pl] ?? "", rl: PLACE[ol][r.rl] ?? "", ppl: r.ppl, days: r.days, name: r.name };
+  if (b.action === "get") return json(summary);
+  if (b.action !== "decide") return json({ error: "bad" }, 400);
+  if (row.status !== "new") return json({ error: "done", status: ownerStatus }, 409);
+
+  const approve = b.decision === "approve";
+  const note = typeof b.note === "string" ? b.note.trim().slice(0, 1000) : "";            // private, only to Aviel
+  const guestNoteOrig = typeof b.guest_note === "string" ? b.guest_note.trim().slice(0, 1000) : ""; // what the owner wrote
+  const translated = await toEnglish(guestNoteOrig);
+  const guestNote = translated ?? guestNoteOrig;                                                       // what the guest will get (English)
+  const status = approve ? "owner_ok" : "owner_no";      // nothing goes to the guest until Aviel sends it from the admin
+  const ownerNote = [guestNote && `GUEST: ${guestNote}`, translated && `ORIGINAL: ${guestNoteOrig}`, note && `PRIVATE: ${note}`].filter(Boolean).join("\n") || null;
+  await db.from("rv_requests").update({ status, owner_note: ownerNote, decided_at: new Date().toISOString() }).eq("id", id);
+
+  const copy = [`Owner ${approve ? "APPROVED" : "DECLINED"} request #${row.ref} (${r.name}, ${r.pd} to ${r.rd}, ${r.days} days)`, `Unit: ${u ? u.unitName("en") : r.type} – owner: ${u?.prov.name ?? "?"}`,
+    `Note for the guest: ${guestNote || "-"}`, ...(translated ? [`Owner wrote (original): ${guestNoteOrig}`] : []), `Private note to you: ${note || "-"}`, "",
+    "NOTHING WAS SENT TO THE GUEST YET.", `Open the admin to send the ${approve ? "contract" : "\"not available\" email"}: ${SITE}/admin/#requests`].join("\n");
+  try { await send(AVIEL, `Owner ${approve ? "approved" : "declined"} #${row.ref} ${r.name} – your decision`, copy); }
+  catch (e) { console.error("mail to Aviel failed", e); }
+  return json({ ok: true, status: approve ? "approved" : "declined" });
 });

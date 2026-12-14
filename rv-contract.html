@@ -413,7 +413,7 @@ camp:'המתחם של Ozora Camp (סימונטורניה)',bud:'בודפשט',ai
 rent:'שכירות',fee:'דמי הזמנה',clean:'ניקיון',gas:'גז ושירותים',deliv:'איסוף והחזרה',tot:'סה״כ',now:'לתשלום עכשיו ל־Ozora Camp (אחרי החתימה)',later:'באיסוף, ישירות לבעל הקרוואן',dep:'פיקדון באיסוף לבעל הקרוואן (חוזר)',
 signT:'פרטים וחתימה',fName:'שם מלא (נהג ראשי)',fPass:'מספר דרכון',fLic:'מספר רישיון נהיגה',fPhone:'טלפון',fEmail:'מייל',fD2:'נהג נוסף (לא חובה)',fD2h:'שם מלא, דרכון ורישיון',
 cAge:'כל הנהגים בני 25 ומעלה, עם לפחות 5 שנות נהיגה.',cAgree:'קראתי את הסכם א׳ (השכרה מול בעל הקרוואן), הבנתי אותו ואני מסכים/ה לכל סעיפיו.',cAgree2:'קראתי את הסכם ב׳ (תיווך מול Ozora Camp), כולל ויתור על תביעות ותקרת אחריות, ואני מסכים/ה לכל סעיפיו.',fSig:'חתימה על הסכם א׳ (השכרה מול בעל הקרוואן)',fSig2:'חתימה על הסכם ב׳ (תיווך מול Ozora Camp)',sigHint:'חתמו עם האצבע או העכבר',sigClear:'ניקוי',signBtn:'שליחת החתימות',
-errFill:'נא למלא שם, דרכון, רישיון וטלפון, לסמן את כל התיבות ולחתום פעמיים.',errSave:'החתימה לא נשמרה. נסו שוב או כתבו לנו בוואטסאפ.',
+errFill:'נא למלא שם, דרכון, רישיון וטלפון, לסמן את כל התיבות ולחתום פעמיים.',notReady:'ההזמנה עדיין בבדיקה אצלנו. נשלח לך מייל ברגע שאפשר לחתום.',errSave:'החתימה לא נשמרה. נסו שוב או כתבו לנו בוואטסאפ.',
 doneT:'החוזה נחתם ✅',doneP:'שלחו לנו הודעה, ונשלח לכם את פרטי התשלום. הקרוואן משוריין רק אחרי שהתשלום מתקבל.',doneWa:'שליחת הודעה בוואטסאפ',waMsg:'היי, חתמתי על חוזה הקרוואן. הזמנה מס׳ {r}. אשמח לפרטי התשלום.'},
 en:{invalid:'This contract link is not valid. Please ask us for a new link on WhatsApp.',title:'Motorhome rental contract',ref:'Booking no.',bookT:'Booking details',priceT:'Price and payment',
 rv:'Motorhome',big:'Large motorhome (up to 6 people)',small:'Compact motorhome – Citroën Jumper (up to 3 people)',pick:'Pickup',ret:'Return',days:'days',daysL:'Days',ppl:'People',renter:'Booked by',
@@ -421,7 +421,7 @@ camp:'Ozora Camp site (Simontornya)',bud:'Budapest',air:'Budapest Airport',
 rent:'Rental',fee:'Booking fee',clean:'Cleaning',gas:'Gas & toilet service',deliv:'Pickup & return',tot:'Total',now:'Pay now to Ozora Camp (after signing)',later:'At pickup, directly to the owner',dep:'Deposit at pickup to the owner (refundable)',
 signT:'Details and signature',fName:'Full name (main driver)',fPass:'Passport number',fLic:'Driving licence number',fPhone:'Phone',fEmail:'Email',fD2:'Second driver (optional)',fD2h:'Full name, passport and licence',
 cAge:'All drivers are 25 or older, with at least 5 years of driving.',cAgree:'I have read Agreement A (rental with the owner), understand it and accept all its terms.',cAgree2:'I have read Agreement B (agency with Ozora Camp), including the waiver of claims and limit of liability, and accept all its terms.',fSig:'Signature for Agreement A (rental with the owner)',fSig2:'Signature for Agreement B (agency with Ozora Camp)',sigHint:'Sign with your finger or mouse',sigClear:'Clear',signBtn:'Submit signatures',
-errFill:'Please fill in name, passport, licence and phone, tick all boxes and sign twice.',errSave:'The signature was not saved. Try again or message us on WhatsApp.',
+errFill:'Please fill in name, passport, licence and phone, tick all boxes and sign twice.',notReady:'Your booking is still being checked. We will email you as soon as you can sign.',errSave:'The signature was not saved. Try again or message us on WhatsApp.',
 doneT:'Contract signed ✅',doneP:'Send us a message and we will send you the payment details. The motorhome is reserved only once payment is received.',doneWa:'Message us on WhatsApp',waMsg:'Hi, I signed the motorhome contract. Booking no. {r}. Please send the payment details.'}};
 let L='he';const t=(k,v)=>{let s=(T[L][k]??k);if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -480,7 +480,7 @@ document.getElementById('sf').addEventListener('submit',async e=>{e.preventDefau
   const {error}=await sb.rpc('sign_rv_contract2',{p_ref:B.ref,p_booking:data,p_name:f.name.value.trim(),p_passport:f.passport.value.trim(),p_licence:f.licence.value.trim(),p_phone:f.phone.value.trim(),p_email:f.email.value.trim(),p_driver2:[f.d2name.value.trim(),f.d2passport.value.trim(),f.d2licence.value.trim()].filter(Boolean).join(' | '),p_signature:S1.cv.toDataURL('image/png'),p_signature_b:S2.cv.toDataURL('image/png'),p_agent:navigator.userAgent.slice(0,300)});
   if(error)throw error;
   document.getElementById('signBox').hidden=true;document.getElementById('done').hidden=false;document.getElementById('done').scrollIntoView({behavior:'smooth'});
- }catch(x){err.textContent=t('errSave');btn.disabled=false}
+ }catch(x){err.textContent=/not_ready/.test(String(x&&x.message||''))?t('notReady'):t('errSave');btn.disabled=false}
 });
 </script>
 </body>
