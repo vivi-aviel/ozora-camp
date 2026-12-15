@@ -65,8 +65,8 @@ function build(he: boolean, title: string, hello: string, intro: string, rows: [
 <div style="background:#0A0A0A;color:#fff;border-radius:16px;padding:18px 20px"><div style="font-size:13px;opacity:.7">Ozora Camp</div><div style="font-size:22px;font-weight:bold;margin-top:4px">${esc(title)}</div></div>
 <p style="font-size:15px;margin:18px 0 6px">${esc(hello)}</p><p style="font-size:15px;margin:0 0 14px">${esc(intro)}</p>
 <table style="width:100%;border-collapse:collapse;font-size:15px;background:#F4F4F0;border-radius:12px">${rows.map(([k, v], i) => `<tr><td style="padding:9px 14px;color:#555;${i ? "border-top:1px solid #e3e1da;" : ""}">${esc(k)}</td><td style="padding:9px 14px;font-weight:bold;${i ? "border-top:1px solid #e3e1da;" : ""}">${cell(v)}</td></tr>`).join("")}</table>
-${sections.map((s) => `<h3 style="font-size:16px;margin:20px 0 6px">${esc(s.h)}</h3><ul style="margin:0;padding-${he ? "right" : "left"}:20px;font-size:14px;line-height:1.6">${s.items.map((x) => `<li>${esc(x).replace(/(https?:\/\/\S+)/g, '<a href="$1">$1</a>')}</li>`).join("")}</ul>`).join("")}
-<p style="font-size:14px;margin:20px 0 0;color:#333">${foot.map((x) => ltr(esc(x)).replace(/(https?:\/\/\S+)/g, '<a href="$1">$1</a>')).join("<br>")}</p></div>`;
+${sections.map((s) => `<h3 style="font-size:16px;margin:20px 0 6px">${esc(s.h)}</h3><ul style="margin:0;padding-${he ? "right" : "left"}:20px;font-size:14px;line-height:1.6">${s.items.map((x) => `<li>${esc(x).replace(/(https?:\/\/\S+)/g, `<a href="$1" style="color:#0A0A0A;font-weight:bold">${he ? "לחצו כאן" : "open"}</a>`)}</li>`).join("")}</ul>`).join("")}
+<p style="font-size:14px;margin:20px 0 0;color:#333">${foot.map((x) => ltr(esc(x)).replace(/(https?:\/\/\S+)/g, `<a href="$1" style="color:#0A0A0A;font-weight:bold">${he ? "לחצו כאן" : "open"}</a>`)).join("<br>")}</p></div>`;
   const text = [title, "", hello, intro, "", ...rows.map(([k, v]) => `${k}: ${v}`), ...sections.flatMap((s) => ["", s.h, ...s.items.map((x) => "- " + x)]), "", ...foot].join("\n");
   return [html, text];
 }
