@@ -169,3 +169,5 @@ main>*,.chatgrid>*,.cols>*{min-width:0}
   body.adm .cats button{background:transparent;box-shadow:none;color:#C9D6CE;text-align:start;border-radius:12px;min-height:44px;padding:0 14px;font-size:15px}
   body.adm .cats button[aria-current=page]{background:#fff;color:var(--ink);font-weight:700}
 }
+
+.avc{display:flex;align-items:center;gap:10px;margin-bottom:12px;border:1.5px solid #22302B}

@@ -7,7 +7,7 @@
   const LG = ADMIN ? 'he' : 'hu';
   const { sb, esc, eur, huf, itemName, STATUS, KIND, ROOM_ITEMS, INTEREST, EMERG, sysTr, translateAll, chime, siren, unlockAudio } = OC;
   const UNITS = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'c1', 'c2'];
-  const ALL = UNITS.concat(['av']); // av = Aviel's own private unit, not a guest room
+  const ALL = ['av'].concat(UNITS); // av = Aviel's own private unit, not a guest room
   const rn = id => id === 'av' ? 'A' : (id || '').replace(/\D/g, '');
   const ESCALATE_MS = 3 * 60 * 1000;
 
@@ -398,15 +398,27 @@
   }
 
   /* ---------- views ---------- */
+  function avCard() {
+    if (ADMIN) return '';
+    const s = D.stays.find(x => x.unit_id === 'av'); if (!s) return '';
+    const op = D.orders.filter(o => o.stay_id === s.id && ['sent', 'in_progress'].includes(o.status)).length;
+    const un = D.messages.filter(m => m.stay_id === s.id && m.sender === 'guest' && !m.read_at).length;
+    return `<div class="card avc"><span class="rn" style="background:#22302B;color:#fff">A</span><div style="flex:1"><b style="font-weight:500">Aviel</b><div class="small muted">${op ? `🔔 ${op} nyitott rendelés` : 'Nincs nyitott rendelés'}${un ? ` · 💬 ${un} új üzenet` : ''}</div></div>
+      <button class="btn ${un ? 'b-sage' : 'b-ghost'} b-sm" data-avchat="${s.id}">💬 Chat${un ? ` (${un})` : ''}</button><button class="btn b-ghost b-sm" data-avbill>🧾</button></div>`;
+  }
+  function bindAv(el) {
+    el.querySelectorAll('[data-avchat]').forEach(b => b.onclick = () => { chatStay = b.dataset.avchat; view = 'chat'; render(); scrollTo({ top: 0 }); });
+    el.querySelectorAll('[data-avbill]').forEach(b => b.onclick = () => { view = 'rooms'; render(); scrollTo({ top: 0 }); });
+  }
   function vOrders(el) {
     const isPre = o => o.scheduled_for && new Date(o.scheduled_for) > Date.now() + 30 * 60e3;
     const open = D.orders.filter(o => ['sent', 'in_progress'].includes(o.status) && !isPre(o) && o.kind !== 'emergency');
     const pre = D.orders.filter(o => ['sent', 'in_progress'].includes(o.status) && isPre(o)).sort((a, b) => new Date(a.scheduled_for) - new Date(b.scheduled_for));
     const done = D.orders.filter(o => !['sent', 'in_progress'].includes(o.status) && o.kind !== 'emergency' && Date.now() - new Date(o.updated_at) < 6 * 3600e3).slice(0, 15);
-    el.innerHTML = `<div class="cols"><section><h2>${esc(t('tOrders'))} <span class="cnt">${open.length}</span></h2>${open.length ? open.map(orderCard).join('') : `<div class="card empty">${esc(t('noOrders'))}</div>`}
+    el.innerHTML = `${avCard()}<div class="cols"><section><h2>${esc(t('tOrders'))} <span class="cnt">${open.length}</span></h2>${open.length ? open.map(orderCard).join('') : `<div class="card empty">${esc(t('noOrders'))}</div>`}
       ${done.length ? `<details class="card" style="margin-top:4px"><summary class="muted">${esc(STATUS.ready[LG])} / ${esc(STATUS.cancelled[LG])} (${done.length})</summary>${done.map(orderCard).join('')}</details>` : ''}</section>
       <section class="precol"><h2>⏰ ${esc(t('tPre'))} <span class="cnt">${pre.length}</span></h2>${pre.length ? pre.map(orderCard).join('') : `<div class="card empty">${esc(t('noPre'))}</div>`}</section></div>`;
-    bindOrders(el);
+    bindOrders(el); bindAv(el);
   }
   function vPre(el) {
     const pre = D.orders.filter(o => o.scheduled_for && ['sent', 'in_progress'].includes(o.status)).sort((a, b) => new Date(a.scheduled_for) - new Date(b.scheduled_for));
@@ -425,8 +437,8 @@
     sb.from('room_messages').update({ read_at: now }).in('id', un.map(m => m.id)).then(() => { }, () => { });
   }
   function vChat(el) {
-    const stays = D.stays.slice().sort((a, b) => { const la = D.messages.filter(m => m.stay_id === a.id).pop(), lb = D.messages.filter(m => m.stay_id === b.id).pop(); return new Date(lb ? lb.created_at : 0) - new Date(la ? la.created_at : 0); });
-    if (!chatStay || !stayById(chatStay)) chatStay = stays[0] && stays[0].id;
+    const stays = D.stays.slice().sort((a, b) => { if ((a.unit_id === 'av') !== (b.unit_id === 'av')) return a.unit_id === 'av' ? -1 : 1; const la = D.messages.filter(m => m.stay_id === a.id).pop(), lb = D.messages.filter(m => m.stay_id === b.id).pop(); return new Date(lb ? lb.created_at : 0) - new Date(la ? la.created_at : 0); });
+    if (!chatStay || !stayById(chatStay)) { const f = stays.find(x => x.unit_id !== 'av') || stays[0]; chatStay = f && f.id; }
     const list = stays.map(s => { const last = D.messages.filter(m => m.stay_id === s.id).pop(); return `<button class="chatrow ${s.id === chatStay ? 'on' : ''}" data-cs="${s.id}"><span class="rn">${esc(rn(s.unit_id))}</span><span style="flex:1;text-align:start"><b style="font-weight:500">${esc(unitName(s.unit_id))}</b><span class="small muted" style="display:block">${esc(last ? ((last.tr && last.tr[LG]) || last.body).slice(0, 60) : D.guests.filter(g => g.stay_id === s.id && !g.removed).map(g => g.name).join(', '))}</span></span>${last ? `<span class="small muted">${fTime(last.created_at)}</span>` : ''}</button>`; }).join('');
     const s = stayById(chatStay);
     const msgs = s ? D.messages.filter(m => m.stay_id === s.id) : [];
