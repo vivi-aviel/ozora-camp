@@ -14,7 +14,7 @@ const HOOK = Deno.env.get("HOOK_SECRET")!;
 // staff texts are Hungarian (Katalin); guest texts follow the guest's language
 const KIND_HU: Record<string, string> = { menu: "Étel és ital", laundry: "Mosás", room: "Szobába", checkout: "Kijelentkezés", interest: "Érdeklődés", emergency: "VÉSZHELYZET", task: "Feladat" };
 const EMERG_HU: Record<string, string> = { key: "Elveszett kulcs / nem tud bejutni", urgent: "Sürgős segítség" };
-const ROOM_HU: Record<string, string> = { toilet_paper: "WC-papír", towels: "Törölköző", blanket: "Plusz takaró", sheets: "Ágyneműcsere", cleaning: "Szobatakarítás", other: "Egyéb", kitchen: "Közös konyha takarítása", hallway: "Folyosó takarítása", worker: "Küldj ide egy munkást" };
+const ROOM_HU: Record<string, string> = { toilet_paper: "WC-papír", towels: "Törölköző", blanket: "Plusz takaró", sheets: "Ágyneműcsere", cleaning: "Szobatakarítás", other: "Egyéb", kitchen: "Közös konyha takarítása", hallway: "Folyosó takarítása", worker: "Küldj ide egy munkást", call: "Hívj fel most" };
 const STATUS: Record<string, Record<string, string>> = {
   in_progress: { he: "בטיפול", en: "In progress", es: "En curso", hu: "Folyamatban" },
   ready: { he: "מוכן ✓", en: "Ready ✓", es: "Listo ✓", hu: "Kész ✓" },
@@ -51,7 +51,7 @@ async function guestSubs(stayId: string) {
 }
 // ---------- Aviel (admin): Hebrew, only what needs him ----------
 const EMERG_HE: Record<string, string> = { key: "איבד מפתח / לא יכול להיכנס", urgent: "מקרה חירום" };
-const ROOM_HE: Record<string, string> = { toilet_paper: "נייר טואלט", towels: "מגבות", blanket: "שמיכה נוספת", sheets: "החלפת מצעים", cleaning: "ניקוי חדר", other: "אחר", kitchen: "ניקוי המטבח המשותף", hallway: "ניקוי המסדרון", worker: "לשלוח אליי עובד" };
+const ROOM_HE: Record<string, string> = { toilet_paper: "נייר טואלט", towels: "מגבות", blanket: "שמיכה נוספת", sheets: "החלפת מצעים", cleaning: "ניקוי חדר", other: "אחר", kitchen: "ניקוי המטבח המשותף", hallway: "ניקוי המסדרון", worker: "לשלוח אליי עובד", call: "תתקשרי אליי" };
 const KIND_HE: Record<string, string> = { menu: "אוכל ושתייה", laundry: "כביסה", room: "לחדר", checkout: "צ׳ק־אאוט", interest: "התעניינות", emergency: "חירום", task: "משימה" };
 const unitHe = (id: string) => { if (id === "av") return "אביאל (פרטי)"; const n = (id || "").replace(/\D/g, ""); return id?.startsWith("c") ? `קרוואן ${n}` : `חדר ${n}`; };
 const itemsHe = (items: any[]) => (items || []).filter((i) => !i.out).map((i) => `${i.key ? ROOM_HE[i.key] : (i.he || i.en || "")}${i.qty > 1 ? " × " + i.qty : ""}`).join(", ");
@@ -92,6 +92,8 @@ Deno.serve(async (req) => {
     if (record.kind === "emergency") {
       await send(await staffSubs(), () => ({ title: `🚨 VÉSZHELYZET · ${unit}`, body: EMERG_HU[record.subtype] || EMERG_HU.urgent, urgent: true, tag: "em", url: "./staff.html" }));
       await send(await adminSubs(), () => ({ title: `🚨 חירום · ${unitHe(record.unit_id)}`, body: EMERG_HE[record.subtype] || EMERG_HE.urgent, urgent: true, tag: "aem" + record.id, url: "./admin/rooms.html" }));
+    } else if (record.kind === "task" && (record.items || []).some((i: any) => i.key === "call")) {
+      await send(await staffSubs(), () => ({ title: "📞 Aviel: hívj fel most!", body: "Aviel kéri, hogy azonnal hívd fel.", urgent: true, tag: "call" + record.id, url: "./staff.html" }));
     } else {
       const body = record.kind === "menu" ? itemsText(record.items) : (record.kind === "room" || record.kind === "task") ? itemsText(record.items) : (KIND_HU[record.kind] || "");
       const note = record.note ? ` · ${record.note_tr?.hu || record.note}` : "";
@@ -140,6 +142,12 @@ Deno.serve(async (req) => {
     if (record.kind === "pre_unseen") await send(await staffSubs(), () => ({ title: `⏰ Előrendelés – még nem láttad · ${unitLabel(o.unit_id)}`, body: preBody(), tag: "pu" + o.id, url: "./staff.html" }));
     if (record.kind === "em_repeat") await send(await staffSubs(), () => ({ title: `🚨 VÉSZHELYZET · ${unitLabel(o.unit_id)} – nyomd meg: Láttam (${o.n}/10)`, body: EMERG_HU[o.subtype] || EMERG_HU.urgent, urgent: true, tag: "em", url: "./staff.html" }));
     if (record.kind === "nudge") await send(await staffSubs(), () => ({ title: `🔔 Emlékeztető · ${unitLabel(o.unit_id)}`, body: `${o.kind === "menu" || o.kind === "room" || o.kind === "task" ? itemsText(o.items) : (KIND_HU[o.kind] || "")} – kérlek, nézd meg`, tag: "n" + o.id, url: "./staff.html" }));
+    if (record.kind === "supply") {
+      const SUP_HE: Record<string, string> = { toilet_paper: "נייר טואלט", towels: "מגבות", sheets: "מצעים", coffee: "קפה", soap: "סבון / שמפו", cleaning: "חומרי ניקוי", trash: "שקיות זבל", gas: "גז" };
+      const items = (o.items || []).map((k: string) => SUP_HE[k] || k).join(", ");
+      const note = o.note_he || o.note || "";
+      await send(await adminSubs(), () => ({ title: "📦 קטלין: נגמר במלאי", body: [items, note].filter(Boolean).join(" · "), tag: "sup" + record.id, url: "./admin/rooms.html" }));
+    }
     if (record.kind === "em_late") await send(await adminSubs(), () => ({ title: `🚨 קטלין לא אישרה חירום · ${unitHe(o.unit_id)}`, body: EMERG_HE[o.subtype] || EMERG_HE.urgent, urgent: true, tag: "ael" + o.id, url: "./admin/rooms.html" }));
   }
   return new Response("ok");

@@ -102,7 +102,7 @@
   async function load() {
     const { data: stays } = await sb.from('room_stays').select('*').is('ended_at', null);
     const ids = (stays || []).map(s => s.id); const inIds = ids.length ? ids : ['00000000-0000-0000-0000-000000000000'];
-    const [g, o, m, p, mn, st, ks, cm] = await Promise.all([
+    const [g, o, m, p, mn, st, ks, cm, uc] = await Promise.all([
       sb.from('room_guests').select('*').in('stay_id', inIds).order('created_at'),
       sb.from('room_orders').select('*').in('stay_id', inIds).order('created_at', { ascending: false }),
       sb.from('room_messages').select('*').in('stay_id', inIds).order('created_at'),
@@ -110,9 +110,10 @@
       ADMIN ? sb.from('menu_items').select('*').order('category').order('sort').order('name_he') : sb.from('menu_items').select('*').eq('active', true).order('category').order('sort'),
       sb.from('app_settings').select('value').eq('key', 'room_info').maybeSingle(),
       sb.from('app_settings').select('value').eq('key', 'katalin_status').maybeSingle(),
-      sb.from('community_messages').select('*').eq('removed', false).order('created_at').limit(200)
+      sb.from('community_messages').select('*').eq('removed', false).order('created_at').limit(200),
+      sb.from('unit_clean').select('*')
     ]);
-    D = { stays: stays || [], guests: g.data || [], orders: o.data || [], messages: m.data || [], payments: p.data || [], menu: mn.data || [], info: (st.data && st.data.value) || {}, status: (ks && ks.data && ks.data.value) || null, camp: (cm && cm.data) || [] };
+    D = { stays: stays || [], guests: g.data || [], orders: o.data || [], messages: m.data || [], payments: p.data || [], menu: mn.data || [], info: (st.data && st.data.value) || {}, status: (ks && ks.data && ks.data.value) || null, camp: (cm && cm.data) || [], clean: (uc && uc.data) || [] };
     alerts(); render();
   }
   let reloadT = null; const reload = () => { clearTimeout(reloadT); reloadT = setTimeout(load, 250); };
@@ -195,6 +196,7 @@
     OC.keepUI($('app'), () => { $('app').innerHTML = top + '<div id="v"></div>'; views[view]($('v')); });
     const sbn = $('soundBtn'); if (sbn) sbn.onclick = enableSound;
     const stb = $('stBtn'); if (stb) stb.onclick = () => available() ? awayModal() : setStatus(true, null);
+    const spb = $('supBtn'); if (spb) spb.onclick = supplyModal;
     bindEmergency();
     if (ADMIN) bindNewGuest();
   }
@@ -204,7 +206,7 @@
   function statusBar() {
     const on = available();
     const last = ADMIN ? lastKatalin() : null;
-    return `<div class="status ${on ? 'on' : 'off'}"><span style="flex:1">${esc(on ? t('avOn') : t('avOff', { t: fBack(D.status.back_at) }))}${last ? ` <span style="opacity:.8">· הגיבה לאחרונה ${esc(ago(last))}</span>` : ''}</span>${ADMIN ? '' : `<button class="btn b-ghost b-sm" id="stBtn">${esc(on ? t('setOff') : t('setOn'))}</button>`}</div>`;
+    return `<div class="status ${on ? 'on' : 'off'}"><span style="flex:1">${esc(on ? t('avOn') : t('avOff', { t: fBack(D.status.back_at) }))}${last ? ` <span style="opacity:.8">· הגיבה לאחרונה ${esc(ago(last))}</span>` : ''}</span>${ADMIN ? '' : `<button class="btn b-ghost b-sm" id="stBtn">${esc(on ? t('setOff') : t('setOn'))}</button>`}</div>${ADMIN ? '' : `<button class="btn b-ghost" id="supBtn" style="width:100%;margin-bottom:12px">📦 ${HU ? 'Elfogyott valami – szólok Avielnek' : 'נגמר משהו במלאי'}</button>`}`;
   }
   async function setStatus(av, backAt) {
     D.status = { available: av, back_at: backAt }; closeModal(); render();
@@ -271,8 +273,8 @@
     const kpi = (lbl, big, sub, extra = '') => `<div class="kpi"><div class="kl">${esc(lbl)}</div><div class="kb">${big}</div>${extra}<div class="ks">${esc(sub)}</div></div>`;
     const tile = i => {
       const g = i.gs && i.gs[0];
-      const meta = !i.s ? 'מוכן לאורחים' : i.em ? 'חירום · ' + ago(i.em.created_at) : i.s.checkout_requested_at ? 'ביקש צ׳ק־אאוט' : i.open.length ? orderTitle(i.open[0]).slice(0, 34) + ' · ' + ago(i.open[0].created_at) : i.due > 0.01 ? 'חייב ' + eur(i.due) : 'שילם הכל';
-      const badge = i.em ? '🚨' : i.s && i.s.checkout_requested_at ? '🧾' : i.open.length ? '⏱ ' + i.open.length : i.unread ? '💬 ' + i.unread : '';
+      const meta = !i.s ? (cleanOf(i.u).needs_clean ? 'מחכה לניקיון' : 'מוכן לאורחים') : i.em ? 'חירום · ' + ago(i.em.created_at) : i.s.checkout_requested_at ? 'ביקש צ׳ק־אאוט' : i.open.length ? orderTitle(i.open[0]).slice(0, 34) + ' · ' + ago(i.open[0].created_at) : i.due > 0.01 ? 'חייב ' + eur(i.due) : 'שילם הכל';
+      const badge = !i.s && cleanOf(i.u).needs_clean ? '🧹' : i.em ? '🚨' : i.s && i.s.checkout_requested_at ? '🧾' : i.open.length ? '⏱ ' + i.open.length : i.unread ? '💬 ' + i.unread : '';
       return `<button class="utile u-${i.st}" data-unit="${i.u}"><span class="ut"><b>${esc(unitName(i.u))}</b><span>${badge}</span></span><span class="ug">${i.s ? esc((g ? g.name : '') + ' · ' + i.gs.reduce((n, x) => n + (+x.people || 1), 0)) : 'פנוי'}</span><span class="um">${esc(meta)}</span></button>`;
     };
     el.innerHTML = `<div class="hhead"><div><h2 style="margin:0">${esc(greet())} אביאל</h2><div class="muted small">${esc(new Date().toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' }))} · ${occ.length} מתוך ${UNITS.length} יחידות תפוסות</div></div>
@@ -291,6 +293,7 @@
   function feedHtml() {
     const ev = [];
     const gName = id => (guestById(id) || {}).name || '';
+    for (const c of D.clean) if (c.cleaned_at) ev.push({ t: c.cleaned_at, i: '✨', c: 'f-sage', u: c.unit_id, x: `${unitName(c.unit_id)} נוקה` });
     for (const g of D.guests) if (!g.removed) ev.push({ t: g.created_at, i: '👤', c: 'f-sage', u: g.unit_id, x: `${g.name} נכנס/ה ל${unitName(g.unit_id)} · ${g.people || 1} אנשים` });
     for (const o of D.orders) {
       if (o.kind === 'emergency') ev.push({ t: o.created_at, i: '🚨', c: 'f-red', u: o.unit_id, x: `${unitName(o.unit_id)} · חירום: ${orderTitle(o)}` });
@@ -398,12 +401,35 @@
   }
 
   /* ---------- views ---------- */
+  const cleanOf = u => D.clean.find(c => c.unit_id === u) || {};
+  const HU = LG !== 'he';
+  function cleanRow(u) {
+    if (u === 'av') return '';
+    const c = cleanOf(u);
+    return `<div class="ln" style="margin-top:8px;border:0">${c.needs_clean ? `<span class="tag" style="background:#FBEFD9;color:#8A5A00">🧹 ${HU ? 'Takarításra vár' : 'מחכה לניקיון'}</span>` : `<span class="small muted">${c.cleaned_at ? '✨ ' + (HU ? 'Kitakarítva ' : 'נוקה ') + fWhen(c.cleaned_at) : ''}</span>`}<button class="btn ${c.needs_clean ? 'b-sage' : 'b-ghost'} b-sm" data-clean="${u}">✨ ${HU ? 'Kitakarítva' : 'נוקה'}</button></div>`;
+  }
+  const SUPPLY = { toilet_paper: ['WC-papír', 'נייר טואלט'], towels: ['Törölköző', 'מגבות'], sheets: ['Ágynemű', 'מצעים'], coffee: ['Kávé', 'קפה'], soap: ['Szappan / sampon', 'סבון / שמפו'], cleaning: ['Tisztítószer', 'חומרי ניקוי'], trash: ['Szemeteszsák', 'שקיות זבל'], gas: ['Gáz', 'גז'] };
+  function supplyModal() {
+    const sel = new Set();
+    modal('📦 ' + (HU ? 'Elfogyott valami' : 'נגמר במלאי'), `<p class="small muted">${HU ? 'Aviel azonnal értesítést kap.' : 'אביאל יקבל התראה מיד.'}</p><div class="chips">${Object.entries(SUPPLY).map(([k, v]) => `<button type="button" class="chip" aria-pressed="false" data-sup="${k}">${esc(HU ? v[0] : v[1])}</button>`).join('')}</div>
+      <label class="field" style="margin-top:10px">${HU ? 'Megjegyzés (nem kötelező)' : 'הערה (לא חובה)'}<textarea class="in" id="supNote" maxlength="500"></textarea></label><button class="btn b-sage" id="supSend" style="width:100%;margin-top:12px">${HU ? 'Küldés Avielnek' : 'שליחה'}</button>`, ov => {
+      ov.querySelectorAll('[data-sup]').forEach(b => b.onclick = () => { const k = b.dataset.sup; sel.has(k) ? sel.delete(k) : sel.add(k); b.setAttribute('aria-pressed', String(sel.has(k))); });
+      ov.querySelector('#supSend').onclick = async e => {
+        const note = ov.querySelector('#supNote').value.trim(); if (!sel.size && !note) return; e.target.disabled = true;
+        let he = ''; if (note) { try { he = (await OC.translateAll(note, LG, ['he'])).he || ''; } catch (x) { } }
+        const { error } = await sb.rpc('staff_supply', { p_items: [...sel], p_note: note, p_note_he: he });
+        if (error) { e.target.disabled = false; return toast(t('err'), true); }
+        closeModal(); toast(HU ? 'Elküldve Avielnek ✓' : 'נשלח ✓');
+      };
+    });
+  }
   function avCard() {
     if (ADMIN) return '';
     const s = D.stays.find(x => x.unit_id === 'av'); if (!s) return '';
     const op = D.orders.filter(o => o.stay_id === s.id && ['sent', 'in_progress'].includes(o.status)).length;
     const un = D.messages.filter(m => m.stay_id === s.id && m.sender === 'guest' && !m.read_at).length;
     return `<div class="card avc"><span class="rn" style="background:#22302B;color:#fff">A</span><div style="flex:1"><b style="font-weight:500">Aviel</b><div class="small muted">${op ? `🔔 ${op} nyitott rendelés` : 'Nincs nyitott rendelés'}${un ? ` · 💬 ${un} új üzenet` : ''}</div></div>
+      ${(() => { const g = D.guests.find(x => x.stay_id === s.id && !x.removed); const ph = g && (g.phone || '').replace(/[^\d+]/g, ''); return ph && ph.length > 5 ? `<a class="btn b-ghost b-sm" href="tel:${esc(ph)}">📞</a>` : ''; })()}
       <button class="btn ${un ? 'b-sage' : 'b-ghost'} b-sm" data-avchat="${s.id}">💬 Chat${un ? ` (${un})` : ''}</button><button class="btn b-ghost b-sm" data-avbill>🧾</button></div>`;
   }
   function bindAv(el) {
@@ -487,12 +513,12 @@
   function vRooms(el) {
     el.innerHTML = ALL.map(u => {
       const s = D.stays.find(x => x.unit_id === u);
-      if (!s) return `<div class="card room"><div class="oh"><span class="rn">${esc(rn(u))}</span><b style="flex:1;font-weight:500">${esc(unitName(u))}</b><span class="tag" style="border:1px solid var(--line)">${esc(t('empty'))}</span></div></div>`;
+      if (!s) return `<div class="card room"><div class="oh"><span class="rn">${esc(rn(u))}</span><b style="flex:1;font-weight:500">${esc(unitName(u))}</b><span class="tag" style="border:1px solid var(--line)">${esc(t('empty'))}</span></div>${cleanRow(u)}</div>`;
       const gs = D.guests.filter(g => g.stay_id === s.id && !g.removed); const x = totals(s.id);
       const lines = D.orders.filter(o => o.stay_id === s.id && !['cancelled', 'out_of_stock'].includes(o.status) && (+o.total_eur || +o.total_huf));
       const pays = D.payments.filter(p => p.stay_id === s.id);
       return `<div class="card room"><div class="oh"><span class="rn">${esc(rn(u))}</span><b style="flex:1;font-weight:500">${esc(unitName(u))}</b><span class="tag pay-${s.pay_status}">${esc(t('pay_' + s.pay_status))}</span></div>
-        ${s.checkout_requested_at ? `<div class="banner" style="margin-top:8px">🧾 ${esc(t('checkoutReq'))} · ${fTime(s.checkout_requested_at)}</div>` : ''}
+        ${cleanRow(u)}${s.checkout_requested_at ? `<div class="banner" style="margin-top:8px">🧾 ${esc(t('checkoutReq'))} · ${fTime(s.checkout_requested_at)}</div>` : ''}
         <h3>${esc(t('guests'))}</h3>${gs.map(g => `<div class="ln"><span>${esc(g.name)} · ${g.people} · <a class="num" href="tel:${esc(g.phone.replace(/[^\d+]/g, ''))}">${esc(g.phone)}</a> · ${esc(g.lang)}</span>${ADMIN ? `<button class="btn b-ghost b-xs" data-gdel="${g.id}" data-n="${esc(g.name)}">✕</button>` : ''}</div>`).join('') || `<div class="small muted">—</div>`}
         <h3>${esc(t('bill'))}</h3>${billDetail(lines)}
         ${pays.map(p => `<div class="ln small"><span>${esc(t('paidLbl'))} · ${esc(p.method || '')} · ${fTime(p.created_at)}</span><span class="num">−${p.currency === 'EUR' ? eur(p.amount) : huf(p.amount)}</span></div>`).join('')}
@@ -500,6 +526,7 @@
         <div class="chips">${['owing', 'partial', 'paid'].map(k => `<button class="chip" aria-pressed="${s.pay_status === k}" data-pay="${s.id}" data-k="${k}">${esc(t('pay_' + k))}</button>`).join('')}<button class="chip" data-addpay="${s.id}">＋ ${esc(t('addPay'))}</button></div>
         ${ADMIN ? `<button class="btn b-ghost" style="margin-top:10px" data-reset="${u}">${esc(t('reset'))}</button>` : ''}</div>`;
     }).join('');
+    el.querySelectorAll('[data-clean]').forEach(b => b.onclick = async () => { b.disabled = true; const u = b.dataset.clean; const { error } = await sb.rpc('staff_mark_clean', { p_unit: u }); if (error) { b.disabled = false; return toast(t('err'), true); } const c = cleanOf(u); if (c.unit_id) { c.needs_clean = false; c.cleaned_at = new Date().toISOString(); } else D.clean.push({ unit_id: u, needs_clean: false, cleaned_at: new Date().toISOString() }); toast(HU ? 'Kitakarítva ✓' : 'סומן ✓'); render(); });
     el.querySelectorAll('[data-pay]').forEach(b => b.onclick = async () => { const st = stayById(b.dataset.pay); if (st) { st.pay_status = b.dataset.k; render(); } try { await upd('room_stays', b.dataset.pay, { pay_status: b.dataset.k }); } catch (e) { } load(); });
     el.querySelectorAll('[data-addpay]').forEach(b => b.onclick = () => payModal(b.dataset.addpay));
     el.querySelectorAll('[data-gdel]').forEach(b => b.onclick = async () => { if (!await ask(t('removeQ', { n: b.dataset.n }), t('removeGuest'))) return; await upd('room_guests', b.dataset.gdel, { removed: true, seen_by_admin: true }); load(); });
@@ -636,7 +663,7 @@
     await load();
     try {
       const ch = sb.channel('ops');
-      ['room_orders', 'room_messages', 'room_guests', 'room_stays', 'room_payments', 'menu_items', 'community_messages'].forEach(tb => ch.on('postgres_changes', { event: '*', schema: 'public', table: tb }, reload));
+      ['room_orders', 'room_messages', 'room_guests', 'room_stays', 'room_payments', 'menu_items', 'community_messages', 'unit_clean'].forEach(tb => ch.on('postgres_changes', { event: '*', schema: 'public', table: tb }, reload));
       ch.subscribe();
     } catch (e) { }
     if (OC.pushOK() && Notification.permission === 'granted') OC.enablePush(pushSaveStaff).catch(() => { });

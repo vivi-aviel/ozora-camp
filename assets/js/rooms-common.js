@@ -59,7 +59,8 @@ window.OC = (function () {
     other: { he: 'אחר', en: 'Other', es: 'Otro', hu: 'Egyéb' },
     kitchen: { he: 'ניקוי המטבח המשותף', en: 'Clean the shared kitchen', es: 'Limpiar la cocina común', hu: 'Közös konyha takarítása' },
     hallway: { he: 'ניקוי המסדרון', en: 'Clean the hallway', es: 'Limpiar el pasillo', hu: 'Folyosó takarítása' },
-    worker: { he: 'לשלוח אליי עובד', en: 'Send a worker to me', es: 'Envíame a un trabajador', hu: 'Küldj ide egy munkást' }
+    worker: { he: 'לשלוח אליי עובד', en: 'Send a worker to me', es: 'Envíame a un trabajador', hu: 'Küldj ide egy munkást' },
+    call: { he: 'תתקשרי אליי', en: 'Call me', es: 'Llámame', hu: 'Hívj fel most' }
   };
   const INTEREST = {
     camping: { he: 'ציוד קמפינג', en: 'Camping gear', es: 'Equipo de camping', hu: 'Kempingfelszerelés' },

@@ -167,7 +167,7 @@ main>*,.chatgrid>*,.cols>*{min-width:0}
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/js/rooms-common.js?v=1796900000"></script>
+<script src="assets/js/rooms-common.js?v=1796910000"></script>
 <script>
 const {sb,esc,eur,huf,itemName,STATUS,KIND,ROOM_ITEMS,INTEREST,EMERG,translateAll}=OC;
 const T={
@@ -380,7 +380,7 @@ setInterval(()=>{document.querySelectorAll('[data-cancel]').forEach(b=>{const le
 function vHome(){
   const open=(S.orders||[]).filter(o=>['sent','in_progress'].includes(o.status)||(o.status==='ready'&&Date.now()-new Date(o.created_at)<3*3600e3)).slice(0,3);
   $('app').innerHTML=`${open.length?open.map(o=>orderCard(o,true)).join(''):''}
-  ${S.unit&&S.unit.id==='av'?`<div class="card"><h2 style="margin:0 0 8px">📋 משימה לקטלין</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${['kitchen','hallway','worker','other'].map(k=>`<button type="button" class="chip" style="justify-content:center;white-space:normal;min-height:44px" data-task="${k}">${k==='kitchen'?'🧽':k==='hallway'?'🧹':k==='worker'?'🙋':'✏️'} ${esc(ROOM_ITEMS[k].he)}</button>`).join('')}</div></div>`:''}
+  ${S.unit&&S.unit.id==='av'?`<div class="card"><h2 style="margin:0 0 8px">📋 משימה לקטלין</h2><button type="button" class="btn" data-task="call" style="width:100%;margin-bottom:8px;background:var(--bad);color:#fff">📞 קטלין, תתקשרי אליי</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${['kitchen','hallway','worker','other'].map(k=>`<button type="button" class="chip" style="justify-content:center;white-space:normal;min-height:44px" data-task="${k}">${k==='kitchen'?'🧽':k==='hallway'?'🧹':k==='worker'?'🙋':'✏️'} ${esc(ROOM_ITEMS[k].he)}</button>`).join('')}</div></div>`:''}
   <div class="tiles">
     <button class="tile" data-a="menu"><span class="ic">${ic('menu')}</span><b>${esc(t('tMenu'))}</b><span>${esc(t('tMenuS'))}</span></button>
     <button class="tile" data-a="laundry"><span class="ic">${ic('laundry')}</span><b>${esc(t('tLaundry'))}</b><span>${esc(t('tLaundryS'))}</span></button>
