@@ -1162,7 +1162,7 @@ async function reload2(){
   try{
     const res=await Promise.all(['seasons','units','bookings','payouts'].map(c=>sb.from(c).select('*')));
     const bad=res.find(r=>r.error);if(bad)throw bad.error;
-    ['seasons','units','bookings','payouts'].forEach((c,i)=>{S[c]=res[i].data.map(toApp);S.got[c]=true});
+    ['seasons','units','bookings','payouts'].forEach((c,i)=>{S[c]=res[i].data.filter(x=>!(c==='units'&&x.type==='private')).map(toApp);S.got[c]=true});
     S.err=null;S.cached=false;cacheSave();
     if(!S.seasons.find(s=>s.id===curSeasonId)&&S.seasons.length){curSeasonId=([...S.seasons].find(s=>s.isPublic)||[...S.seasons].sort((a,b)=>(b.start||'').localeCompare(a.start||''))[0]).id}
   }catch(e){console.error(e);S.err='load'}

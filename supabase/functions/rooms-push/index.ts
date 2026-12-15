@@ -24,6 +24,7 @@ const STATUS: Record<string, Record<string, string>> = {
 const YOUR_ORDER: Record<string, string> = { he: "ההזמנה שלכם: {s}", en: "Your order: {s}", es: "Tu pedido: {s}", hu: "A rendelésed: {s}" };
 
 const unitLabel = (id: string) => {
+  if (id === "av") return "Aviel";
   const n = (id || "").replace(/\D/g, "");
   return id?.startsWith("c") ? `${n}. lakókocsi` : `${n}. szoba`;
 };
@@ -52,7 +53,7 @@ async function guestSubs(stayId: string) {
 const EMERG_HE: Record<string, string> = { key: "איבד מפתח / לא יכול להיכנס", urgent: "מקרה חירום" };
 const ROOM_HE: Record<string, string> = { toilet_paper: "נייר טואלט", towels: "מגבות", blanket: "שמיכה נוספת", sheets: "החלפת מצעים", cleaning: "ניקוי חדר", other: "אחר" };
 const KIND_HE: Record<string, string> = { menu: "אוכל ושתייה", laundry: "כביסה", room: "לחדר", checkout: "צ׳ק־אאוט", interest: "התעניינות", emergency: "חירום" };
-const unitHe = (id: string) => { const n = (id || "").replace(/\D/g, ""); return id?.startsWith("c") ? `קרוואן ${n}` : `חדר ${n}`; };
+const unitHe = (id: string) => { if (id === "av") return "אביאל (פרטי)"; const n = (id || "").replace(/\D/g, ""); return id?.startsWith("c") ? `קרוואן ${n}` : `חדר ${n}`; };
 const itemsHe = (items: any[]) => (items || []).filter((i) => !i.out).map((i) => `${i.key ? ROOM_HE[i.key] : (i.he || i.en || "")}${i.qty > 1 ? " × " + i.qty : ""}`).join(", ");
 const orderHe = (o: any) => (o.kind === "menu" || o.kind === "room") ? itemsHe(o.items) : (KIND_HE[o.kind] || "");
 async function adminSubs() {
@@ -127,7 +128,7 @@ Deno.serve(async (req) => {
     const ids = (active ?? []).map((x: any) => x.id).filter((id: string) => id !== record.stay_id);
     const { data: gs, error } = ids.length ? await sb.from("push_subscriptions").select("*").eq("role", "guest").in("stay_id", ids) : { data: [], error: null };
     console.log("[push] sos guest subs:", gs?.length ?? 0, error ? "DB ERROR " + JSON.stringify(error) : "");
-    await send(gs ?? [], (lang) => ({ title: SOS_T[lang] || SOS_T.en, body: `${record.name} · ${record.unit_id.startsWith("c") ? "🚐" : "🛏"} ${record.unit_id.replace(/\D/g, "")}: ${record.tr?.[lang] || record.body}`, urgent: true, tag: "sos" + record.id, url: "./room.html#camp" }));
+    await send(gs ?? [], (lang) => ({ title: SOS_T[lang] || SOS_T.en, body: `${record.name} · ${record.unit_id === "av" ? "Aviel" : (record.unit_id.startsWith("c") ? "🚐 " : "🛏 ") + record.unit_id.replace(/\D/g, "")}: ${record.tr?.[lang] || record.body}`, urgent: true, tag: "sos" + record.id, url: "./room.html#camp" }));
     await send(await staffSubs(), () => ({ title: `🆘 Segítséget kér · ${unitLabel(record.unit_id)}`, body: `${record.name}: ${record.tr?.hu || record.body}`, urgent: true, tag: "sos" + record.id, url: "./staff.html" }));
     await send(await adminSubs(), () => ({ title: `🆘 מבקש עזרה · ${unitHe(record.unit_id)}`, body: `${record.name}: ${record.tr?.he || record.body}`, urgent: true, tag: "asos" + record.id, url: "./admin/rooms.html" }));
   } else if (table === "push_events" && op === "INSERT") {

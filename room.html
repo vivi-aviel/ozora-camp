@@ -167,7 +167,7 @@ main>*,.chatgrid>*,.cols>*{min-width:0}
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/js/rooms-common.js?v=1796870000"></script>
+<script src="assets/js/rooms-common.js?v=1796880000"></script>
 <script>
 const {sb,esc,eur,huf,itemName,STATUS,KIND,ROOM_ITEMS,INTEREST,EMERG,translateAll}=OC;
 const T={
@@ -234,7 +234,7 @@ const $=id=>document.getElementById(id);
 function toast(msg,err){const el=$('toast');el.textContent=msg;el.className='toast'+(err?' err':'');el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,3500)}
 const isOffline=e=>!navigator.onLine||/fetch|network|Failed/i.test(String(e&&e.message||e));
 async function rpc(fn,args){if(!sb)throw new Error('network');const {data,error}=await sb.rpc(fn,args);if(error)throw error;return data}
-function unitLabel(u){if(!u)return'';const n=(u.name||'').replace(/[^\d]/g,'');return (u.type==='caravan'?t('unitCaravan'):t('unitRoom'))+' '+n}
+function unitLabel(u){if(!u)return'';if(u.type==='private'||u.name==='av')return 'Aviel';const n=(u.name||'').replace(/[^\d]/g,'');return (u.type==='caravan'?t('unitCaravan'):t('unitRoom'))+' '+n}
 const fdt=s=>{const d=new Date(s);return d.toLocaleString(L==='he'?'he-IL':L==='es'?'es-ES':'en-GB',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})};
 const ftime=s=>new Date(s).toLocaleTimeString(L==='he'?'he-IL':'en-GB',{hour:'2-digit',minute:'2-digit'});
 
@@ -303,7 +303,7 @@ function renderJoin(){
     try{const tok=await rpc('room_join',{p_unit:urlUnit,p_name:f.name.value.trim(),p_people:+f.people.value||1,p_phone:f.phone.value.trim(),p_lang:f.lang.value});
       token=tok;unit=urlUnit;try{localStorage.setItem(K_TOKEN,tok);localStorage.setItem(K_UNIT,urlUnit)}catch(e){}
       keepUrl();await load();iosGuide();
-    }catch(x){er.textContent=isOffline(x)?t('offline'):(/bad room/.test(x.message)?t('badRoom'):/room full/.test(x.message)?t('full',{n:urlUnit==='r8'?10:3}):t('err'));btn.disabled=false}
+    }catch(x){er.textContent=isOffline(x)?t('offline'):(/bad room/.test(x.message)?t('badRoom'):/room full/.test(x.message)?t('full',{n:urlUnit==='r8'?10:urlUnit==='av'?2:3}):t('err'));btn.disabled=false}
   });
 }
 
@@ -555,7 +555,7 @@ function vCamp(){
   const rows=list.map(m=>{let h='';const d=new Date(m.created_at).toDateString();if(d!==lastDay){h+=`<div class="day">${esc(dayLabel(m.created_at))}</div>`;lastDay=d}
     const shown=m.lang===L?m.body:((m.tr&&m.tr[L])||m.body);const tag=TAGS.find(x=>x[0]===m.tag);
     const helpers=m.helpers||[];const iHelp=helpers.some(x=>x.id===S.me.id);
-    const who=`${esc(m.name)} · ${m.unit&&m.unit[0]==='c'?'🚐':'🛏'} ${esc((m.unit||'').replace(/\D/g,''))}`;
+    const who=`${esc(m.name)} · ${m.unit==='av'?'Aviel':`${m.unit&&m.unit[0]==='c'?'🚐':'🛏'} ${esc((m.unit||'').replace(/\D/g,''))}`}`;
     if(m.sos)return h+`<div class="sos"><div class="small" style="font-weight:700">${esc(t('sosT'))} · ${who}</div><div>${esc(shown)}</div>${shown!==m.body?`<div class="o">${esc(t('trFrom'))}</div>`:''}<div class="sosb">${m.mine?'':iHelp?`<span class="small">${esc(t('youHelp'))}</span>`:`<button class="btn b-red b-sm" data-help="${m.id}">${esc(t('help'))}</button>`}${helpers.length?`<span class="small">${esc(t('helping',{n:helpers.length}))}: ${esc(helpers.map(x=>x.name).join(', '))}</span>`:''}<span class="small muted" style="margin-inline-start:auto">${ftime(m.created_at)}</span></div></div>`;
     return h+`<div class="m ${m.mine?'me':'them'} gap">${m.mine?'':`<div class="who">${who}</div>`}${tag?`<span class="ctag">${esc(t(tag[1]))}</span> `:''}${esc(shown)}<div class="meta"><span>${ftime(m.created_at)}${shown!==m.body?' · '+esc(t('trFrom')):''}</span></div></div>`}).join('');
   $('app').innerHTML=`<div class="card"><h2>👥 ${esc(t('campT'))}</h2><p class="small muted" style="margin:0 0 8px">${esc(t('campP'))}</p>

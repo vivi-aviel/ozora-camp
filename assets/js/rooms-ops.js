@@ -7,6 +7,8 @@
   const LG = ADMIN ? 'he' : 'hu';
   const { sb, esc, eur, huf, itemName, STATUS, KIND, ROOM_ITEMS, INTEREST, EMERG, sysTr, translateAll, chime, siren, unlockAudio } = OC;
   const UNITS = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'c1', 'c2'];
+  const ALL = UNITS.concat(['av']); // av = Aviel's own private unit, not a guest room
+  const rn = id => id === 'av' ? 'A' : (id || '').replace(/\D/g, '');
   const ESCALATE_MS = 3 * 60 * 1000;
 
   const T = {
@@ -45,7 +47,7 @@
     }
   };
   const t = (k, v) => { let s = (T[LG][k] ?? T.hu[k] ?? k); if (v && typeof s === 'string') for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
-  const unitName = id => { const n = (id || '').replace(/\D/g, ''); return id && id[0] === 'c' ? t('caravan', { n }) : t('room', { n }); };
+  const unitName = id => { if (id === 'av') return LG === 'he' ? 'אביאל (פרטי)' : 'Aviel (tulajdonos)'; const n = (id || '').replace(/\D/g, ''); return id && id[0] === 'c' ? t('caravan', { n }) : t('room', { n }); };
   const $ = id => document.getElementById(id);
 
   let D = { stays: [], guests: [], orders: [], messages: [], payments: [], menu: [], info: {} };
@@ -185,7 +187,7 @@
     const newMsgs = D.messages.filter(m => m.sender === 'guest' && Date.now() - new Date(m.created_at) < 15 * 60e3).length;
     nav.innerHTML = navItems().map(([k, l]) => `<button data-v="${k}" ${view === k ? 'aria-current="page"' : ''}>${esc(l)}${k === 'pre' && preCount ? ` <span class="cnt">${preCount}</span>` : ''}${k === 'chat' && newMsgs ? ` <span class="cnt">${newMsgs}</span>` : ''}</button>`).join('');
     nav.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; render(); scrollTo({ top: 0 }); const a = $('app'); a.classList.remove('enter'); void a.offsetWidth; a.classList.add('enter'); clearTimeout(render._t); render._t = setTimeout(() => a.classList.remove('enter'), 260); });
-    $('sub').textContent = D.stays.length + ' / ' + UNITS.length + ' · ' + new Date().toLocaleDateString(LG === 'he' ? 'he-IL' : 'hu-HU', { weekday: 'long', day: 'numeric', month: 'long' });
+    $('sub').textContent = D.stays.filter(x => x.unit_id !== 'av').length + ' / ' + UNITS.length + ' · ' + new Date().toLocaleDateString(LG === 'he' ? 'he-IL' : 'hu-HU', { weekday: 'long', day: 'numeric', month: 'long' });
     let top = '';
     if (!soundOk && !(('Notification' in window) && Notification.permission === 'granted')) top += `<button class="banner" id="soundBtn" style="width:100%;border:0;text-align:start">${esc(t('soundOn'))}</button>`;
     top += statusBar() + emergencyBanner() + (ADMIN ? newGuestBanner() + (view === 'home' ? '' : lateBanner()) : '');
@@ -262,7 +264,7 @@
     return { u, s, gs, open, em, unread, due, st };
   }
   function vHome(el) {
-    const infos = UNITS.map(unitInfo); const occ = infos.filter(i => i.s);
+    const infos = ALL.map(unitInfo); const occ = infos.filter(i => i.s && i.u !== 'av');
     const open = D.orders.filter(isOpenReq); const oldest = open.reduce((m, o) => Math.max(m, Date.now() - new Date(o.created_at)), 0);
     const unreadU = occ.filter(i => i.unread); const unread = unreadU.reduce((n, i) => n + i.unread, 0);
     const dueU = occ.filter(i => i.due > 0.01); const due = dueU.reduce((n, i) => n + i.due, 0); const rate = +D.info.huf_per_eur || 400;
@@ -309,14 +311,14 @@
     const x = totals(i.s.id); const g0 = i.gs[0] || {}; const phone = (g0.phone || '').replace(/[^\d+]/g, '');
     const msgs = D.messages.filter(m => m.stay_id === i.s.id && m.sender !== 'system').slice(-3);
     const since = new Date(i.s.started_at).toLocaleDateString('he-IL', { weekday: 'long' });
-    modal(unitName(u), `<div class="rhead"><span class="rn big u-${i.st}">${esc(u.replace(/\D/g, ''))}</span><div><div>${esc(i.gs.map(g => g.name + ' · ' + (g.people || 1)).join(', '))}</div><div class="small muted">${esc(i.gs.map(g => g.lang).join(', '))} · מאז ${esc(since)}</div></div></div>
+    modal(unitName(u), `<div class="rhead"><span class="rn big u-${i.st}">${esc(rn(u))}</span><div><div>${esc(i.gs.map(g => g.name + ' · ' + (g.people || 1)).join(', '))}</div><div class="small muted">${esc(i.gs.map(g => g.lang).join(', '))} · מאז ${esc(since)}</div></div></div>
       <div class="qacts">${phone ? `<a class="qa b-sage" href="tel:${esc(phone)}">📞<span>התקשר</span></a>` : ''}<button class="qa" id="rsMsg">💬<span>הודעה</span></button><button class="qa" id="rsPay">💶<span>רשום תשלום</span></button></div>
       ${i.em ? `<div class="alert"><b>🚨 ${esc(orderTitle(i.em))}</b><div class="small">${esc(ago(i.em.created_at))} · קטלין עוד לא אישרה</div></div>` : ''}
       ${i.open.length ? `<h3>בקשות פתוחות</h3>${i.open.map(o => orderCard(o) + (!o.seen_at ? `<button class="btn b-ghost b-sm nudge" data-nudge="${o.id}">🔔 תזכורת לקטלין</button>` : '')).join('')}` : ''}
       <h3>צ׳אט אחרון</h3>${msgs.length ? `<div class="msgs" style="max-height:none">${msgs.map(m => { const mine = m.sender !== 'guest'; return `<div class="m ${mine ? 'me' : 'them'}">${esc(mine ? m.body : ((m.tr && m.tr.he) || m.body))}<div class="meta">${mine ? (m.read_at ? '✓✓' : '✓') : ''} <span>${fTime(m.created_at)}</span></div></div>`; }).join('')}</div>` : '<p class="muted small">אין הודעות עדיין.</p>'}
       <h3>חשבון</h3><div class="card" style="padding:12px 14px">${billDetail(D.orders.filter(o => o.stay_id === i.s.id && !['cancelled', 'out_of_stock'].includes(o.status) && (+o.total_eur || +o.total_huf)))}<div class="ln"><span>סה״כ</span><span class="num">${eur(x.e)}</span></div><div class="ln"><span>שולם</span><span class="num">${eur(x.pe + x.ph / (+D.info.huf_per_eur || 400))}</span></div><div class="ln" style="border:0;font-size:17px"><b style="font-weight:500">לתשלום</b><span class="num">${eur(x.due)} · ${huf(x.dueHuf)}</span></div>
       ${i.s.checkout_requested_at ? `<div class="banner" style="margin-top:6px">🧾 ביקש צ׳ק־אאוט · ${fTime(i.s.checkout_requested_at)}</div>` : ''}</div>
-      <div class="ln" style="margin-top:12px"><span>אורחים בחדר: ${i.gs.length} / ${(u === 'r8' ? 10 : 3) + (+i.s.extra_guests || 0)}</span><button class="btn b-ghost b-sm" id="rsSlot">➕ אישור אורח נוסף</button></div>
+      <div class="ln" style="margin-top:12px"><span>אורחים בחדר: ${i.gs.length} / ${(u === 'r8' ? 10 : u === 'av' ? 2 : 3) + (+i.s.extra_guests || 0)}</span><button class="btn b-ghost b-sm" id="rsSlot">➕ אישור אורח נוסף</button></div>
       <button class="btn b-ghost" id="rsReset" style="width:100%;margin-top:14px;color:var(--bad)">איפוס חדר (אחרי צ׳ק־אאוט)</button>`, ov => {
       bindOrders(ov);
       ov.querySelector('#rsMsg').onclick = () => { closeModal(); chatStay = i.s.id; view = 'chat'; render(); scrollTo({ top: 0 }); };
@@ -328,7 +330,7 @@
   }
   function palette() {
     const acts = navItems().map(([k, l]) => ({ k: 'v:' + k, l: '→ ' + l, s: l }));
-    const units = UNITS.map(u => { const i = unitInfo(u); return { k: 'u:' + u, l: unitName(u) + (i.s ? ' · ' + i.gs.map(g => g.name).join(', ') : ' · פנוי'), s: unitName(u) + ' ' + u + ' ' + (i.gs || []).map(g => g.name + ' ' + g.phone).join(' ') }; });
+    const units = ALL.map(u => { const i = unitInfo(u); return { k: 'u:' + u, l: unitName(u) + (i.s ? ' · ' + i.gs.map(g => g.name).join(', ') : ' · פנוי'), s: unitName(u) + ' ' + u + ' ' + (i.gs || []).map(g => g.name + ' ' + g.phone).join(' ') }; });
     const all = units.concat(acts);
     modal('', `<input class="in" id="pq" placeholder="חדר, שם אורח, טלפון או מסך…" autocomplete="off" style="font-size:17px"><div id="pr" class="pres"></div>`, ov => {
       const q = ov.querySelector('#pq'), r = ov.querySelector('#pr'); let sel = 0, list = all;
@@ -347,7 +349,7 @@
     const nt = noteText(o);
     const done = ['ready', 'cancelled', 'out_of_stock'].includes(o.status);
     return `<div class="card order ${o.kind === 'emergency' ? 'em' : ''} ${o.scheduled_for ? 'pre' : ''}">
-      <div class="oh"><span class="rn">${esc((o.unit_id || '').replace(/\D/g, ''))}</span><div style="flex:1"><b style="font-weight:500">${esc(unitName(o.unit_id))} · ${esc(KIND[o.kind][LG])}</b><div class="small muted">${fTime(o.created_at)} · ${esc(g.name || '')}${g.phone ? ` · <a class="num" href="tel:${esc(g.phone.replace(/[^\d+]/g, ''))}">${esc(g.phone)}</a>` : ''}</div></div><span class="tag st-${o.status}">${esc(STATUS[o.status][LG])}</span></div>
+      <div class="oh"><span class="rn">${esc(rn(o.unit_id))}</span><div style="flex:1"><b style="font-weight:500">${esc(unitName(o.unit_id))} · ${esc(KIND[o.kind][LG])}</b><div class="small muted">${fTime(o.created_at)} · ${esc(g.name || '')}${g.phone ? ` · <a class="num" href="tel:${esc(g.phone.replace(/[^\d+]/g, ''))}">${esc(g.phone)}</a>` : ''}</div></div><span class="tag st-${o.status}">${esc(STATUS[o.status][LG])}</span></div>
       ${o.scheduled_for ? `<div class="when">⏰ ${esc(t('for'))}: <b>${esc(fWhen(o.scheduled_for))}</b></div>` : ''}
       ${o.kind === 'menu' ? items : `<div class="big">${esc(orderTitle(o))}</div>`}
       ${nt ? `<div class="note">📝 ${esc(nt)}${nt !== o.note ? `<div class="small muted">${esc(t('origNote'))}: ${esc(o.note)}</div>` : ''}</div>` : ''}
@@ -425,7 +427,7 @@
   function vChat(el) {
     const stays = D.stays.slice().sort((a, b) => { const la = D.messages.filter(m => m.stay_id === a.id).pop(), lb = D.messages.filter(m => m.stay_id === b.id).pop(); return new Date(lb ? lb.created_at : 0) - new Date(la ? la.created_at : 0); });
     if (!chatStay || !stayById(chatStay)) chatStay = stays[0] && stays[0].id;
-    const list = stays.map(s => { const last = D.messages.filter(m => m.stay_id === s.id).pop(); return `<button class="chatrow ${s.id === chatStay ? 'on' : ''}" data-cs="${s.id}"><span class="rn">${esc(s.unit_id.replace(/\D/g, ''))}</span><span style="flex:1;text-align:start"><b style="font-weight:500">${esc(unitName(s.unit_id))}</b><span class="small muted" style="display:block">${esc(last ? ((last.tr && last.tr[LG]) || last.body).slice(0, 60) : D.guests.filter(g => g.stay_id === s.id && !g.removed).map(g => g.name).join(', '))}</span></span>${last ? `<span class="small muted">${fTime(last.created_at)}</span>` : ''}</button>`; }).join('');
+    const list = stays.map(s => { const last = D.messages.filter(m => m.stay_id === s.id).pop(); return `<button class="chatrow ${s.id === chatStay ? 'on' : ''}" data-cs="${s.id}"><span class="rn">${esc(rn(s.unit_id))}</span><span style="flex:1;text-align:start"><b style="font-weight:500">${esc(unitName(s.unit_id))}</b><span class="small muted" style="display:block">${esc(last ? ((last.tr && last.tr[LG]) || last.body).slice(0, 60) : D.guests.filter(g => g.stay_id === s.id && !g.removed).map(g => g.name).join(', '))}</span></span>${last ? `<span class="small muted">${fTime(last.created_at)}</span>` : ''}</button>`; }).join('');
     const s = stayById(chatStay);
     const msgs = s ? D.messages.filter(m => m.stay_id === s.id) : [];
     if (s && document.visibilityState === 'visible') markRead(s.id);
@@ -471,13 +473,13 @@
     return h;
   }
   function vRooms(el) {
-    el.innerHTML = UNITS.map(u => {
+    el.innerHTML = ALL.map(u => {
       const s = D.stays.find(x => x.unit_id === u);
-      if (!s) return `<div class="card room"><div class="oh"><span class="rn">${esc(u.replace(/\D/g, ''))}</span><b style="flex:1;font-weight:500">${esc(unitName(u))}</b><span class="tag" style="border:1px solid var(--line)">${esc(t('empty'))}</span></div></div>`;
+      if (!s) return `<div class="card room"><div class="oh"><span class="rn">${esc(rn(u))}</span><b style="flex:1;font-weight:500">${esc(unitName(u))}</b><span class="tag" style="border:1px solid var(--line)">${esc(t('empty'))}</span></div></div>`;
       const gs = D.guests.filter(g => g.stay_id === s.id && !g.removed); const x = totals(s.id);
       const lines = D.orders.filter(o => o.stay_id === s.id && !['cancelled', 'out_of_stock'].includes(o.status) && (+o.total_eur || +o.total_huf));
       const pays = D.payments.filter(p => p.stay_id === s.id);
-      return `<div class="card room"><div class="oh"><span class="rn">${esc(u.replace(/\D/g, ''))}</span><b style="flex:1;font-weight:500">${esc(unitName(u))}</b><span class="tag pay-${s.pay_status}">${esc(t('pay_' + s.pay_status))}</span></div>
+      return `<div class="card room"><div class="oh"><span class="rn">${esc(rn(u))}</span><b style="flex:1;font-weight:500">${esc(unitName(u))}</b><span class="tag pay-${s.pay_status}">${esc(t('pay_' + s.pay_status))}</span></div>
         ${s.checkout_requested_at ? `<div class="banner" style="margin-top:8px">🧾 ${esc(t('checkoutReq'))} · ${fTime(s.checkout_requested_at)}</div>` : ''}
         <h3>${esc(t('guests'))}</h3>${gs.map(g => `<div class="ln"><span>${esc(g.name)} · ${g.people} · <a class="num" href="tel:${esc(g.phone.replace(/[^\d+]/g, ''))}">${esc(g.phone)}</a> · ${esc(g.lang)}</span>${ADMIN ? `<button class="btn b-ghost b-xs" data-gdel="${g.id}" data-n="${esc(g.name)}">✕</button>` : ''}</div>`).join('') || `<div class="small muted">—</div>`}
         <h3>${esc(t('bill'))}</h3>${billDetail(lines)}
