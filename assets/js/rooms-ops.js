@@ -158,7 +158,7 @@
   }
   function orderTitle(o) {
     if (o.kind === 'menu') return (o.items || []).filter(i => !i.out).map(i => itemName(i, LG) + OC.optText(i, LG) + ' × ' + i.qty).join(', ');
-    if (o.kind === 'room') return (o.items || []).map(i => itemName(i, LG) + (i.qty > 1 ? ' × ' + i.qty : '')).join(', ');
+    if (o.kind === 'room' || o.kind === 'task') return (o.items || []).map(i => itemName(i, LG) + (i.qty > 1 ? ' × ' + i.qty : '')).join(', ');
     if (o.kind === 'interest') return KIND.interest[LG] + ((INTEREST[o.subtype] || {})[LG] || '');
     if (o.kind === 'emergency') return (EMERG[o.subtype] || EMERG.urgent)[LG];
     return KIND[o.kind][LG];

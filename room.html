@@ -167,7 +167,7 @@ main>*,.chatgrid>*,.cols>*{min-width:0}
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/js/rooms-common.js?v=1796880000"></script>
+<script src="assets/js/rooms-common.js?v=1796900000"></script>
 <script>
 const {sb,esc,eur,huf,itemName,STATUS,KIND,ROOM_ITEMS,INTEREST,EMERG,translateAll}=OC;
 const T={
@@ -355,7 +355,7 @@ const ic=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke=
 
 function orderTitle(o){
   if(o.kind==='menu')return (o.items||[]).map(i=>`${esc(itemName(i,L))}${esc(OC.optText(i,L))} × ${i.qty}`).join(', ');
-  if(o.kind==='room')return (o.items||[]).map(i=>`${esc(itemName(i,L))}${i.qty>1?' × '+i.qty:''}`).join(', ');
+  if(o.kind==='room'||o.kind==='task')return (o.items||[]).map(i=>`${esc(itemName(i,L))}${i.qty>1?' × '+i.qty:''}`).join(', ');
   if(o.kind==='interest')return esc(KIND.interest[L]+((INTEREST[o.subtype]||{})[L]||''));
   if(o.kind==='emergency')return '🚨 '+esc((EMERG[o.subtype]||EMERG.urgent)[L]);
   return esc(KIND[o.kind][L]);
@@ -380,6 +380,7 @@ setInterval(()=>{document.querySelectorAll('[data-cancel]').forEach(b=>{const le
 function vHome(){
   const open=(S.orders||[]).filter(o=>['sent','in_progress'].includes(o.status)||(o.status==='ready'&&Date.now()-new Date(o.created_at)<3*3600e3)).slice(0,3);
   $('app').innerHTML=`${open.length?open.map(o=>orderCard(o,true)).join(''):''}
+  ${S.unit&&S.unit.id==='av'?`<div class="card"><h2 style="margin:0 0 8px">📋 משימה לקטלין</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${['kitchen','hallway','worker','other'].map(k=>`<button type="button" class="chip" style="justify-content:center;white-space:normal;min-height:44px" data-task="${k}">${k==='kitchen'?'🧽':k==='hallway'?'🧹':k==='worker'?'🙋':'✏️'} ${esc(ROOM_ITEMS[k].he)}</button>`).join('')}</div></div>`:''}
   <div class="tiles">
     <button class="tile" data-a="menu"><span class="ic">${ic('menu')}</span><b>${esc(t('tMenu'))}</b><span>${esc(t('tMenuS'))}</span></button>
     <button class="tile" data-a="laundry"><span class="ic">${ic('laundry')}</span><b>${esc(t('tLaundry'))}</b><span>${esc(t('tLaundryS'))}</span></button>
@@ -392,6 +393,9 @@ function vHome(){
   <div class="quick">${S.info&&S.info.wifi_pass?`<button class="chip" data-q="wifi">${esc(t('quickWifi'))}</button>`:''}<a class="chip" href="https://www.google.com/maps/search/?api=1&query=Ozora%20Gate" target="_blank" rel="noopener">${esc(t('quickFest'))}</a><button class="chip" data-q="em" style="color:var(--bad)">${esc(t('quickEm'))}</button></div>
   ${tabSummary(true)}
   ${emergencyBox()}`;
+  $('app').querySelectorAll('[data-task]').forEach(b=>b.onclick=async()=>{const k=b.dataset.task;
+    if(k==='other'){sheet('✏️ משימה לקטלין',`<div class="card"><label class="field">מה צריך? (יתורגם להונגרית)<textarea class="in" name="note" maxlength="1000"></textarea></label></div><button class="btn b-sage" id="ts" style="margin-top:12px">${esc(t('send'))}</button>`,ov=>{ov.querySelector('#ts').onclick=async e=>{const n=ov.querySelector('[name=note]').value.trim();if(!n)return;e.target.disabled=true;if(!await send('task',[{key:'other'}],null,n,null))e.target.disabled=false}});return}
+    if(!await ask(ROOM_ITEMS[k].he+'?',t('send')))return;b.disabled=true;await send('task',[{key:k}],null,'',null);b.disabled=false});
   const qw=$('app').querySelector('[data-q=wifi]');if(qw)qw.onclick=async()=>{try{await navigator.clipboard.writeText(S.info.wifi_pass);toast(t('copied'))}catch(e){}};
   const qe=$('app').querySelector('[data-q=em]');if(qe)qe.onclick=()=>{const e=$('app').querySelector('.em');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})};
   $('app').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='menu')menuSheet(false);else if(a==='pre')menuSheet(true);else if(a==='laundry')laundrySheet();else if(a==='room')roomSheet();else go(a)});

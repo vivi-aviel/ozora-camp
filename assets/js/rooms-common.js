@@ -56,7 +56,10 @@ window.OC = (function () {
     blanket: { he: 'שמיכה נוספת', en: 'Extra blanket', es: 'Manta extra', hu: 'Plusz takaró' },
     sheets: { he: 'החלפת מצעים', en: 'Change of sheets', es: 'Cambio de sábanas', hu: 'Ágyneműcsere' },
     cleaning: { he: 'ניקוי חדר', en: 'Room cleaning', es: 'Limpieza de la habitación', hu: 'Szobatakarítás' },
-    other: { he: 'אחר', en: 'Other', es: 'Otro', hu: 'Egyéb' }
+    other: { he: 'אחר', en: 'Other', es: 'Otro', hu: 'Egyéb' },
+    kitchen: { he: 'ניקוי המטבח המשותף', en: 'Clean the shared kitchen', es: 'Limpiar la cocina común', hu: 'Közös konyha takarítása' },
+    hallway: { he: 'ניקוי המסדרון', en: 'Clean the hallway', es: 'Limpiar el pasillo', hu: 'Folyosó takarítása' },
+    worker: { he: 'לשלוח אליי עובד', en: 'Send a worker to me', es: 'Envíame a un trabajador', hu: 'Küldj ide egy munkást' }
   };
   const INTEREST = {
     camping: { he: 'ציוד קמפינג', en: 'Camping gear', es: 'Equipo de camping', hu: 'Kempingfelszerelés' },
@@ -77,7 +80,8 @@ window.OC = (function () {
     room: { he: 'לחדר', en: 'For the room', es: 'Para la habitación', hu: 'Szobába' },
     checkout: { he: 'בקשת צ׳ק־אאוט', en: 'Checkout request', es: 'Solicitud de salida', hu: 'Kijelentkezés' },
     interest: { he: 'מתעניין ב־', en: 'Interested in ', es: 'Interesado en ', hu: 'Érdeklődik: ' },
-    emergency: { he: 'חירום', en: 'Emergency', es: 'Emergencia', hu: 'VÉSZHELYZET' }
+    emergency: { he: 'חירום', en: 'Emergency', es: 'Emergencia', hu: 'VÉSZHELYZET' },
+    task: { he: 'משימה מאביאל', en: 'Task from Aviel', es: 'Tarea de Aviel', hu: 'Feladat Avieltől' }
   };
   const EMERG = {
     key: { he: 'איבדתי מפתח / לא יכול להיכנס', en: 'Lost key / locked out', es: 'Perdí la llave / no puedo entrar', hu: 'Elveszett kulcs / nem tud bejutni' },
