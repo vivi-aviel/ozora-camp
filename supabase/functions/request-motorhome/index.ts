@@ -98,6 +98,8 @@ Deno.serve(async (req) => {
   }
   const minDays = Number(u.unit.price?.min_days) || 0;
   if (minDays && days < minDays) return new Response("min_days", { status: 400, headers: CORS });
+  const { data: busy } = await db.rpc("rv_busy", { p_slug: r.type });
+  if (Array.isArray(busy) && busy.some((x: any) => r.pd < x.rd && r.rd > x.pd)) return new Response("busy", { status: 409, headers: CORS });
   const P = prices(u, days, r.pl, r.rl, r.full);   // computed here, not trusted from the browser
   Object.assign(r, { days, tot: P.tot, now: P.now, later: P.later });
 

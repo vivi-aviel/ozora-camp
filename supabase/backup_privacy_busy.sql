@@ -1,0 +1,5 @@
+-- Applied 2026-12-15
+-- 1) Daily internal snapshot of key tables (kept 14 days): backup.snapshots, cron 'ozora-backup' 02:40 UTC
+-- 2) rv_busy(slug): taken motorhome date ranges (signed contracts + owner_ok/approved requests), public, no personal data
+-- 3) purge_old_ids(): passport/licence/signatures removed 12 months after rental end, cron 'ozora-privacy-purge' 02:50 UTC
+-- (see chat log for the exact SQL; functions live in the database)
