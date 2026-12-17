@@ -1,0 +1,99 @@
+// Ozora Camp apartments app: push notifications for guests (apt.html), owners (host.html) and Aviel (admin/apts.html).
+// Separate from rooms-push. Called by the database (supabase/apt_app.sql). Deploy with "Verify JWT" turned OFF.
+import webpush from "npm:web-push@3.6.7";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+webpush.setVapidDetails(
+  Deno.env.get("VAPID_SUBJECT") ?? "mailto:ozoracamp.app@gmail.com",
+  Deno.env.get("VAPID_PUBLIC_KEY")!,
+  Deno.env.get("VAPID_PRIVATE_KEY")!,
+);
+const HOOK = Deno.env.get("HOOK_SECRET")!;
+
+const ISSUE: Record<string, Record<string, string>> = {
+  no_entry: { hu: "Nem tud bejutni / elveszett kulcs", he: "אין כניסה / מפתח אבד", en: "Can't get in / lost key", es: "No puedo entrar / llave perdida" },
+  no_water: { hu: "Nincs víz", he: "אין מים", en: "No water", es: "No hay agua" },
+  no_power: { hu: "Nincs áram", he: "אין חשמל", en: "No electricity", es: "No hay luz" },
+  no_hot_water: { hu: "Nincs meleg víz", he: "אין מים חמים", en: "No hot water", es: "No hay agua caliente" },
+  leak: { hu: "Szivárgás / beázás", he: "נזילה", en: "Leak", es: "Fuga de agua" },
+  danger: { hu: "Veszély", he: "סכנה", en: "Danger", es: "Peligro" },
+  other: { hu: "Egyéb hiba", he: "תקלה אחרת", en: "Other problem", es: "Otro problema" },
+  emergency: { hu: "VÉSZHELYZET", he: "חירום", en: "EMERGENCY", es: "EMERGENCIA" },
+};
+const FIXED: Record<string, string> = { he: "בעל הבית סימן שהתקלה טופלה ✓", en: "The host marked the problem as fixed ✓", es: "El anfitrión marcó el problema como resuelto ✓", hu: "A házigazda megoldottnak jelölte ✓" };
+const L = (o: Record<string, string>, lang: string) => o[lang] || o.en;
+const short = (e: string) => (e || "").slice(0, 60) + "…";
+
+async function subs(role: string, col?: string, val?: string) {
+  let q = sb.from("apt_push_subs").select("*").eq("role", role);
+  if (col && val) q = q.eq(col, val);
+  const { data, error } = await q;
+  console.log("[apt] subs", role, col ?? "", val ?? "", data?.length ?? 0, error ? "DB ERROR " + JSON.stringify(error) : "");
+  return data ?? [];
+}
+async function booking(id: string) {
+  const { data } = await sb.from("apt_bookings").select("id, guest_name, lang, rental_slug").eq("id", id).maybeSingle();
+  if (!data) return null;
+  const { data: r } = await sb.from("rentals").select("name_hu, name_he, name_en").eq("slug", data.rental_slug).maybeSingle();
+  return { ...data, house_hu: r?.name_hu || r?.name_en || "", house_he: r?.name_he || r?.name_en || "", house_en: r?.name_en || r?.name_hu || "" };
+}
+async function hostName(id: string) {
+  const { data } = await sb.from("providers").select("name").eq("id", id).maybeSingle();
+  return data?.name || "";
+}
+async function send(list: any[], build: (lang: string) => any) {
+  await Promise.all(list.map(async (s) => {
+    try {
+      const body = JSON.stringify(build(s.lang || "en"));
+      const res = await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body, { TTL: 86400, urgency: "high" });
+      console.log("[apt] SENT", res?.statusCode, s.role, short(s.endpoint));
+    } catch (e: any) {
+      console.error("[apt] FAILED", e?.statusCode, String(e?.message ?? e), short(s.endpoint));
+      if (e?.statusCode === 404 || e?.statusCode === 410) await sb.from("apt_push_subs").delete().eq("endpoint", s.endpoint);
+    }
+  }));
+}
+const text = (r: any, lang: string) => (r.lang === lang ? r.body : (r.tr?.[lang] || r.body));
+
+Deno.serve(async (req) => {
+  if (req.headers.get("x-hook-secret") !== HOOK) return new Response("forbidden", { status: 403 });
+  const { table, op, record: r } = await req.json();
+  console.log("[apt] event", table, op, r?.channel ?? r?.kind ?? "", r?.sender ?? "");
+
+  if (table === "apt_messages" && op === "INSERT") {
+    const b = r.booking_id ? await booking(r.booking_id) : null;
+    const gUrl = "./apt.html", hUrl = "./host.html", aUrl = "./admin/apts.html";
+    if (r.channel === "main") {
+      if (r.sender !== "host") await send(await subs("host", "provider_id", r.provider_id), () => ({
+        title: r.sender === "admin" ? `💬 Ozora Camp · ${b?.guest_name ?? ""}` : `💬 ${b?.guest_name ?? ""} · ${b?.house_hu ?? ""}`, body: text(r, "hu"), tag: "am" + r.id, url: hUrl }));
+      if (r.sender !== "guest") await send(await subs("guest", "booking_id", r.booking_id), (lang) => ({
+        title: r.sender === "admin" ? "Ozora Camp" : `💬 ${lang === "he" ? (b?.house_he ?? "") : (b?.house_en ?? "")}`, body: text(r, lang), tag: "am" + r.id, url: gUrl }));
+    } else if (r.channel === "guest_admin") {
+      if (r.sender === "guest") await send(await subs("admin"), () => ({ title: `✉️ אורח · ${b?.guest_name ?? ""}`, body: text(r, "he"), tag: "aga" + r.id, url: aUrl }));
+      else await send(await subs("guest", "booking_id", r.booking_id), (lang) => ({ title: "Ozora Camp", body: text(r, lang), tag: "aga" + r.id, url: gUrl }));
+    } else if (r.channel === "host_admin") {
+      if (r.sender === "host") { const hn = await hostName(r.provider_id); await send(await subs("admin"), () => ({ title: `✉️ בעל בית · ${hn}`, body: text(r, "he"), tag: "aha" + r.id, url: aUrl })); }
+      else await send(await subs("host", "provider_id", r.provider_id), () => ({ title: "Ozora Camp · Aviel", body: text(r, "hu"), urgent: true, tag: "aha" + r.id, url: hUrl }));
+    }
+  } else if (table === "apt_issues" && op === "INSERT") {
+    const b = await booking(r.booking_id);
+    const em = r.key === "emergency";
+    const note = (lang: string) => (r.note ? " · " + (r.lang === lang ? r.note : (r.note_tr?.[lang] || r.note)) : "");
+    await send(await subs("host", "provider_id", r.provider_id), () => ({
+      title: `${em ? "🚨" : r.urgent ? "⚠️" : "🔧"} ${ISSUE[r.key].hu} · ${b?.house_hu ?? ""}`, body: `${b?.guest_name ?? ""}${note("hu")}`, urgent: em || r.urgent, tag: "ai" + r.id, url: "./host.html" }));
+    if (em) await send(await subs("admin"), () => ({ title: `🚨 חירום בדירה · ${b?.house_he ?? ""}`, body: `${b?.guest_name ?? ""}${note("he")}`, urgent: true, tag: "aem" + r.id, url: "./admin/apts.html" }));
+  } else if (table === "apt_issues" && op === "UPDATE" && r.status === "resolved") {
+    await send(await subs("guest", "booking_id", r.booking_id), (lang) => ({ title: L(ISSUE[r.key], lang), body: L(FIXED, lang), tag: "ar" + r.id, url: "./apt.html" }));
+  } else if (table === "apt_blocked" && op === "INSERT") {
+    const b = r.booking_id ? await booking(r.booking_id) : null;
+    const who = r.sender === "host" ? `בעל הבית (${await hostName(r.provider_id)})` : `האורח ${b?.guest_name ?? ""}`;
+    await send(await subs("admin"), () => ({ title: `🚫 ניסיון לשתף פרטי קשר · ${b?.house_he ?? ""}`, body: `${who}: ${r.body}`, tag: "ab" + r.id, url: "./admin/apts.html" }));
+  } else if (table === "apt_events" && op === "INSERT") {
+    const p = r.payload || {};
+    const b = p.booking_id ? await booking(p.booking_id) : null;
+    if (r.kind === "issue_late") await send(await subs("admin"), () => ({ title: `⏱ תקלה דחופה בלי מענה 30 דק׳ · ${b?.house_he ?? ""}`, body: `${ISSUE[p.key]?.he ?? ""} · ${b?.guest_name ?? ""}`, urgent: true, tag: "ail" + p.id, url: "./admin/apts.html" }));
+    if (r.kind === "msg_late") await send(await subs("admin"), () => ({ title: `⏱ בעל הבית לא ענה שעתיים · ${b?.house_he ?? ""}`, body: `${b?.guest_name ?? ""}: ${text(p, "he")}`, tag: "aml" + p.id, url: "./admin/apts.html" }));
+  }
+  return new Response("ok");
+});

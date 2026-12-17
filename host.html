@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="hu" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#4E6B5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ozora Vendégek">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<title>Ozora Camp – Házigazda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/rooms-ops.css?v=1796920000">
+<style>
+.iss{border-inline-start:4px solid var(--amber)}.iss.urg{border-inline-start-color:var(--bad)}.iss.em{border:2px solid var(--bad)}.iss.done{border-inline-start-color:var(--ok);opacity:.75}
+.iss .ih{display:flex;gap:10px;align-items:center}.iss .ih span{font-size:24px}.iss .ih b{flex:1;font-weight:500;font-size:17px}
+.rules{background:var(--sage-bg);color:var(--sage);border-radius:12px;padding:8px 12px;font-size:13.5px;margin-bottom:8px}
+.ios ol{margin:6px 0 0;padding-inline-start:22px}.ios li{margin:6px 0}
+#banners{max-width:1200px;margin:12px auto 0;padding:0 16px;display:grid;gap:8px}
+.banner .btn{flex:none}
+.stay-meta{font-size:13.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="hero"><img src="assets/img/lake-sm.jpg" alt="">
+  <div class="top"><div class="row1"><span class="brand" id="brand">Ozora Camp</span></div><nav class="cats" id="nav" hidden></nav></div>
+  <div class="htxt"><h1 id="h1">Vendégek</h1><p id="sub"></p></div>
+</div>
+<div id="banners"></div>
+<main id="app"></main>
+<div id="modal"></div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/rooms-common.js?v=1796920000"></script>
+<script>
+/* Ozora Camp apartments – host (owner) app, Hungarian only.
+   The host talks with his guests only here; messages are translated both ways. Contact details are blocked. */
+const {sb,esc,translateAll}=OC;
+const ISSUE={no_entry:['🔑','Nem tud bejutni / elveszett kulcs'],no_water:['🚱','Nincs víz'],no_power:['⚡','Nincs áram'],no_hot_water:['🚿','Nincs meleg víz'],leak:['💧','Szivárgás / beázás'],danger:['⚠️','Veszély'],other:['✏️','Egyéb hiba'],emergency:['🚨','VÉSZHELYZET']};
+const LANG={he:'🇮🇱 héber',en:'🇬🇧 angol',es:'🇪🇸 spanyol',hu:'🇭🇺 magyar',de:'🇩🇪 német'};
+const QUICK=['Szívesen! 🙂','Mindjárt megnézem.','10 percen belül ott vagyok.','Megoldottam, kérlek nézd meg.','Jó pihenést!'];
+const q=new URLSearchParams(location.search);
+const K_P='oc_host_p',K_K='oc_host_k',K_S='oc_host_state',K_IOS='oc_host_ios';
+let pid=q.get('p'),key=q.get('k');
+try{if(!pid||!key){pid=localStorage.getItem(K_P);key=localStorage.getItem(K_K)}else{localStorage.setItem(K_P,pid);localStorage.setItem(K_K,key)}}catch(e){}
+try{if(pid&&key)history.replaceState(null,'','host.html?p='+encodeURIComponent(pid)+'&k='+encodeURIComponent(key))}catch(e){}
+let D=null,bad=false,view='guests',cur=null,pending=[],deferredInstall=null;
+try{D=JSON.parse(localStorage.getItem(K_S)||'null')}catch(e){}
+const $=id=>document.getElementById(id);
+function toast(m,err){const el=$('toast');el.textContent=m;el.className='toast'+(err?' err':'');el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,err?6000:3500)}
+const isOffline=e=>!navigator.onLine||/fetch|network|Failed/i.test(String(e&&e.message||e));
+async function rpc(fn,a){if(!sb)throw new Error('network');const {data,error}=await sb.rpc(fn,a);if(error)throw error;return data}
+const ftime=s=>new Date(s).toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});
+const fday=s=>new Date(s+'T12:00:00').toLocaleDateString('hu-HU',{month:'short',day:'numeric',weekday:'short'});
+function dayLabel(d){const n=new Date(),a=new Date(d).toDateString();if(a===n.toDateString())return 'Ma';if(a===new Date(n-864e5).toDateString())return 'Tegnap';return new Date(d).toLocaleDateString('hu-HU',{month:'long',day:'numeric',weekday:'long'})}
+const house=slug=>((D&&D.houses)||[]).find(h=>h.slug===slug)?.name||'';
+const shown=m=>m.lang==='hu'?m.body:((m.tr&&m.tr.hu)||m.body);
+const today=()=>new Date().toISOString().slice(0,10);
+const stayState=s=>s.check_out<today()?'past':s.check_in>today()?'soon':'now';
+
+/* ---------- install + push ---------- */
+const ua=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;renderBanners()});
+async function pushSave(endpoint,p256dh,auth){await rpc('apt_host_push',{p_p:pid,p_k:key,p_endpoint:endpoint,p_p256dh:p256dh,p_auth:auth})}
+async function pushEnable(){try{const r=await OC.enablePush(pushSave);if(r==='granted'){toast('Az értesítések bekapcsolva ✓');renderBanners()}else if(r==='denied')toast('Az értesítések le vannak tiltva. A telefon beállításaiban engedélyezheted.',true)}catch(e){toast('Hiba történt, próbáld újra.',true)}}
+function renderBanners(){
+  const b=[];
+  if(!navigator.onLine)b.push('<div class="banner">📶 Nincs internet. Amint lesz, frissül.</div>');
+  if(D&&OC.pushOK()&&Notification.permission==='default'&&(standalone||!isIOS))b.push('<div class="banner"><span style="flex:1">🔔 <b>Fontos:</b> kapcsold be az értesítéseket, hogy azonnal lásd, ha egy vendég ír vagy hibát jelez.</span><button class="btn b-sage b-sm" id="pushBtn">Bekapcsolás</button></div>');
+  if(D&&!standalone){
+    if(isIOS)b.push('<div class="banner"><span style="flex:1">📲 Tedd ki az appot a kezdőképernyőre – csak így kapsz értesítést iPhone-on.</span><button class="btn b-sage b-sm" id="iosBtn">Hogyan?</button></div>');
+    else if(deferredInstall)b.push('<div class="banner"><span style="flex:1">📲 Telepítsd az appot a kezdőképernyőre.</span><button class="btn b-sage b-sm" id="instBtn">Telepítés</button></div>');
+  }
+  $('banners').innerHTML=b.join('');
+  const pb=$('pushBtn');if(pb)pb.onclick=pushEnable;
+  const ob=$('iosBtn');if(ob)ob.onclick=()=>iosGuide(true);
+  const ib=$('instBtn');if(ib)ib.onclick=async()=>{deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;renderBanners()};
+}
+function iosGuide(force){
+  if(!isIOS||standalone)return;
+  try{if(!force&&localStorage.getItem(K_IOS))return;localStorage.setItem(K_IOS,'1')}catch(e){}
+  modal('Tedd ki a kezdőképernyőre','<div class="card ios"><p style="margin:0">Így kapsz értesítést, és egy koppintással megnyílik:</p><ol><li>Safariban koppints a megosztás gombra ⬆︎ (újabb iPhone-on: ⋯ majd „Megosztás”)</li><li>Válaszd: „Főképernyőhöz adás”</li><li>Nyisd meg az „Ozora Vendégek” ikonról, és kapcsold be az értesítéseket</li></ol></div><button class="btn b-sage" data-close style="width:100%;margin-top:12px">Értem</button>');
+}
+
+/* ---------- modal ---------- */
+function modal(title,html,onMount){
+  const r=$('modal');r.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div class="pane"><div class="hd"><h2 style="margin:0">${esc(title)}</h2><button class="x" data-close aria-label="Bezárás">×</button></div>${html}</div></div>`;
+  const ov=r.firstElementChild;ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]'))closeModal()});if(onMount)onMount(ov);
+}
+function closeModal(){$('modal').innerHTML=''}
+
+/* ---------- data ---------- */
+async function load(){
+  if(!pid||!key){bad=true;render();return}
+  try{
+    const d=await rpc('apt_host_state',{p_p:pid,p_k:key});
+    if(D&&d){const nOld=(D.messages||[]).filter(m=>m.sender!=='host').length,nNew=(d.messages||[]).filter(m=>m.sender!=='host').length,iOld=(D.issues||[]).length,iNew=(d.issues||[]).length;
+      if(iNew>iOld){toast('🔧 Új hibabejelentés!');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}else if(nNew>nOld){toast('💬 Új üzenet');try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}}}
+    D=d;bad=false;try{localStorage.setItem(K_S,JSON.stringify(d))}catch(e){}
+    if(OC.pushOK()&&Notification.permission==='granted')OC.enablePush(pushSave).catch(()=>{});
+  }catch(e){if(/not found/i.test(String(e&&e.message))){bad=true;D=null;try{localStorage.removeItem(K_S)}catch(x){}}}
+  render();renderBanners();
+}
+
+/* ---------- render ---------- */
+const unread=bid=>(D.messages||[]).filter(m=>(bid?m.booking_id===bid&&m.channel==='main':m.channel==='host_admin')&&m.sender!=='host'&&!m.read).length;
+const openIss=bid=>(D.issues||[]).filter(i=>i.status==='open'&&(!bid||i.booking_id===bid));
+function render(){
+  if(bad){$('nav').hidden=true;$('app').innerHTML='<div class="card"><p style="margin:0">A link nem érvényes. Kérd el Avieltől az új linket.</p></div>';return}
+  if(!D){$('app').innerHTML='<div class="sk" style="height:90px"></div><div class="sk" style="height:220px"></div>';return}
+  $('brand').textContent='Ozora Camp · '+(D.host&&D.host.name||'');
+  const oi=openIss().length,ua=unread(null),ug=(D.stays||[]).reduce((n,s)=>n+unread(s.id),0);
+  try{const n=oi+ua+ug;if('setAppBadge' in navigator)n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}
+  $('nav').hidden=false;
+  $('nav').innerHTML=[['guests','Vendégek',ug],['issues','Hibák',oi],['aviel','Aviel',ua]].map(([k,l,n])=>`<button data-v="${k}" ${view===k?'aria-current="page"':''}>${l}${n?` <span class="cnt">${n}</span>`:''}</button>`).join('');
+  $('nav').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();scrollTo({top:0})});
+  $('h1').textContent={guests:'Vendégek',issues:'Hibák',aviel:'Üzenet Avielnek'}[view];
+  const now=(D.stays||[]).filter(s=>stayState(s)==='now').length;$('sub').textContent=`${now} vendég most a házban · ${(D.stays||[]).filter(s=>stayState(s)==='soon').length} érkezik`;
+  ({guests:vGuests,issues:vIssues,aviel:vAviel})[view]($('app'));
+}
+function issueCard(i,withChat){
+  const s=(D.stays||[]).find(x=>x.id===i.booking_id)||{};
+  const note=i.note?(i.lang==='hu'?i.note:((i.tr&&i.tr.hu)||i.note)):'';
+  return `<div class="card iss ${i.key==='emergency'?'em':i.urgent?'urg':''} ${i.status==='resolved'?'done':''}"><div class="ih"><span>${ISSUE[i.key][0]}</span><b>${esc(ISSUE[i.key][1])}</b>${i.status==='resolved'?'<span class="tag st-ready">Megoldva ✓</span>':i.urgent?'<span class="tag st-cancelled">Sürgős</span>':''}</div>
+    <div class="stay-meta">${esc(s.name||'')} · ${esc(house(s.slug))} · ${esc(dayLabel(i.at))} ${ftime(i.at)}</div>
+    ${note?`<div style="margin-top:6px">${esc(note)}</div>${note!==i.note?`<div class="small muted">Eredeti: ${esc(i.note)}</div>`:''}`:''}
+    ${i.status==='open'?`<div class="two" style="margin-top:10px">${withChat?`<button class="btn b-ghost b-sm" data-chat="${i.booking_id}">💬 Írok a vendégnek</button>`:'<span></span>'}<button class="btn b-sage b-sm" data-res="${i.id}">✓ Megoldva</button></div>`:''}</div>`;
+}
+function bindIssues(el){
+  el.querySelectorAll('[data-res]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('apt_host_resolve',{p_p:pid,p_k:key,p_issue:b.dataset.res});toast('Megoldva ✓ – a vendég értesítést kap.');await load()}catch(e){b.disabled=false;toast(isOffline(e)?'Nincs internet.':'Hiba történt, próbáld újra.',true)}});
+  el.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>{cur=b.dataset.chat;view='guests';render();scrollTo({top:0})});
+}
+function msgsHtml(list){
+  let lastDay='',lastWho='';
+  return list.map(m=>{let h='';const day=new Date(m.at).toDateString();if(day!==lastDay){h+=`<div class="day">${esc(dayLabel(m.at))}</div>`;lastDay=day;lastWho=''}
+    if(m.kind==='i'){lastWho='';return h+`<div class="sys">${ISSUE[m.i.key][0]} Hibabejelentés: ${esc(ISSUE[m.i.key][1])}${m.i.status==='resolved'?' · Megoldva ✓':''}</div>`}
+    const mine=m.sender==='host';const txt=mine?m.body:shown(m);const who=m.sender==='admin'?'Ozora Camp (Aviel)':m.who||'Vendég';
+    const showWho=!mine&&m.sender!==lastWho;lastWho=m.sender;
+    return h+`<div class="m ${mine?'me':'them'} ${m.pending?'pending':''} ${showWho?'gap':''}">${showWho?`<div class="who">${esc(who)}</div>`:''}${esc(txt)}${txt!==m.body?`<div class="o" dir="auto">${esc(m.body)}</div>`:''}<div class="meta">${mine?(m.pending?'…':(m.seen?'✓✓':'✓')):''} <span>${ftime(m.at)}</span></div></div>`}).join('');
+}
+const SEND_IC='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>';
+function vGuests(el){
+  const order={now:0,soon:1,past:2};
+  const stays=(D.stays||[]).slice().sort((a,b)=>order[stayState(a)]-order[stayState(b)]||(a.check_in<b.check_in?-1:1));
+  if(!stays.length){el.innerHTML='<div class="card empty">Most nincs vendéged. Amint Aviel lefoglal egy vendéget, itt megjelenik.</div>';return}
+  if(!cur||!stays.find(s=>s.id===cur))cur=stays[0].id;
+  const lab={now:'🟢 Most itt van',soon:'🗓 Érkezik',past:'Elutazott'};
+  const list=stays.map(s=>{const u=unread(s.id),oi=openIss(s.id).length;return `<button class="chatrow ${s.id===cur?'on':''}" data-cs="${s.id}"><span class="rn">${esc((s.name||'?').trim()[0]||'?')}</span><span style="flex:1;text-align:start"><b style="font-weight:500">${esc(s.name)}</b><br><span class="stay-meta">${esc(lab[stayState(s)])} · ${esc(fday(s.check_in))} – ${esc(fday(s.check_out))}</span></span>${oi?'<span class="tag st-cancelled">🔧 '+oi+'</span>':''}${u?` <span class="cnt">${u}</span>`:''}</button>`}).join('');
+  const s=stays.find(x=>x.id===cur);
+  const items=(D.messages||[]).filter(m=>m.booking_id===s.id&&m.channel==='main').map(m=>({...m,kind:'m',who:s.name}));
+  for(const i of (D.issues||[]).filter(i=>i.booking_id===s.id))items.push({kind:'i',at:i.at,i});
+  for(const p of pending)if(p.booking_id===s.id)items.push(p);
+  items.sort((a,b)=>a.at<b.at?-1:1);
+  const nights=Math.round((new Date(s.check_out)-new Date(s.check_in))/864e5);
+  el.innerHTML=`<div class="chatgrid"><div class="card chatlist">${list}</div><div>
+    ${openIss(s.id).map(i=>issueCard(i,false)).join('')}
+    <div class="card"><h2 style="margin-bottom:2px">${esc(s.name)}</h2><div class="stay-meta" style="margin-bottom:8px">${esc(house(s.slug))} · ${esc(fday(s.check_in))} – ${esc(fday(s.check_out))} · ${nights} éj · ${s.guests} fő · ${esc(LANG[s.lang]||s.lang)}</div>
+    <div class="rules">🔒 Csak itt beszéltek. Telefonszámot, e-mailt, linket vagy közösségi oldalt megosztani vagy kérni nem lehet. Minden üzenet automatikusan le van fordítva.</div>
+    <div class="msgs" id="msgs">${msgsHtml(items)||'<div class="empty">Még nincs üzenet.</div>'}</div>
+    <div class="qreq">${QUICK.map((x,i)=>`<button class="chip" data-q="${i}">${esc(x)}</button>`).join('')}</div>
+    <form class="compose" id="cf"><input class="in" name="msg" placeholder="Írj üzenetet magyarul…" autocomplete="off" maxlength="1500" enterkeyhint="send"><button class="send" aria-label="Küldés">${SEND_IC}</button></form></div></div></div>`;
+  const box=$('msgs');if(box)box.scrollTop=box.scrollHeight;
+  el.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{cur=b.dataset.cs;render()});
+  el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>sendMsg(s,QUICK[+b.dataset.q]));
+  $('cf').addEventListener('submit',e=>{e.preventDefault();const i=e.target.msg,txt=i.value.trim();if(!txt)return;i.value='';i.focus();sendMsg(s,txt)});
+  bindIssues(el);
+  if(unread(s.id)||openIss(s.id).some(i=>!i.seen)){rpc('apt_host_seen',{p_p:pid,p_k:key,p_booking:s.id}).then(()=>{for(const m of D.messages)if(m.booking_id===s.id)m.read=true;for(const i of D.issues)if(i.booking_id===s.id)i.seen=i.seen||new Date().toISOString()}).catch(()=>{})}
+}
+async function sendMsg(s,txt){
+  const tmp={kind:'m',booking_id:s?s.id:null,channel:s?'main':'host_admin',sender:'host',body:txt,lang:'hu',at:new Date().toISOString(),pending:true};
+  pending.push(tmp);render();
+  const tr=await translateAll(txt,'hu',s?[s.lang,'en','he']:['he','en']);
+  try{const r=await rpc('apt_host_send',{p_p:pid,p_k:key,p_booking:s?s.id:null,p_body:txt,p_tr:tr});pending=pending.filter(x=>x!==tmp);
+    if(r==='blocked'){render();toast('Az üzenet nem ment el: telefonszámot, e-mailt, linket vagy közösségi oldalt nem lehet megosztani vagy kérni. Beszéljetek itt – minden le van fordítva.',true);return}
+    await load()}
+  catch(e){pending=pending.filter(x=>x!==tmp);render();toast(isOffline(e)?'Nincs internet – nem ment el.':'Hiba történt, próbáld újra.',true)}
+}
+function vIssues(el){
+  const all=(D.issues||[]).slice().reverse();const open=all.filter(i=>i.status==='open'),done=all.filter(i=>i.status!=='open').slice(0,15);
+  el.innerHTML=`${open.length?open.map(i=>issueCard(i,true)).join(''):'<div class="card empty">Nincs nyitott hiba. 👍</div>'}${done.length?'<h3 style="margin:8px 4px 0">Megoldva</h3>'+done.map(i=>issueCard(i,true)).join(''):''}`;
+  bindIssues(el);
+}
+function vAviel(el){
+  const items=(D.messages||[]).filter(m=>m.channel==='host_admin').map(m=>({...m,kind:'m'})).concat(pending.filter(p=>p.channel==='host_admin'));items.sort((a,b)=>a.at<b.at?-1:1);
+  el.innerHTML=`<div class="card" style="max-width:720px"><h2>Aviel – Ozora Camp</h2><p class="small muted" style="margin:0 0 8px">Privát üzenetek Aviellel. A vendégek ezt nem látják.</p>
+    <div class="msgs" id="msgs">${msgsHtml(items)||'<div class="empty">Még nincs üzenet.</div>'}</div>
+    <form class="compose" id="cf"><input class="in" name="msg" placeholder="Írj Avielnek…" autocomplete="off" maxlength="1500" enterkeyhint="send"><button class="send" aria-label="Küldés">${SEND_IC}</button></form></div>`;
+  const box=$('msgs');if(box)box.scrollTop=box.scrollHeight;
+  $('cf').addEventListener('submit',e=>{e.preventDefault();const i=e.target.msg,txt=i.value.trim();if(!txt)return;i.value='';sendMsg(null,txt)});
+  if(unread(null))rpc('apt_host_seen',{p_p:pid,p_k:key,p_booking:null}).then(()=>{for(const m of D.messages)if(m.channel==='host_admin')m.read=true}).catch(()=>{});
+}
+
+/* ---------- start ---------- */
+render();renderBanners();load().then(()=>{if(D)iosGuide()});
+setInterval(()=>{if(document.visibilityState==='visible')load()},8000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+addEventListener('online',()=>{renderBanners();load()});addEventListener('offline',renderBanners);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('room-sw.js').catch(()=>{});
+</script>
+</body>
+</html>

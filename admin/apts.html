@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#4E6B5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ozora דירות">
+<link rel="apple-touch-icon" href="../assets/icons/icon-192.png">
+<title>Ozora Camp – דירות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/rooms-ops.css?v=1796920000">
+<style>
+.ctabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ctabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;min-height:38px;font-size:14px}
+.ctabs button[aria-current=page]{background:var(--sage);border-color:var(--sage);color:#fff}
+.iss{border-inline-start:4px solid var(--amber)}.iss.urg{border-inline-start-color:var(--bad)}.iss.em{border:2px solid var(--bad)}.iss.done{border-inline-start-color:var(--ok);opacity:.75}
+.meta2{font-size:13.5px;color:var(--muted)}
+.blk{background:var(--bad-bg);color:#8E1C13;border-radius:12px;padding:8px 12px;margin-bottom:6px;font-size:14.5px}
+.linkbox{direction:ltr;font-size:12.5px;background:var(--sand);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere;margin:6px 0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:4px}
+.m.adm{background:#E3ECF7}
+</style>
+</head>
+<body class="adm">
+<div class="hero"><img src="../assets/img/lake-sm.jpg" alt="">
+  <div class="top"><div class="row1"><a class="lo" href="./" style="text-decoration:none">→ ניהול</a><span class="brand" style="text-align:center">Ozora Camp · דירות</span><button class="lo" id="logout" hidden>יציאה</button></div><nav class="cats" id="nav" hidden></nav></div>
+  <div class="htxt"><h1 id="h1">דירות – צ׳אטים</h1><p id="sub"></p></div>
+</div>
+<main id="app"></main>
+<div id="modal"></div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../assets/js/rooms-common.js?v=1796920000"></script>
+<script>
+/* Ozora Camp apartments – Aviel's page: every conversation, issues, blocked attempts, owners' links, entry instructions. */
+const {sb,esc,translateAll}=OC;
+const SITE=location.origin+location.pathname.replace(/admin\/[^/]*$/,'');
+const ISSUE={no_entry:['🔑','אין כניסה / מפתח אבד'],no_water:['🚱','אין מים'],no_power:['⚡','אין חשמל'],no_hot_water:['🚿','אין מים חמים'],leak:['💧','נזילה'],danger:['⚠️','סכנה'],other:['✏️','תקלה אחרת'],emergency:['🚨','חירום']};
+const LANG={he:'עברית',en:'אנגלית',es:'ספרדית',hu:'הונגרית',de:'גרמנית'};
+let D=null,view='chats',cur=null,ch='main',curHost=null,pending=[];
+const $=id=>document.getElementById(id);
+function toast(m,err){const el=$('toast');el.textContent=m;el.className='toast'+(err?' err':'');el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,3500)}
+function modal(title,html,onMount){const r=$('modal');r.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div class="pane"><div class="hd"><h2 style="margin:0">${esc(title)}</h2><button class="x" data-close aria-label="סגירה">×</button></div>${html}</div></div>`;const ov=r.firstElementChild;ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]'))closeModal()});if(onMount)onMount(ov)}
+function closeModal(){$('modal').innerHTML=''}
+const ftime=s=>new Date(s).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+const fday=s=>new Date(s+'T12:00:00').toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'numeric'});
+function dayLabel(d){const n=new Date(),a=new Date(d).toDateString();if(a===n.toDateString())return 'היום';if(a===new Date(n-864e5).toDateString())return 'אתמול';return new Date(d).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'numeric'})}
+const ago=s=>{const m=Math.round((Date.now()-new Date(s))/6e4);return m<1?'עכשיו':m<60?`לפני ${m} דק׳`:m<1440?`לפני ${Math.round(m/60)} שע׳`:`לפני ${Math.round(m/1440)} ימים`};
+const today=()=>new Date().toISOString().slice(0,10);
+const he=(body,lang,tr)=>lang==='he'?body:((tr&&(tr.he||tr.en))||body);
+
+/* ---------- login ---------- */
+async function start(){
+  const {data}=await sb.auth.getSession();
+  if(!data.session)return loginView();
+  const {data:ok}=await sb.rpc('is_admin');
+  if(!ok)return loginView('המשתמש הזה אינו מנהל.');
+  $('logout').hidden=false;$('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+  await load();
+  sb.channel('apts').on('postgres_changes',{event:'*',schema:'public',table:'apt_messages'},load).on('postgres_changes',{event:'*',schema:'public',table:'apt_issues'},load).on('postgres_changes',{event:'*',schema:'public',table:'apt_blocked'},load).subscribe();
+  setInterval(()=>{if(document.visibilityState==='visible')load()},20000);
+  if(OC.pushOK()&&Notification.permission==='granted')OC.enablePush(pushSave).catch(()=>{});
+}
+function loginView(msg){
+  $('nav').hidden=true;
+  $('app').innerHTML=`<form class="card" id="lf" style="max-width:420px;margin:0 auto"><h2>כניסת מנהל</h2>${msg?`<p style="color:var(--bad)">${esc(msg)}</p>`:''}<label class="field">אימייל<input class="in" name="email" type="email" dir="ltr" autocomplete="username"></label><label class="field">סיסמה<input class="in" name="pw" type="password" dir="ltr" autocomplete="current-password"></label><button class="btn b-sage" style="width:100%;margin-top:12px">כניסה</button></form>`;
+  $('lf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const {error}=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value});if(error)return loginView('האימייל או הסיסמה שגויים.');start()});
+}
+async function pushSave(endpoint,p256dh,auth){const {error}=await sb.rpc('apt_admin_push',{p_endpoint:endpoint,p_p256dh:p256dh,p_auth:auth});if(error)throw error}
+
+/* ---------- data ---------- */
+async function load(){
+  const since=new Date(Date.now()-90*864e5).toISOString();
+  const r=await Promise.all([
+    sb.rpc('apt_admin_bookings'),
+    sb.from('rentals').select('slug,name_he,name_hu,provider_id,owner_name').eq('kind','apartment').order('sort'),
+    sb.from('providers').select('id,name'),
+    sb.from('apt_messages').select('*').gte('created_at',since).order('created_at'),
+    sb.from('apt_issues').select('*').gte('created_at',since).order('created_at'),
+    sb.from('apt_blocked').select('*').order('created_at',{ascending:false}).limit(100),
+    sb.from('apt_host_access').select('*').order('created_at'),
+    sb.from('apt_push_subs').select('role,provider_id,booking_id,created_at'),
+    sb.from('apt_info').select('*')]);
+  const err=r.find(x=>x.error);if(err){toast('שגיאה בטעינה',true);console.error(err.error);return}
+  const [b,rt,pv,m,i,bl,ac,ps,inf]=r.map(x=>x.data||[]);
+  D={bookings:b,rentals:rt,providers:pv.filter(p=>rt.some(x=>x.provider_id===p.id)),messages:m,issues:i,blocked:bl,access:ac,subs:ps,info:inf};
+  render();
+}
+const rental=slug=>D.rentals.find(r=>r.slug===slug)||{};
+const provOf=b=>rental(b.rental_slug).provider_id;
+const provName=id=>(D.providers.find(p=>p.id===id)||{}).name||'';
+const unreadAdmin=(f)=>D.messages.filter(m=>m.sender!=='admin'&&!m.seen_admin_at&&f(m)).length;
+const openIss=f=>D.issues.filter(i=>i.status==='open'&&(!f||f(i)));
+
+/* ---------- render ---------- */
+function render(){
+  $('nav').hidden=false;
+  const ug=unreadAdmin(m=>m.channel==='guest_admin'),uh=unreadAdmin(m=>m.channel==='host_admin'),oi=openIss().length;
+  $('nav').innerHTML=[['chats','💬 שיחות',ug],['issues','🔧 תקלות',oi],['hosts','🏠 בעלי בתים',uh],['blocked','🚫 חסימות',0],['entry','🔑 הוראות כניסה',0]].map(([k,l,n])=>`<button data-v="${k}" ${view===k?'aria-current="page"':''}>${l}${n?` <span class="cnt">${n}</span>`:''}</button>`).join('');
+  $('nav').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();scrollTo({top:0})});
+  const now=D.bookings.filter(b=>b.check_in<=today()&&b.check_out>=today()).length;
+  $('sub').textContent=`${now} אורחים בדירות עכשיו · ${oi} תקלות פתוחות`;
+  $('h1').textContent={chats:'דירות – צ׳אטים',issues:'תקלות',hosts:'בעלי בתים',blocked:'ניסיונות לשתף פרטי קשר',entry:'הוראות כניסה'}[view];
+  const pushBanner=OC.pushOK()&&Notification.permission!=='granted'?`<div class="banner"><span style="flex:1">🔔 הפעל התראות לדירות: חירום, תקלה בלי מענה, ניסיון לשתף פרטים.</span><button class="btn b-sage b-sm" id="pushBtn">הפעלה</button></div>`:'';
+  const el=$('app');({chats:vChats,issues:vIssues,hosts:vHosts,blocked:vBlocked,entry:vEntry})[view](el);
+  if(pushBanner){el.insertAdjacentHTML('afterbegin',pushBanner);$('pushBtn').onclick=async()=>{const r=await OC.enablePush(pushSave).catch(()=>'err');if(r==='granted'){toast('ההתראות פעילות ✓');render()}else toast('לא הצלחתי להפעיל התראות',true)}}
+}
+function msgsHtml(list,viewer){
+  let lastDay='',lastWho='';
+  return list.map(m=>{let h='';const day=new Date(m.created_at).toDateString();if(day!==lastDay){h+=`<div class="day">${esc(dayLabel(m.created_at))}</div>`;lastDay=day;lastWho=''}
+    if(m.kind==='i'){lastWho='';return h+`<div class="sys">${ISSUE[m.i.key][0]} תקלה: ${esc(ISSUE[m.i.key][1])}${m.i.status==='resolved'?' · טופל ✓':''}</div>`}
+    const mine=m.sender==='admin';const txt=mine?m.body:he(m.body,m.lang,m.tr);
+    const who=m.sender==='guest'?(m.who||'אורח'):m.sender==='host'?'בעל הבית · '+(m.hostName||''):'';
+    const showWho=!mine&&m.sender!==lastWho;lastWho=m.sender;
+    const tick=mine?(m.pending?'…':((m.channel==='host_admin'?m.seen_host_at:m.channel==='guest_admin'?m.seen_guest_at:(m.seen_guest_at&&m.seen_host_at))?'✓✓':'✓')):'';
+    return h+`<div class="m ${mine?'me':'them'} ${m.sender==='host'&&viewer==='main'?'adm':''} ${m.pending?'pending':''} ${showWho?'gap':''}">${showWho?`<div class="who">${esc(who)}</div>`:''}${esc(txt)}${txt!==m.body?`<div class="o" dir="auto">${esc(m.body)}</div>`:''}<div class="meta">${tick} <span>${ftime(m.created_at)}</span></div></div>`}).join('');
+}
+const SEND_IC='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>';
+async function markSeen(f){const ids=D.messages.filter(m=>m.sender!=='admin'&&!m.seen_admin_at&&f(m)).map(m=>m.id);if(!ids.length)return;const now=new Date().toISOString();for(const m of D.messages)if(ids.includes(m.id))m.seen_admin_at=now;await sb.from('apt_messages').update({seen_admin_at:now}).in('id',ids)}
+async function adminSend(channel,booking,provider,txt,langs){
+  const tmp={kind:'m',channel,booking_id:booking,provider_id:provider,sender:'admin',body:txt,lang:'he',created_at:new Date().toISOString(),pending:true};
+  pending.push(tmp);render();
+  const tr=await translateAll(txt,'he',langs);
+  const {error}=await sb.rpc('apt_admin_send',{p_channel:channel,p_booking:booking,p_provider:provider,p_body:txt,p_tr:tr});
+  pending=pending.filter(x=>x!==tmp);
+  if(error){render();toast('לא נשלח',true);return}
+  await load();
+}
+function vChats(el){
+  const bs=D.bookings.slice().sort((a,b)=>{const la=D.messages.filter(m=>m.booking_id===a.id).pop(),lb=D.messages.filter(m=>m.booking_id===b.id).pop();return new Date(lb?lb.created_at:0)-new Date(la?la.created_at:0)||(a.check_in<b.check_in?-1:1)});
+  if(!bs.length){el.innerHTML='<div class="card empty">אין הזמנות דירות מאושרות כרגע.</div>';return}
+  if(!cur||!bs.find(b=>b.id===cur))cur=bs[0].id;
+  const list=bs.map(b=>{const last=D.messages.filter(m=>m.booking_id===b.id&&m.channel==='main').pop();const u=unreadAdmin(m=>m.booking_id===b.id&&m.channel==='guest_admin');const oi=openIss(i=>i.booking_id===b.id).length;
+    const waiting=last&&last.sender==='guest';
+    return `<button class="chatrow ${b.id===cur?'on':''}" data-cs="${b.id}"><span class="rn">${esc((b.guest_name||'?')[0])}</span><span style="flex:1;text-align:start;min-width:0"><b style="font-weight:500">${esc(b.guest_name)}</b><br><span class="meta2">${esc(rental(b.rental_slug).name_he||b.rental_slug)} · ${esc(fday(b.check_in))}</span>${last?`<br><span class="meta2">${waiting?'⏳ ':''}${esc(he(last.body,last.lang,last.tr).slice(0,44))}</span>`:''}</span>${oi?'<span class="tag st-cancelled">🔧 '+oi+'</span>':''}${u?` <span class="cnt">${u}</span>`:''}</button>`}).join('');
+  const b=bs.find(x=>x.id===cur);const pid=provOf(b);const hn=provName(pid);
+  let items;
+  if(ch==='main'){items=D.messages.filter(m=>m.booking_id===b.id&&m.channel==='main').map(m=>({...m,who:b.guest_name,hostName:hn}));for(const i of D.issues.filter(i=>i.booking_id===b.id))items.push({kind:'i',created_at:i.created_at,i})}
+  else items=D.messages.filter(m=>m.booking_id===b.id&&m.channel==='guest_admin').map(m=>({...m,who:b.guest_name}));
+  for(const p of pending)if(p.booking_id===b.id&&p.channel===ch)items.push(p);
+  items.sort((x,y)=>x.created_at<y.created_at?-1:1);
+  const gl=SITE+'apt.html?b='+b.id+'&k='+b.app_token;
+  el.innerHTML=`<div class="chatgrid"><div class="card chatlist">${list}</div><div>
+    ${openIss(i=>i.booking_id===b.id).map(issueCard).join('')}
+    <div class="card"><h2 style="margin-bottom:2px">${esc(b.guest_name)}</h2>
+      <div class="meta2" style="margin-bottom:8px">${esc(rental(b.rental_slug).name_he||'')} · ${esc(fday(b.check_in))} – ${esc(fday(b.check_out))} · ${b.guests} אורחים · ${esc(LANG[b.lang]||b.lang)} · בעל הבית: ${esc(hn)} · ${D.subs.some(s=>s.role==='guest'&&s.booking_id===b.id)?'<span class="dot" style="background:#2E9E5B"></span>לאורח יש התראות':'<span class="dot" style="background:#C9A227"></span>לאורח אין התראות'}</div>
+      <div class="ctabs"><button data-ch="main" ${ch==='main'?'aria-current="page"':''}>אורח ↔ ${esc(hn||'בעל הבית')}</button><button data-ch="guest_admin" ${ch==='guest_admin'?'aria-current="page"':''}>פרטי עם האורח${unreadAdmin(m=>m.booking_id===b.id&&m.channel==='guest_admin')?' •':''}</button><button data-copy="${esc(gl)}">🔗 קישור האורח</button></div>
+      <p class="small muted" style="margin:0 0 6px">${ch==='main'?'מה שתכתוב כאן יגיע לשניהם, כל אחד בשפה שלו, בשם Ozora Camp.':'רק האורח רואה. בעל הבית לא רואה.'}</p>
+      <div class="msgs" id="msgs">${msgsHtml(items,ch)||'<div class="empty">עוד אין הודעות.</div>'}</div>
+      <form class="compose" id="cf"><input class="in" name="msg" placeholder="${ch==='main'?'הודעה לאורח ולבעל הבית…':'הודעה פרטית לאורח…'}" autocomplete="off" maxlength="1500" enterkeyhint="send"><button class="send" aria-label="שליחה">${SEND_IC}</button></form></div></div></div>`;
+  const box=$('msgs');if(box)box.scrollTop=box.scrollHeight;
+  el.querySelectorAll('[data-cs]').forEach(x=>x.onclick=()=>{cur=x.dataset.cs;render()});
+  el.querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>{ch=x.dataset.ch;render()});
+  el.querySelectorAll('[data-copy]').forEach(x=>x.onclick=async()=>{try{await navigator.clipboard.writeText(x.dataset.copy);toast('הקישור הועתק')}catch(e){}});
+  $('cf').addEventListener('submit',e=>{e.preventDefault();const i=e.target.msg,txt=i.value.trim();if(!txt)return;i.value='';adminSend(ch,b.id,pid,txt,ch==='main'?['hu',b.lang,'en']:[b.lang,'en'])});
+  bindIssues(el);
+  if(ch==='guest_admin')markSeen(m=>m.booking_id===b.id&&m.channel==='guest_admin');
+}
+function issueCard(i){
+  const b=D.bookings.find(x=>x.id===i.booking_id)||{};const note=i.note?he(i.note,i.lang,i.note_tr):'';
+  const answered=D.messages.some(m=>m.booking_id===i.booking_id&&m.channel==='main'&&m.sender==='host'&&m.created_at>i.created_at);
+  return `<div class="card iss ${i.key==='emergency'?'em':i.urgent?'urg':''} ${i.status==='resolved'?'done':''}"><div class="oh"><span style="font-size:22px">${ISSUE[i.key][0]}</span><b style="flex:1;font-weight:500">${esc(ISSUE[i.key][1])}</b>${i.status==='resolved'?'<span class="tag st-ready">טופל ✓</span>':answered?'<span class="tag st-in_progress">בעל הבית ענה</span>':i.host_seen_at?'<span class="tag st-in_progress">בעל הבית ראה</span>':'<span class="tag st-cancelled">בלי מענה</span>'}</div>
+    <div class="meta2">${esc(b.guest_name||'')} · ${esc(rental(b.rental_slug).name_he||'')} · ${esc(ago(i.created_at))}</div>${note?`<div style="margin-top:6px">${esc(note)}</div>`:''}
+    ${i.status==='open'?`<div class="chips"><button class="chip" data-goto="${i.booking_id}">💬 לשיחה</button><button class="chip" data-nudge="${i.provider_id}" data-k="${i.key}" data-g="${esc(b.guest_name||'')}">🔔 להזכיר לבעל הבית</button><button class="chip" data-res="${i.id}">✓ סמן כטופל</button></div>`:''}</div>`;
+}
+function bindIssues(el){
+  el.querySelectorAll('[data-goto]').forEach(x=>x.onclick=()=>{cur=x.dataset.goto;ch='main';view='chats';render();scrollTo({top:0})});
+  el.querySelectorAll('[data-res]').forEach(x=>x.onclick=async()=>{x.disabled=true;const {error}=await sb.from('apt_issues').update({status:'resolved',resolved_at:new Date().toISOString(),resolved_by:'admin'}).eq('id',x.dataset.res);if(error){x.disabled=false;return toast('לא נשמר',true)}toast('סומן כטופל');load()});
+  el.querySelectorAll('[data-nudge]').forEach(x=>x.onclick=async()=>{x.disabled=true;const txt=`תזכורת: האורח ${x.dataset.g} דיווח על "${ISSUE[x.dataset.k][1]}" ועוד לא טופל. בבקשה לטפל ולענות לו באפליקציה.`;await adminSend('host_admin',null,x.dataset.nudge,txt,['hu']);toast('התזכורת נשלחה לבעל הבית')});
+}
+function vIssues(el){
+  const all=D.issues.slice().reverse();const o=all.filter(i=>i.status==='open'),d=all.filter(i=>i.status!=='open').slice(0,20);
+  el.innerHTML=`${o.length?o.map(issueCard).join(''):'<div class="card empty">אין תקלות פתוחות 👍</div>'}${d.length?'<h3 style="margin:8px 4px 0">טופלו</h3>'+d.map(issueCard).join(''):''}`;
+  bindIssues(el);
+}
+function vHosts(el){
+  if(!curHost||!D.providers.find(p=>p.id===curHost))curHost=D.providers[0]&&D.providers[0].id;
+  if(!curHost){el.innerHTML='<div class="card empty">אין בעלי דירות.</div>';return}
+  const list=D.providers.map(p=>{const u=unreadAdmin(m=>m.provider_id===p.id&&m.channel==='host_admin');const push=D.subs.some(s=>s.role==='host'&&s.provider_id===p.id);
+    return `<button class="chatrow ${p.id===curHost?'on':''}" data-h="${p.id}"><span class="rn">🏠</span><span style="flex:1;text-align:start"><b style="font-weight:500">${esc(p.name)}</b><br><span class="meta2"><span class="dot" style="background:${push?'#2E9E5B':'#C9A227'}"></span>${push?'התראות פעילות':'בלי התראות'}</span></span>${u?`<span class="cnt">${u}</span>`:''}</button>`}).join('');
+  const p=D.providers.find(x=>x.id===curHost);const acc=D.access.filter(a=>a.provider_id===p.id&&!a.revoked);
+  const items=D.messages.filter(m=>m.provider_id===p.id&&m.channel==='host_admin').map(m=>({...m,hostName:p.name})).concat(pending.filter(x=>x.channel==='host_admin'&&x.provider_id===p.id));items.sort((a,b)=>a.created_at<b.created_at?-1:1);
+  el.innerHTML=`<div class="chatgrid"><div class="card chatlist">${list}</div><div>
+    <div class="card"><h2>${esc(p.name)}</h2><div class="meta2">${D.rentals.filter(r=>r.provider_id===p.id).map(r=>esc(r.name_he)).join(' · ')}</div>
+      <h3>קישור לאפליקציה של בעל הבית</h3>
+      ${acc.length?acc.map(a=>`<div class="linkbox">${esc(SITE+'host.html?p='+p.id+'&k='+a.token)}</div><div class="chips" style="margin-top:0"><button class="chip" data-copy="${esc(SITE+'host.html?p='+p.id+'&k='+a.token)}">📋 העתקה</button><span class="meta2" style="align-self:center">${a.label==='rep'?'נציג':'בעלים'}</span><button class="chip" data-rev="${a.token}">ביטול הקישור</button></div>`).join(''):'<p class="small muted">עוד אין קישור.</p>'}
+      <div class="chips"><button class="chip" data-new="owner">➕ קישור לבעלים</button><button class="chip" data-new="rep">➕ קישור לנציג</button></div></div>
+    <div class="card"><h2>צ׳אט פרטי עם ${esc(p.name)}</h2><p class="small muted" style="margin:0 0 6px">האורחים לא רואים. מגיע אליו בהונגרית עם התראה.</p>
+      <div class="msgs" id="msgs">${msgsHtml(items,'host_admin')||'<div class="empty">עוד אין הודעות.</div>'}</div>
+      <form class="compose" id="cf"><input class="in" name="msg" placeholder="הודעה ל${esc(p.name)}…" autocomplete="off" maxlength="1500" enterkeyhint="send"><button class="send" aria-label="שליחה">${SEND_IC}</button></form></div></div></div>`;
+  const box=$('msgs');if(box)box.scrollTop=box.scrollHeight;
+  el.querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{curHost=x.dataset.h;render()});
+  el.querySelectorAll('[data-copy]').forEach(x=>x.onclick=async()=>{try{await navigator.clipboard.writeText(x.dataset.copy);toast('הקישור הועתק')}catch(e){}});
+  el.querySelectorAll('[data-new]').forEach(x=>x.onclick=async()=>{const {error}=await sb.from('apt_host_access').insert({provider_id:p.id,label:x.dataset.new});if(error)return toast('לא נוצר',true);toast('נוצר קישור חדש');load()});
+  el.querySelectorAll('[data-rev]').forEach(x=>x.onclick=()=>modal('לבטל את הקישור?',`<p>מי שמשתמש בקישור הזה לא יוכל להיכנס יותר.</p><div class="two"><button class="btn b-ghost" data-close>ביטול</button><button class="btn b-red" id="ok">לבטל את הקישור</button></div>`,ov=>{ov.querySelector('#ok').onclick=async()=>{await sb.from('apt_host_access').update({revoked:true}).eq('token',x.dataset.rev);closeModal();load()}}));
+  $('cf').addEventListener('submit',e=>{e.preventDefault();const i=e.target.msg,txt=i.value.trim();if(!txt)return;i.value='';adminSend('host_admin',null,p.id,txt,['hu'])});
+  markSeen(m=>m.provider_id===p.id&&m.channel==='host_admin');
+}
+function vBlocked(el){
+  el.innerHTML=`<div class="card"><p class="small muted" style="margin:0 0 8px">הודעות שנחסמו כי ניסו לשתף או לבקש טלפון, מייל, קישור או רשת חברתית. הן לא הגיעו לצד השני.</p>${D.blocked.length?D.blocked.map(x=>{const b=D.bookings.find(y=>y.id===x.booking_id)||{};return `<div class="blk"><b>${x.sender==='host'?'בעל הבית '+esc(provName(x.provider_id)):'האורח '+esc(b.guest_name||'')}</b> · ${esc(rental(b.rental_slug).name_he||'')} · ${esc(ago(x.created_at))}<div dir="auto">${esc(x.body)}</div></div>`}).join(''):'<div class="empty">אין ניסיונות 👍</div>'}</div>`;
+}
+function vEntry(el){
+  el.innerHTML=D.rentals.map(r=>{const i=D.info.find(x=>x.rental_slug===r.slug)||{};return `<form class="card" data-slug="${r.slug}"><h2>${esc(r.name_he)}</h2><p class="small muted" style="margin:0">האורח רואה את זה בשפה שלו (תרגום אוטומטי), עם המקור. הכתובת המדויקת נלקחת מהכרטיס של הדירה.</p>
+    <label class="field">הוראות כניסה (בעברית או בהונגרית)<textarea class="in" name="entry" rows="5" dir="auto">${esc(i.entry||'')}</textarea></label>
+    <div class="two" style="margin-top:8px"><select class="in" name="lang"><option value="he" ${i.entry_lang!=='hu'?'selected':''}>כתבתי בעברית</option><option value="hu" ${i.entry_lang==='hu'?'selected':''}>כתבתי בהונגרית</option></select><button class="btn b-sage">שמירה ותרגום</button></div>${i.updated_at?`<p class="small muted">עודכן ${esc(ago(i.updated_at))}</p>`:''}</form>`}).join('');
+  el.querySelectorAll('form[data-slug]').forEach(f=>f.addEventListener('submit',async e=>{e.preventDefault();const btn=f.querySelector('button');btn.disabled=true;const txt=f.entry.value.trim(),lg=f.lang.value;
+    const tr=txt?await translateAll(txt,lg,['he','en','es','hu'].filter(x=>x!==lg)):{};
+    const {error}=await sb.from('apt_info').upsert({rental_slug:f.dataset.slug,entry:txt||null,entry_lang:lg,entry_tr:tr,updated_at:new Date().toISOString()});
+    btn.disabled=false;if(error)return toast('לא נשמר',true);toast('נשמר ותורגם ✓');load()}));
+}
+start();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../room-sw.js').catch(()=>{});
+</script>
+</body>
+</html>

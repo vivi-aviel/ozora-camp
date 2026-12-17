@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#4E6B5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ozora Camp">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<title>Ozora Camp – My stay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#22302B;--muted:#6E7B74;--line:#DDE3DC;--sand:#F6F7F3;--sage:#4E6B5C;--sage-bg:#E9EEE8;--bad:#B42318;--bad-bg:#FDECEA;--amber:#8A5D0B;--amber-bg:#FBF1DC;--ok:#2F6B47;--ok-bg:#E3F0E6;--r:18px}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+html,body{overflow-x:hidden;overflow-x:clip}body{margin:0;background:var(--sand);color:var(--ink);font-family:Heebo,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:300;font-size:16px;line-height:1.5;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+.hero{position:relative;height:230px;color:#fff;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.38),rgba(0,0,0,0) 40%,rgba(0,0,0,.58))}
+.top{position:absolute;top:0;inset-inline:0;z-index:2;padding:calc(10px + env(safe-area-inset-top)) 16px 0}
+.row1{display:flex;align-items:center;gap:10px}
+.brand{flex:1;font-weight:500;letter-spacing:2px}
+.lang{display:inline-flex;border:1px solid #fff;border-radius:999px;overflow:hidden}
+.lang button{border:0;background:transparent;color:#fff;font-size:13px;padding:6px 10px;min-height:34px}
+.lang button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.cats{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;border:0;background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;font-size:14.5px;font-weight:500;min-height:38px;box-shadow:0 1px 3px rgba(0,0,0,.15);position:relative}
+.cats button[aria-current=page]{background:var(--sage);color:#fff}
+.cats .dot{position:absolute;top:2px;inset-inline-end:4px;width:9px;height:9px;border-radius:50%;background:var(--bad)}
+.htxt{position:absolute;bottom:16px;inset-inline:20px;z-index:2}
+.eye{display:inline-block;font-size:12.5px;letter-spacing:.5px;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:3px 10px}
+.htxt h1{font-weight:300;font-size:clamp(26px,8vw,34px);overflow-wrap:anywhere;margin:6px 0 0;letter-spacing:-1px;line-height:1.1}
+.htxt p{margin:2px 0 0;font-size:15.5px}
+main{max-width:560px;margin:0 auto;padding:14px 16px 32px;display:grid;gap:12px}
+.card{background:#fff;border-radius:var(--r);box-shadow:0 10px 30px rgba(34,48,43,.08);padding:14px 16px}
+h2{font-weight:400;font-size:20px;margin:0 0 8px;letter-spacing:-.3px}
+h3{font-weight:500;font-size:16px;margin:12px 0 6px}
+.muted{color:var(--muted)}.small{font-size:13.5px}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.st-sent{background:var(--sage-bg);color:var(--sage)}.st-in_progress{background:var(--amber-bg);color:var(--amber)}.st-ready{background:var(--ok-bg);color:var(--ok)}.st-cancelled,.st-out_of_stock{background:var(--bad-bg);color:var(--bad)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;min-height:48px;font-weight:500;font-size:15.5px;border:0;padding:0 16px;width:100%;text-decoration:none}
+.b-sage{background:var(--sage);color:#fff}.b-ghost{border:1.5px solid var(--line);background:#fff;color:var(--ink)}.b-red{background:var(--bad);color:#fff}.b-sm{min-height:38px;font-size:14px;width:auto}
+.btn:disabled{opacity:.55}
+.ln{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid #EEF1EC;font-size:15px}
+.ln:last-child{border-bottom:0}
+.num{direction:ltr;unicode-bidi:isolate;font-weight:500;white-space:nowrap}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border:0;text-align:start;border-radius:var(--r);box-shadow:0 10px 30px rgba(34,48,43,.08);padding:14px;display:grid;gap:4px;min-height:104px;align-content:start}
+.tile .ic{width:40px;height:40px;border-radius:12px;background:var(--sage-bg);color:var(--sage);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.tile b{font-weight:500;font-size:16px}.tile span{font-size:13px;color:var(--muted)}
+.tile.pre{background:var(--sage);color:#fff}.tile.pre .ic{background:rgba(255,255,255,.18);color:#fff}.tile.pre span{color:rgba(255,255,255,.85)}
+.steps{display:flex;gap:6px;margin-top:8px}.steps i{flex:1;height:6px;border-radius:9px;background:var(--line)}.steps i.on{background:var(--sage)}
+.field{display:grid;gap:5px;font-weight:500;font-size:15px;margin-top:10px}
+.in{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-height:46px;background:var(--sand);font-weight:300}
+textarea.in{min-height:76px;resize:vertical}
+.in:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-bg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mi{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #EEF1EC}
+.mi:last-child{border-bottom:0}
+.mi .nm{flex:1}.mi .nm b{font-weight:500;display:block}
+.mi.na{opacity:.5}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:20px;line-height:1}
+.qty output{min-width:20px;text-align:center;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;min-height:40px;font-size:14.5px}
+.chip[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(20,28,25,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet .pane{background:var(--sand);width:100%;max-width:560px;max-height:92vh;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.x{width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:20px}
+.sum{position:sticky;bottom:-20px;background:var(--sand);padding:10px 0 0;margin-top:8px}
+.msgs{display:grid;gap:8px;max-height:min(56vh,520px);min-height:140px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:12px 4px;mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent);-webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.opts{width:100%;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.opts .chips{margin-top:4px}
+.opts .chip{font-size:14px}
+.msgs{gap:4px;background:var(--sand);border-radius:14px}
+.m{max-width:80%;background:#fff;border-radius:16px 16px 16px 4px;padding:7px 11px 5px;box-shadow:0 1px 1px rgba(34,48,43,.08);font-size:15.5px;line-height:1.4;overflow-wrap:anywhere}
+.m.me{justify-self:start;background:var(--sage);color:#fff;border-radius:16px 16px 4px 16px}
+.m.them{justify-self:end}
+.m.gap{margin-top:6px}
+.m .o{font-size:12.5px;opacity:.75;margin-top:3px}
+.m .who{font-size:12px;font-weight:500;color:var(--sage);margin-bottom:1px}
+.m .meta{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;opacity:.75;margin-top:1px;direction:ltr}
+.m.me .meta{color:#E3F0E6;opacity:1}
+.m.pending{opacity:.7}
+.day{justify-self:center;background:var(--sage-bg);color:var(--sage);font-size:12px;font-weight:500;border-radius:10px;padding:3px 12px;margin:8px 0 4px}
+.qreq{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.qreq::-webkit-scrollbar{display:none}
+.qreq .chip{flex:none;min-height:36px;font-size:14px}
+.compose{align-items:center}
+.compose .in{border-radius:999px;background:#fff;min-height:46px;font-size:16px}
+.send{width:46px;height:46px;flex:none;border-radius:50%;border:0;background:var(--sage);color:#fff;display:flex;align-items:center;justify-content:center}
+[dir=rtl] .send svg{transform:scaleX(-1)}
+.sys{justify-self:center;background:var(--amber-bg);color:var(--amber);border-radius:12px;padding:6px 10px;font-size:14px;max-width:92%}
+.compose{display:flex;gap:8px;margin-top:10px}
+.compose .in{flex:1}
+.em{background:#fff;border-radius:var(--r);box-shadow:0 10px 30px rgba(34,48,43,.08);padding:14px 16px;display:grid;gap:8px}
+.hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;min-height:56px;font-size:17px}
+.hold .fill{position:absolute;inset:0;background:rgba(255,255,255,.28);transform:scaleX(0);transform-origin:right;transition:none}
+[dir=ltr] .hold .fill{transform-origin:left}
+.callrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline:16px;z-index:60;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.err{background:var(--bad)}
+.banner{background:var(--amber-bg);color:var(--amber);border-radius:14px;padding:10px 12px;font-size:14.5px;display:flex;gap:10px;align-items:center}
+.banner .btn{width:auto}
+.ios ol{margin:6px 0 0;padding-inline-start:22px}.ios li{margin:6px 0}
+.info{display:grid;gap:2px}
+.wifi{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--sand);border-radius:12px;padding:10px 12px}
+.join{max-width:520px;margin:0 auto;padding:16px}
+.strike{text-decoration:line-through;opacity:.6}
+.right{text-align:end}
+.empty{color:var(--muted);text-align:center;padding:14px}
+/* app feel: no double-tap zoom (pinch still works), instant press feedback, smooth sheets */
+*{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,.btn,.chip,.tile,.chatrow{transition:transform .09s ease,filter .12s ease,background-color .15s ease}
+:is(button,.btn,.chip,.tile,.chatrow):active:not(:disabled){transform:scale(.96);filter:brightness(.95)}
+.qty button:active{transform:scale(.88)}
+.sheet{animation:ocFade .16s ease-out}
+.sheet .pane{animation:ocUp .24s cubic-bezier(.2,.8,.2,1)}
+.enter>*{animation:ocIn .2s ease-out both}
+@keyframes ocFade{from{opacity:0}}
+@keyframes ocUp{from{transform:translateY(40px);opacity:.4}}
+@keyframes ocIn{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet .pane,.enter>*{animation:none}:is(button,.btn,.chip,.tile,.chatrow):active{transform:none}}
+
+/* ---------- modern: dark mode, bottom tab bar on phones, loading skeleton ---------- */
+:root{--card:#fff;color-scheme:light}
+.card,.tile,.m.them,.chip,.x,.qty button,.b-ghost,.compose .in,.em{background-color:var(--card)}
+main>*,.chatgrid>*,.cols>*{min-width:0}
+.steps i.now{animation:ocBlink 1.4s infinite}@keyframes ocBlink{50%{opacity:.4}}
+.bday{font-size:12px;color:var(--muted);font-weight:500;margin:12px 0 2px}.stepl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:11px;color:var(--muted);margin-top:4px}.stepl .cur{color:var(--ink);font-weight:500}
+.tile.camp{grid-column:1/-1;min-height:auto;background:#E3ECF7;color:#1E3F6B;grid-template-columns:auto 1fr;align-items:center;column-gap:12px}.tile.camp .ic{grid-row:span 2;margin:0;background:#fff;font-size:20px}.tile.camp span:not(.ic):not(.cnt){color:#3D5A80}
+.tile .cnt,.cats .cnt{display:inline-block;min-width:18px;border-radius:9px;background:#1E3F6B;color:#fff;font-size:11px;text-align:center;padding:0 5px}
+.quick{display:flex;gap:8px;flex-wrap:wrap}.quick .chip{text-decoration:none;color:var(--ink);background:#fff}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.mi.mc{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0 0 10px;border:0;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px rgba(34,48,43,.06)}
+.mi.mc>:not(.mph){padding-inline:10px}.mi.mc .qty{justify-content:flex-end}.mi.mc .opts{margin-top:0;width:auto}
+.mph{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--sage-bg)}.mph.ph{display:flex;align-items:center;justify-content:center;font-size:34px}
+.chip.reo{border-style:dashed}
+.sos{background:var(--bad-bg);color:#8E1C13;border-radius:16px;padding:10px 12px;display:grid;gap:4px;margin:6px 0}.sos .o{font-size:12px;opacity:.75}
+.sosb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctag{display:inline-block;font-size:12px;border-radius:99px;padding:0 8px;background:var(--sage-bg);color:var(--sage)}.m.me .ctag{background:rgba(255,255,255,.2);color:#fff}
+.sk{border-radius:var(--r);background:linear-gradient(90deg,var(--card) 25%,var(--sage-bg) 50%,var(--card) 75%);background-size:300% 100%;animation:ocSk 1.2s ease-in-out infinite}
+@keyframes ocSk{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+
+/* apartments */
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ib{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px;min-height:58px;text-align:start}
+.ib span{font-size:22px}.ib b{font-weight:500;font-size:15px;line-height:1.25}
+.ib.hot{border-color:#F1C9C4}
+.tile .ic{font-size:20px}
+</style>
+</head>
+<body>
+<div class="hero" style="background:#4E6B5C"><img id="heroImg" src="assets/img/room-hero.jpg" alt="" fetchpriority="high" decoding="async">
+  <div class="top">
+    <div class="row1"><span class="brand">Ozora Camp</span>
+      <div class="lang" role="group" aria-label="Language"><button data-l="he" aria-pressed="false">עב</button><button data-l="en" aria-pressed="true">EN</button><button data-l="es" aria-pressed="false">ES</button></div></div>
+    <nav class="cats" id="nav" hidden></nav>
+  </div>
+  <div class="htxt"><span class="eye" id="eye"></span><h1 id="hi"></h1><p id="sub"></p></div>
+</div>
+
+<div id="banners" style="max-width:560px;margin:12px auto 0;padding:0 16px;display:grid;gap:8px"></div>
+<main id="app"></main>
+<div id="sheetRoot"></div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/rooms-common.js?v=1796920000"></script>
+<script>
+/* Ozora Camp apartments – guest app. Guest talks only with the host (owner) through here; everything is translated. */
+const {sb,esc,translateAll}=OC;
+const T={
+he:{dir:'rtl',hi:'שלום {n} 👋',nHome:'הדירה שלי',nChat:'צ׳אט עם {h}',nHelp:'תקלה',nInfo:'כניסה',nOzora:'Ozora Camp',
+ stayT:'השהייה שלך',nights:'{n} לילות',guests:'{n} אורחים',ref:'מספר הזמנה',checkIn:'הגעה',checkOut:'עזיבה',
+ addrT:'כתובת',nav:'ניווט',copy:'העתקה',copied:'הועתק',entryT:'איך נכנסים',entryNone:'הוראות הכניסה יופיעו כאן לפני ההגעה.',drive:'{n} דק׳ נסיעה לשער הפסטיבל',
+ tChat:'צ׳אט עם {h}',tChatS:'כותבים בעברית, {h} קורא בהונגרית',tHelp:'דיווח על תקלה',tHelpS:'{h} מקבל התראה מיד',tOz:'צור קשר עם Ozora Camp',tOzS:'אביאל, מארגן השהייה',
+ emT:'חירום',emP:'בסכנת חיים: התקשרו קודם ל־112. אחר כך לחצו והחזיקו כדי להודיע ל־{h} ול־Ozora Camp.',em112:'📞 112 – אמבולנס, משטרה, כיבוי',emHold:'🚨 החזיקו 2 שניות – הודעת חירום',emSent:'הודעת החירום נשלחה ל־{h} ול־Ozora Camp',
+ helpT:'מה קרה?',helpP:'בחרו, ו־{h} יקבל התראה מיד בהונגרית.',note:'פרטים (לא חובה)',sendIssue:'שליחה ל־{h}',issueSent:'נשלח ל־{h} ✓',
+ open:'פתוח',seenBy:'{h} ראה',fixed:'טופל ✓',sentSt:'נשלח',yourIssues:'התקלות שלך',
+ chatP:'🔒 כאן מדברים רק דרך האפליקציה. אסור לשתף טלפון, מייל, קישורים או רשתות חברתיות. הכל מתורגם אוטומטית.',ozP:'צ׳אט פרטי עם Ozora Camp. {h} לא רואה את ההודעות האלה.',
+ blocked:'ההודעה לא נשלחה: אסור לשתף או לבקש טלפון, מייל, קישורים או רשתות חברתיות. ממשיכים לדבר כאן, הכל מתורגם.',
+ hostSender:'{h}',ozSender:'Ozora Camp',issueMsg:'דיווח על תקלה',
+ notConf:'ההזמנה שלך עדיין לא אושרה. כשהיא תאושר, הכל יופיע כאן: הכתובת, הכניסה והצ׳אט עם בעל הבית.',cancelled:'ההזמנה הזו בוטלה.',badLink:'הקישור לא תקין. פתחו שוב את הקישור מהמייל של ההזמנה.',
+ i_no_entry:'אין כניסה / מפתח אבד',i_no_water:'אין מים',i_no_power:'אין חשמל',i_no_hot_water:'אין מים חמים',i_leak:'נזילה',i_danger:'סכנה',i_other:'אחר',i_emergency:'חירום',
+ pushP:'קבלו התראה מיד כש־{h} עונה.',pushBtn:'הפעילו התראות',pushOn:'ההתראות פעילות ✓',pushNo:'ההתראות חסומות בטלפון. אפשר לשנות בהגדרות.',
+ iosT:'שמרו את האפליקציה במסך הבית',iosP:'כך תקבלו התראות ותיכנסו בלחיצה:',ios1:'ב־Safari לחצו על כפתור השיתוף ⬆︎ (בגרסאות חדשות: על ⋯ ואז "שיתוף")',ios1c:'לחצו על כפתור השיתוף ⬆︎ בשורת הכתובת (למעלה מימין)',ios2:'בחרו "הוסף למסך הבית"',ios3:'פתחו מהאייקון של Ozora Camp',gotIt:'הבנתי',howTo:'איך?',inApp:'פתחו את הקישור בדפדפן (Safari / Chrome) כדי לשמור את האפליקציה.',installP:'התקינו את האפליקציה למסך הבית.',install:'התקנת האפליקציה',
+ offline:'לא נשלח – אין קליטה. נסו שוב כשיש קליטה.',err:'משהו השתבש, נסו שוב.',cancel:'ביטול',orig:'מקור',you:'את/ה',write:'כתבו הודעה…',send:'שליחה',noMsgs:'עוד אין הודעות.',today:'היום',yesterday:'אתמול'},
+en:{dir:'ltr',hi:'Hi {n} 👋',nHome:'My stay',nChat:'Chat with {h}',nHelp:'Problem',nInfo:'Getting in',nOzora:'Ozora Camp',
+ stayT:'Your stay',nights:'{n} nights',guests:'{n} guests',ref:'Booking ref',checkIn:'Arrival',checkOut:'Departure',
+ addrT:'Address',nav:'Directions',copy:'Copy',copied:'Copied',entryT:'How to get in',entryNone:'Entry instructions will appear here before you arrive.',drive:'{n} min drive to the festival gate',
+ tChat:'Chat with {h}',tChatS:'Write in English, {h} reads it in Hungarian',tHelp:'Report a problem',tHelpS:'{h} is alerted right away',tOz:'Contact Ozora Camp',tOzS:'Aviel, who arranged your stay',
+ emT:'Emergency',emP:'If a life is in danger, call 112 first. Then press and hold to alert {h} and Ozora Camp.',em112:'📞 112 – ambulance, police, fire',emHold:'🚨 Hold 2 seconds – emergency alert',emSent:'Emergency alert sent to {h} and Ozora Camp',
+ helpT:'What happened?',helpP:'Choose one, and {h} gets an alert right away in Hungarian.',note:'Details (optional)',sendIssue:'Send to {h}',issueSent:'Sent to {h} ✓',
+ open:'Open',seenBy:'{h} saw it',fixed:'Fixed ✓',sentSt:'Sent',yourIssues:'Your reports',
+ chatP:'🔒 You talk only through this app. Sharing phone numbers, emails, links or social media is not allowed. Everything is translated automatically.',ozP:'Private chat with Ozora Camp. {h} does not see these messages.',
+ blocked:'Message not sent: sharing or asking for phone numbers, emails, links or social media is not allowed. Keep talking here – everything is translated.',
+ hostSender:'{h}',ozSender:'Ozora Camp',issueMsg:'Problem report',
+ notConf:'Your booking is not confirmed yet. Once it is, everything will appear here: the address, how to get in and the chat with your host.',cancelled:'This booking was cancelled.',badLink:'This link is not valid. Open the link from your booking email again.',
+ i_no_entry:"Can't get in / lost key",i_no_water:'No water',i_no_power:'No electricity',i_no_hot_water:'No hot water',i_leak:'Leak',i_danger:'Danger',i_other:'Other',i_emergency:'Emergency',
+ pushP:'Get an alert as soon as {h} replies.',pushBtn:'Turn on notifications',pushOn:'Notifications are on ✓',pushNo:'Notifications are blocked on this phone. You can change it in settings.',
+ iosT:'Add the app to your home screen',iosP:'To get alerts and open it with one tap:',ios1:'In Safari tap the share button ⬆︎ (on newer iPhones: tap ⋯ then "Share")',ios1c:'Tap the share button ⬆︎ in the address bar (top right)',ios2:'Choose "Add to Home Screen"',ios3:'Open it from the Ozora Camp icon',gotIt:'Got it',howTo:'How?',inApp:'Open this link in your browser (Safari / Chrome) to save the app.',installP:'Install the app on your home screen.',install:'Install the app',
+ offline:'Not sent – no signal. Try again when you have signal.',err:'Something went wrong, please try again.',cancel:'Cancel',orig:'Original',you:'You',write:'Write a message…',send:'Send',noMsgs:'No messages yet.',today:'Today',yesterday:'Yesterday'},
+es:{dir:'ltr',hi:'Hola {n} 👋',nHome:'Mi estancia',nChat:'Chat con {h}',nHelp:'Problema',nInfo:'Entrada',nOzora:'Ozora Camp',
+ stayT:'Tu estancia',nights:'{n} noches',guests:'{n} huéspedes',ref:'Reserva',checkIn:'Llegada',checkOut:'Salida',
+ addrT:'Dirección',nav:'Cómo llegar',copy:'Copiar',copied:'Copiado',entryT:'Cómo entrar',entryNone:'Las instrucciones de entrada aparecerán aquí antes de tu llegada.',drive:'{n} min en coche a la entrada del festival',
+ tChat:'Chat con {h}',tChatS:'Escribe en español, {h} lo lee en húngaro',tHelp:'Avisar de un problema',tHelpS:'{h} recibe un aviso al instante',tOz:'Contactar con Ozora Camp',tOzS:'Aviel, quien organizó tu estancia',
+ emT:'Emergencia',emP:'Si hay una vida en peligro, llama primero al 112. Después mantén pulsado para avisar a {h} y a Ozora Camp.',em112:'📞 112 – ambulancia, policía, bomberos',emHold:'🚨 Mantén 2 segundos – aviso de emergencia',emSent:'Aviso de emergencia enviado a {h} y a Ozora Camp',
+ helpT:'¿Qué ha pasado?',helpP:'Elige uno y {h} recibe un aviso al instante en húngaro.',note:'Detalles (opcional)',sendIssue:'Enviar a {h}',issueSent:'Enviado a {h} ✓',
+ open:'Abierto',seenBy:'{h} lo vio',fixed:'Resuelto ✓',sentSt:'Enviado',yourIssues:'Tus avisos',
+ chatP:'🔒 Solo os comunicáis por esta app. No está permitido compartir teléfonos, emails, enlaces ni redes sociales. Todo se traduce automáticamente.',ozP:'Chat privado con Ozora Camp. {h} no ve estos mensajes.',
+ blocked:'Mensaje no enviado: no está permitido compartir ni pedir teléfonos, emails, enlaces ni redes sociales. Seguid hablando aquí – todo se traduce.',
+ hostSender:'{h}',ozSender:'Ozora Camp',issueMsg:'Aviso de problema',
+ notConf:'Tu reserva aún no está confirmada. Cuando lo esté, aquí aparecerá todo: la dirección, cómo entrar y el chat con tu anfitrión.',cancelled:'Esta reserva fue cancelada.',badLink:'Este enlace no es válido. Vuelve a abrir el enlace del email de tu reserva.',
+ i_no_entry:'No puedo entrar / llave perdida',i_no_water:'No hay agua',i_no_power:'No hay luz',i_no_hot_water:'No hay agua caliente',i_leak:'Fuga de agua',i_danger:'Peligro',i_other:'Otro',i_emergency:'Emergencia',
+ pushP:'Recibe un aviso en cuanto {h} responda.',pushBtn:'Activar avisos',pushOn:'Avisos activados ✓',pushNo:'Los avisos están bloqueados en este teléfono. Puedes cambiarlo en ajustes.',
+ iosT:'Añade la app a tu pantalla de inicio',iosP:'Para recibir avisos y abrirla con un toque:',ios1:'En Safari toca el botón compartir ⬆︎ (en iPhone nuevos: toca ⋯ y luego "Compartir")',ios1c:'Toca el botón compartir ⬆︎ en la barra de direcciones (arriba a la derecha)',ios2:'Elige "Añadir a pantalla de inicio"',ios3:'Ábrela desde el icono de Ozora Camp',gotIt:'Entendido',howTo:'¿Cómo?',inApp:'Abre este enlace en tu navegador (Safari / Chrome) para guardar la app.',installP:'Instala la app en tu pantalla de inicio.',install:'Instalar la app',
+ offline:'No enviado – sin señal. Inténtalo de nuevo cuando tengas señal.',err:'Algo salió mal, inténtalo de nuevo.',cancel:'Cancelar',orig:'Original',you:'Tú',write:'Escribe un mensaje…',send:'Enviar',noMsgs:'Aún no hay mensajes.',today:'Hoy',yesterday:'Ayer'}};
+const ISSUES=['no_entry','no_water','no_power','no_hot_water','leak','danger','other'];
+const ISSUE_IC={no_entry:'🔑',no_water:'🚱',no_power:'⚡',no_hot_water:'🚿',leak:'💧',danger:'⚠️',other:'✏️',emergency:'🚨'};
+
+/* ---------- login from the link (kept in the address, so the home-screen app keeps it) ---------- */
+const q=new URLSearchParams(location.search);
+const K_B='oc_apt_b',K_K='oc_apt_k',K_S='oc_apt_state',K_L='oc_apt_lang',K_IOS='oc_apt_ios';
+let bid=q.get('b'),key=q.get('k');
+try{if(!bid||!key){bid=localStorage.getItem(K_B);key=localStorage.getItem(K_K)}else{if(localStorage.getItem(K_B)!==bid)localStorage.removeItem(K_S);localStorage.setItem(K_B,bid);localStorage.setItem(K_K,key)}}catch(e){}
+try{if(bid&&key)history.replaceState(history.state,'','apt.html?b='+encodeURIComponent(bid)+'&k='+encodeURIComponent(key)+location.hash)}catch(e){}
+let S=null,view=['chat','help','info','ozora'].includes(location.hash.slice(1))?location.hash.slice(1):'home',bad=false,deferredInstall=null,pending=[];
+try{S=JSON.parse(localStorage.getItem(K_S)||'null')}catch(e){}
+let L='en';try{L=localStorage.getItem(K_L)||(S&&S.booking&&T[S.booking.lang]?S.booking.lang:({he:'he',es:'es'}[(navigator.language||'').slice(0,2)]||'en'))}catch(e){}
+const t=(k,v)=>{let s=(T[L]&&T[L][k])??T.en[k]??k;const h=hostN();s=s.split('{h}').join(h);if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+function hostN(){return (S&&S.house&&S.house.host)||({he:'בעל הבית',en:'your host',es:'tu anfitrión'}[L])}
+const $=id=>document.getElementById(id);
+function toast(msg,err){const el=$('toast');el.textContent=msg;el.className='toast'+(err?' err':'');el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,err?6000:3500)}
+const isOffline=e=>!navigator.onLine||/fetch|network|Failed/i.test(String(e&&e.message||e));
+async function rpc(fn,args){if(!sb)throw new Error('network');const {data,error}=await sb.rpc(fn,args);if(error)throw error;return data}
+const loc=()=>L==='he'?'he-IL':L==='es'?'es-ES':'en-GB';
+const ftime=s=>new Date(s).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'});
+const fday=s=>new Date(s+'T12:00:00').toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'});
+function dayLabel(d){const n=new Date();const a=new Date(d).toDateString();if(a===n.toDateString())return t('today');if(a===new Date(n-864e5).toDateString())return t('yesterday');return new Date(d).toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'numeric'})}
+const houseName=()=>S&&S.house?(L==='he'?S.house.he:S.house.en)||S.house.en||S.house.hu:'';
+const shownText=(body,lang,tr)=>lang===L?body:((tr&&(tr[L]||tr.en))||body);
+
+/* ---------- language ---------- */
+function applyLang(){document.documentElement.lang=L;document.documentElement.dir=T[L].dir;document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L))}
+document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{L=b.dataset.l;try{localStorage.setItem(K_L,L)}catch(e){}render();renderBanners()}));
+
+/* ---------- install + push ---------- */
+const ua=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|Telegram/i.test(ua);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;renderBanners()});
+async function pushSave(endpoint,p256dh,auth){await rpc('apt_guest_push',{p_b:bid,p_k:key,p_endpoint:endpoint,p_p256dh:p256dh,p_auth:auth})}
+async function pushEnable(){try{const r=await OC.enablePush(pushSave);if(r==='granted'){toast(t('pushOn'));renderBanners()}else if(r==='denied')toast(t('pushNo'),true)}catch(e){toast(t('err'),true)}}
+function renderBanners(){
+  const b=[];
+  if(!navigator.onLine)b.push(`<div class="banner">📶 ${esc(t('offline'))}</div>`);
+  const ok=S&&S.booking&&S.booking.status==='confirmed';
+  if(ok&&OC.pushOK()&&Notification.permission==='default'&&(standalone||!isIOS))b.push(`<div class="banner"><span style="flex:1">🔔 ${esc(t('pushP'))}</span><button class="btn b-sage b-sm" id="pushBtn">${esc(t('pushBtn'))}</button></div>`);
+  if(ok&&!standalone){
+    if(inApp)b.push(`<div class="banner">ℹ️ ${esc(t('inApp'))}</div>`);
+    else if(isIOS)b.push(`<div class="banner"><span style="flex:1">📲 ${esc(t('iosT'))}</span><button class="btn b-sage b-sm" id="iosBtn">${esc(t('howTo'))}</button></div>`);
+    else if(deferredInstall)b.push(`<div class="banner"><span style="flex:1">${esc(t('installP'))}</span><button class="btn b-sage b-sm" id="instBtn">${esc(t('install'))}</button></div>`);
+  }
+  $('banners').innerHTML=b.join('');
+  const ob=$('iosBtn');if(ob)ob.onclick=()=>iosGuide(true);
+  const pb=$('pushBtn');if(pb)pb.onclick=pushEnable;
+  const ib=$('instBtn');if(ib)ib.onclick=async()=>{deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;renderBanners()};
+}
+function iosGuide(force){
+  if(!isIOS||standalone||inApp)return;
+  try{if(!force&&localStorage.getItem(K_IOS))return;localStorage.setItem(K_IOS,'1')}catch(e){}
+  sheet(t('iosT'),`<div class="card ios"><p style="margin:0">${esc(t('iosP'))}</p><ol><li>${esc(t(/CriOS|FxiOS|EdgiOS/.test(ua)?'ios1c':'ios1'))}</li><li>${esc(t('ios2'))}</li><li>${esc(t('ios3'))}</li></ol></div><button class="btn b-sage" data-close style="margin-top:12px">${esc(t('gotIt'))}</button>`);
+}
+
+/* ---------- sheet ---------- */
+function sheet(title,html,onMount){
+  const root=$('sheetRoot');root.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div class="pane"><div class="hd"><h2 style="margin:0">${esc(title)}</h2><button class="x" data-close aria-label="close">×</button></div>${html}</div></div>`;
+  const ov=root.firstElementChild;ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]'))closeSheet()});
+  if(onMount)onMount(ov);
+}
+function closeSheet(){$('sheetRoot').innerHTML=''}
+function setBadge(n){try{if(!('setAppBadge' in navigator))return;n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}
+
+/* ---------- data ---------- */
+async function load(){
+  if(!bid||!key){bad=true;render();return}
+  try{
+    const d=await rpc('apt_guest_state',{p_b:bid,p_k:key});
+    const before=S;S=d;bad=false;try{localStorage.setItem(K_S,JSON.stringify(d))}catch(e){}
+    if(before&&before.messages&&d.messages){const n=d.messages.filter(m=>m.sender!=='guest').length,o=before.messages.filter(m=>m.sender!=='guest').length;if(n>o&&view!=='chat'&&view!=='ozora'){toast('💬 '+(d.messages[d.messages.length-1].sender==='admin'?t('ozSender'):hostN()));try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}}}
+    if(!localStorage.getItem(K_L)&&d.booking&&T[d.booking.lang]&&d.booking.lang!==L)L=d.booking.lang;
+    if(d.booking.status==='confirmed'&&OC.pushOK()&&Notification.permission==='granted')OC.enablePush(pushSave).catch(()=>{});
+  }catch(e){if(/not found/i.test(String(e&&e.message))){bad=true;S=null;try{localStorage.removeItem(K_S)}catch(x){}}}
+  render();renderBanners();
+}
+
+/* ---------- render ---------- */
+let holding=false,pendingDraw=false;
+const NAV=[['home','nHome'],['chat','nChat'],['help','nHelp'],['info','nInfo']];
+function go(v,back){if(!back&&v!==view)try{history.pushState({v},'',v==='home'?location.pathname+location.search:'#'+v)}catch(e){}view=v;render();scrollTo({top:0});const a=$('app');a.classList.remove('enter');void a.offsetWidth;a.classList.add('enter');setTimeout(()=>a.classList.remove('enter'),260)}
+addEventListener('popstate',e=>{closeSheet();const v=(e.state&&e.state.v)||'home';if(S&&v!==view)go(v,true)});
+try{history.replaceState({v:view},'')}catch(e){}
+const unreadOf=ch=>(S.messages||[]).filter(m=>m.channel===ch&&m.sender!=='guest'&&m.at>(localStorage.getItem('oc_apt_seen_'+ch)||'')).length;
+function render(){
+  if(holding){pendingDraw=true;return}
+  applyLang();
+  if(bad){$('nav').hidden=true;$('eye').textContent='Ozora Camp';$('hi').textContent='Ozora Camp';$('sub').textContent='';$('app').innerHTML=`<div class="card"><p style="margin:0">${esc(t('badLink'))}</p></div>`;return}
+  if(!S){$('app').innerHTML=`<div class="sk" style="height:120px"></div><div class="tiles"><div class="sk" style="height:104px"></div><div class="sk" style="height:104px"></div></div><div class="sk" style="height:160px"></div>`;return}
+  const b=S.booking;
+  if(S.house&&S.house.photo)$('heroImg').src=S.house.photo;
+  $('eye').textContent=houseName();$('hi').textContent=t('hi',{n:(b.name||'').split(' ')[0]});$('sub').textContent=`${fday(b.check_in)} – ${fday(b.check_out)}`;
+  if(b.status!=='confirmed'){$('nav').hidden=true;$('app').innerHTML=`<div class="card"><p style="margin:0">${esc(b.status==='cancelled'?t('cancelled'):t('notConf'))}</p></div>`;return}
+  $('nav').hidden=false;
+  const uc=unreadOf('main'),uo=unreadOf('guest_admin');
+  setBadge(uc+uo);
+  $('nav').innerHTML=NAV.map(([k,lab])=>`<button data-v="${k}" ${view===k?'aria-current="page"':''}>${esc(t(lab))}${k==='chat'&&uc&&view!=='chat'?'<span class="dot"></span>':''}</button>`).join('');
+  $('nav').querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>go(x.dataset.v));
+  ({home:vHome,chat:vChat,help:vHelp,info:vInfo,ozora:vOzora})[view]();
+}
+
+function issueCard(i){
+  const st=i.status==='resolved'?`<span class="tag st-ready">${esc(t('fixed'))}</span>`:i.seen?`<span class="tag st-in_progress">${esc(t('seenBy'))}</span>`:`<span class="tag st-sent">${esc(t('sentSt'))}</span>`;
+  const note=i.note?shownText(i.note,i.lang,i.tr):'';
+  return `<div class="card" style="${i.key==='emergency'&&i.status!=='resolved'?'border:2px solid var(--bad)':''}"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:22px">${ISSUE_IC[i.key]}</span><b style="flex:1;font-weight:500">${esc(t('i_'+i.key))}</b>${st}</div>${note?`<div class="small muted" style="margin-top:4px">${esc(note)}</div>`:''}<div class="small muted">${esc(dayLabel(i.at))} ${ftime(i.at)}</div></div>`;
+}
+function vHome(){
+  const b=S.booking;const n=Math.round((new Date(b.check_out)-new Date(b.check_in))/864e5);
+  const open=(S.issues||[]).filter(i=>i.status==='open'||Date.now()-new Date(i.resolved_at)<6*3600e3);
+  const uc=unreadOf('main'),uo=unreadOf('guest_admin');
+  $('app').innerHTML=`${open.map(issueCard).join('')}
+  <div class="card"><h2>${esc(t('stayT'))}</h2>
+    <div class="ln"><span>${esc(t('checkIn'))}</span><span class="num">${esc(fday(b.check_in))}</span></div>
+    <div class="ln"><span>${esc(t('checkOut'))}</span><span class="num">${esc(fday(b.check_out))}</span></div>
+    <div class="ln"><span>${esc(t('nights',{n}))} · ${esc(t('guests',{n:b.guests}))}</span><span>${esc(t('ref'))} <span class="num">${esc(b.ref)}</span></span></div></div>
+  <div class="tiles">
+    <button class="tile" data-a="chat"><span class="ic">💬</span><b>${esc(t('tChat'))}${uc?` <span class="cnt">${uc}</span>`:''}</b><span>${esc(t('tChatS'))}</span></button>
+    <button class="tile" data-a="help"><span class="ic">🔧</span><b>${esc(t('tHelp'))}</b><span>${esc(t('tHelpS'))}</span></button>
+    <button class="tile" data-a="info"><span class="ic">📍</span><b>${esc(t('entryT'))}</b><span>${esc(t('addrT'))} · ${esc(t('nav'))}</span></button>
+    <button class="tile" data-a="ozora"><span class="ic">✉️</span><b>${esc(t('tOz'))}${uo?` <span class="cnt">${uo}</span>`:''}</b><span>${esc(t('tOzS'))}</span></button>
+  </div>
+  ${emergencyBox()}`;
+  $('app').querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>go(x.dataset.a));
+  bindEmergency();
+}
+function emergencyBox(){
+  const last=(S.issues||[]).find(i=>i.key==='emergency'&&Date.now()-new Date(i.at)<30*60e3);
+  return `<div class="em"><h2 style="margin:0">🚨 ${esc(t('emT'))}</h2><p class="small muted" style="margin:0">${esc(t('emP'))}</p>
+  <a class="btn b-ghost" href="tel:112" style="border-color:var(--bad);color:var(--bad)">${esc(t('em112'))}</a>
+  ${last?`<div class="banner" style="background:var(--bad-bg);color:var(--bad)">${esc(t('emSent'))} · ${last.seen?esc(t('seenBy')):esc(t('sentSt'))}</div>`:''}
+  <button class="btn b-red hold" data-em="1"><span class="fill"></span><span>${esc(t('emHold'))}</span></button></div>`;
+}
+function bindEmergency(){
+  document.querySelectorAll('[data-em]').forEach(b=>{
+    let raf=null,start=0;const fill=b.querySelector('.fill');
+    const reset=()=>{cancelAnimationFrame(raf);raf=null;fill.style.transform='scaleX(0)';if(holding){holding=false;if(pendingDraw){pendingDraw=false;render()}}};
+    const step=()=>{const p=Math.min(1,(performance.now()-start)/2000);fill.style.transform=`scaleX(${p})`;if(p>=1){reset();sendIssue('emergency','')}else raf=requestAnimationFrame(step)};
+    b.addEventListener('pointerdown',e=>{e.preventDefault();holding=true;start=performance.now();raf=requestAnimationFrame(step)});
+    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,reset));
+    b.addEventListener('contextmenu',e=>e.preventDefault());
+  });
+}
+async function sendIssue(k,note){
+  try{navigator.vibrate&&navigator.vibrate(k==='emergency'?[200,100,200]:60)}catch(e){}
+  let tr={};if(note)tr=await translateAll(note,L,['hu','he','en']);
+  try{const r=await rpc('apt_guest_issue',{p_b:bid,p_k:key,p_key:k,p_note:note||null,p_lang:L,p_tr:tr});
+    if(r==='blocked'){toast(t('blocked'),true);return false}
+    closeSheet();toast(k==='emergency'?t('emSent'):t('issueSent'));await load();return true}
+  catch(e){toast(isOffline(e)?t('offline'):t('err'),true);return false}
+}
+function vHelp(){
+  const mine=(S.issues||[]).slice().reverse();
+  $('app').innerHTML=`<div class="card"><h2>${esc(t('helpT'))}</h2><p class="small muted" style="margin:0 0 10px">${esc(t('helpP'))}</p>
+    <div class="igrid">${ISSUES.map(k=>`<button class="ib ${['no_entry','danger','leak'].includes(k)?'hot':''}" data-i="${k}"><span>${ISSUE_IC[k]}</span><b>${esc(t('i_'+k))}</b></button>`).join('')}</div></div>
+  ${emergencyBox()}
+  ${mine.length?`<h3 style="margin:6px 4px 0">${esc(t('yourIssues'))}</h3>${mine.map(issueCard).join('')}`:''}`;
+  $('app').querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{const k=x.dataset.i;
+    sheet(`${ISSUE_IC[k]} ${t('i_'+k)}`,`<div class="card"><label class="field">${esc(t('note'))}<textarea class="in" id="inote" maxlength="1000"></textarea></label></div><button class="btn b-sage" id="isend" style="margin-top:12px">${esc(t('sendIssue'))}</button>`,ov=>{
+      const n=ov.querySelector('#inote');if(k==='other')n.focus();
+      ov.querySelector('#isend').onclick=async e=>{const note=n.value.trim();if(k==='other'&&!note){n.focus();return}e.target.disabled=true;if(!await sendIssue(k,note))e.target.disabled=false}})});
+  bindEmergency();
+}
+function vInfo(){
+  const a=S.address||'',e=S.entry;const entry=e&&e.text?shownText(e.text,e.lang,e.tr):'';
+  $('app').innerHTML=`<div class="card"><h2>📍 ${esc(t('addrT'))}</h2>
+    ${a?`<p dir="auto" style="margin:0 0 10px;font-size:17px;font-weight:400;text-align:start">${esc(a)}</p><div class="two"><a class="btn b-sage" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}">🧭 ${esc(t('nav'))}</a><button class="btn b-ghost" id="cpA">${esc(t('copy'))}</button></div>`:`<p class="muted" style="margin:0">—</p>`}
+    ${S.house&&S.house.drive_min?`<p class="small muted" style="margin:10px 0 0">🚗 ${esc(t('drive',{n:S.house.drive_min}))}</p>`:''}</div>
+  <div class="card"><h2>🔑 ${esc(t('entryT'))}</h2>${entry?`<div style="white-space:pre-wrap">${esc(entry)}</div>${entry!==e.text?`<div class="small muted" dir="auto" style="margin-top:8px;white-space:pre-wrap;text-align:start">${esc(t('orig'))}: ${esc(e.text)}</div>`:''}`:`<p class="muted" style="margin:0">${esc(t('entryNone'))}</p>`}</div>`;
+  const c=$('cpA');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(a);c.textContent=t('copied')}catch(x){}};
+}
+
+/* ---------- chats ---------- */
+const CLOCK='<svg aria-label="sending" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="4.5"/><path d="M6 3.5V6l1.6 1"/></svg>';
+const TICK1='<svg width="14" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6l3 3 6-7"/></svg>';
+const TICK2='<svg width="18" height="11" viewBox="0 0 20 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6l3 3 6-7"/><path d="M8.5 8l1 1 6-7"/></svg>';
+const SEND_IC='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>';
+function chatHtml(ch){
+  const msgs=(S.messages||[]).filter(m=>m.channel===ch).map(m=>({...m,kind:'m'}));
+  if(ch==='main')for(const i of S.issues||[])msgs.push({kind:'i',at:i.at,i});
+  for(const p of pending)if(p.channel===ch)msgs.push(p);
+  msgs.sort((a,b)=>a.at<b.at?-1:1);
+  try{const last=msgs.filter(m=>m.kind==='m').pop();if(last)localStorage.setItem('oc_apt_seen_'+ch,last.at)}catch(e){}
+  let lastDay='',lastWho='';
+  return msgs.map(m=>{let h='';const day=new Date(m.at).toDateString();if(day!==lastDay){h+=`<div class="day">${esc(dayLabel(m.at))}</div>`;lastDay=day;lastWho=''}
+    if(m.kind==='i'){lastWho='';return h+`<div class="sys">${ISSUE_IC[m.i.key]} ${esc(t('issueMsg'))}: ${esc(t('i_'+m.i.key))}${m.i.status==='resolved'?' · '+esc(t('fixed')):''}</div>`}
+    const mine=m.sender==='guest';const shown=mine?m.body:shownText(m.body,m.lang,m.tr);
+    const who=m.sender==='admin'?t('ozSender'):hostN();const showWho=!mine&&m.sender!==lastWho;lastWho=m.sender;
+    const tick=mine?(m.pending?CLOCK:(m.seen?TICK2:TICK1)):'';
+    return h+`<div class="m ${mine?'me':'them'} ${m.pending?'pending':''} ${showWho?'gap':''}">${showWho?`<div class="who">${esc(who)}</div>`:''}${esc(shown)}${shown!==m.body?`<div class="o" dir="auto">${esc(m.body)}</div>`:''}<div class="meta">${tick}<span>${ftime(m.at)}</span></div></div>`}).join('');
+}
+function chatView(ch,title,intro){
+  const rows=chatHtml(ch);
+  $('app').innerHTML=`<div class="card"><h2>${esc(title)}</h2><p class="small muted" style="margin:0 0 8px">${esc(intro)}</p>
+  <div class="msgs" id="msgs">${rows||`<div class="empty">${esc(t('noMsgs'))}</div>`}</div>
+  <form class="compose" id="cf"><input class="in" name="msg" placeholder="${esc(t('write'))}" maxlength="1500" autocomplete="off" enterkeyhint="send"><button class="send" aria-label="${esc(t('send'))}">${SEND_IC}</button></form></div>
+  ${ch==='main'?`<button class="btn b-ghost" data-a="help">🔧 ${esc(t('tHelp'))}</button>`:''}`;
+  const box=$('msgs');if(box)box.scrollTop=box.scrollHeight;
+  $('app').querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>go(x.dataset.a));
+  if((S.messages||[]).some(m=>m.channel===ch&&m.sender!=='guest'))rpc('apt_guest_read',{p_b:bid,p_k:key}).catch(()=>{});
+  $('cf').addEventListener('submit',e=>{e.preventDefault();const inp=e.target.msg;const txt=inp.value.trim();if(!txt)return;inp.value='';inp.focus();sendText(ch,txt)});
+}
+const vChat=()=>chatView('main',t('tChat'),t('chatP'));
+const vOzora=()=>chatView('guest_admin',t('tOz'),t('ozP'));
+async function sendText(ch,txt){
+  const tmp={kind:'m',channel:ch,sender:'guest',body:txt,lang:L,tr:{},at:new Date().toISOString(),pending:true};
+  pending.push(tmp);render();
+  const tr=await translateAll(txt,L,['hu','he','en']);
+  try{const r=await rpc('apt_guest_send',{p_b:bid,p_k:key,p_channel:ch,p_body:txt,p_lang:L,p_tr:tr});pending=pending.filter(x=>x!==tmp);
+    if(r==='blocked'){render();toast(t('blocked'),true);return}
+    await load()}
+  catch(x){pending=pending.filter(x2=>x2!==tmp);render();toast(isOffline(x)?t('offline'):t('err'),true);const f=$('cf');if(f&&!f.msg.value)f.msg.value=txt}
+}
+
+/* ---------- start ---------- */
+applyLang();render();renderBanners();load().then(()=>{if(S&&S.booking&&S.booking.status==='confirmed')iosGuide()});
+setInterval(()=>{if(document.visibilityState==='visible')load()},8000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+addEventListener('online',()=>{renderBanners();load()});addEventListener('offline',renderBanners);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('room-sw.js').catch(()=>{});
+</script>
+</body>
+</html>
