@@ -50,6 +50,10 @@ const PLACE: Record<string, Record<string, string>> = {
   he: { camp: "המתחם של Ozora Camp (סימונטורניה)", bud: "בודפשט", air: "שדה התעופה של בודפשט" },
   en: { camp: "Ozora Camp (Simontornya)", bud: "Budapest", air: "Budapest Airport" },
 };
+const BEDS: Record<string, Record<string, string>> = {
+  he: { double: "מיטה זוגית", twin: "2 מיטות יחיד", singles3: "3 מיטות יחיד", double_single: "זוגית + יחיד" },
+  en: { double: "Double bed", twin: "2 single beds", singles3: "3 single beds", double_single: "Double + single" },
+};
 const TYPE: Record<string, Record<string, string>> = {
   he: { room2: "חדר ל-2", room3: "חדר ל-3", caravan: "קרוואן במתחם" },
   en: { room2: "Room for 2", room3: "Room for 3", caravan: "Caravan at the camp" },
@@ -123,8 +127,8 @@ Deno.serve(async (req) => {
     const he = (bk.lang ?? "he") !== "en", L = he ? "he" : "en";
     const n = nights(bk.check_in, bk.check_out);
     const rows: [string, string][] = he
-      ? [["שם", bk.names], ["טלפון", bk.phone ?? ""], ["סוג", TYPE.he[bk.req_type] ?? ""], ["כניסה", d(bk.check_in)], ["יציאה", `${d(bk.check_out)} (עד 12:00)`], ["לילות", String(n)], ["אורחים", String(bk.guests)], ["שולם", money(amount, cur)]]
-      : [["Name", bk.names], ["Phone", bk.phone ?? ""], ["Type", TYPE.en[bk.req_type] ?? ""], ["Check-in", d(bk.check_in)], ["Check-out", `${d(bk.check_out)} (by 12:00)`], ["Nights", String(n)], ["Guests", String(bk.guests)], ["Paid", money(amount, cur)]];
+      ? [["שם", bk.names], ["טלפון", bk.phone ?? ""], ["סוג", TYPE.he[bk.req_type] ?? ""], ["כניסה", d(bk.check_in)], ["יציאה", `${d(bk.check_out)} (עד 12:00)`], ["לילות", String(n)], ["אורחים", String(bk.guests)], ...(bk.beds ? [["מיטות", BEDS.he[bk.beds] ?? ""] as [string, string]] : []), ["שולם", money(amount, cur)]]
+      : [["Name", bk.names], ["Phone", bk.phone ?? ""], ["Type", TYPE.en[bk.req_type] ?? ""], ["Check-in", d(bk.check_in)], ["Check-out", `${d(bk.check_out)} (by 12:00)`], ["Nights", String(n)], ["Guests", String(bk.guests)], ...(bk.beds ? [["Beds", BEDS.en[bk.beds] ?? ""] as [string, string]] : []), ["Paid", money(amount, cur)]];
     const sections = [{ h: he ? "הכללים שעליהם התחייבת בהזמנה" : "The rules you agreed to when booking", items: ROOM_RULES[L] }];
     const foot = he
       ? [`ניווט למתחם: ${MAP}`, `כל פרטי ההזמנה והסביבה: ${SITE}/summary.html?b=${bk.id}`, `שאלות? וואטסאפ: ${WA}`, "", "נתראה! Ozora Camp"]

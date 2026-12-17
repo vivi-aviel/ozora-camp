@@ -423,6 +423,7 @@ html{scroll-padding-top:120px}
         <div class="full minnote" id="minNote"></div>
         <div><div class="fl" style="margin-bottom:6px"><span data-t="guests"></span></div>
           <div class="stepper"><button type="button" id="gMinus" aria-label="-">−</button><output id="gOut" aria-live="polite">2</output><button type="button" id="gPlus" aria-label="+">+</button></div></div>
+        <div class="full" id="bedsWrap"><div class="fl" style="margin-bottom:6px"><span data-t="bedsL"></span></div><div class="types" role="group" id="beds"></div></div>
         <div id="availBox" aria-live="polite"></div>
         <div class="full quote" id="quote" hidden></div>
         <label class="fl"><span data-t="name"></span><input class="in" name="names" autocomplete="name" required maxlength="200"></label>
@@ -504,7 +505,7 @@ bookTitle:'בקשת הזמנה',bookLead:'בוחרים סוג, תאריכים ו
 chooseType:'סוג לינה',room2:'חדר ל־2',room3:'חדר ל־3',caravan:'קרוואן',upTo:'עד {n} אנשים',
 checkIn:'הגעה',checkOut:'עזיבה',guests:'מספר אנשים',name:'שם מלא',phone:'טלפון / וואטסאפ',phoneHint:'כולל קידומת מדינה, למשל ‎+972',email:'מייל (לא חובה)',note:'הערות (לא חובה)',
 terms:'קראתי ואני מסכים/ה: תשלום מלא מראש לאישור ההזמנה, ואין ביטולים, החזרים או העברת הזמנה לאדם אחר.',
-visTitle:'⚠️ חשוב לקרוא: אורחים ומבקרים',visText:'אין אפשרות להזמין להתקלח או להיכנס למתחם קרובים כמו דוד, אח, אבא, אמא, סבתא, סבא, שכן, אחיין וכו׳. שמענו את כל התירוצים בעולם, ולכן זה עדכון מראש. מי שלא לקח חדר יצטרך לעזוב את המתחם, ומי שיזמין אותו לא יורשה לחזור.',visAgree:'קראתי והבנתי: רק מי שהזמין חדר נכנס למתחם.',eVisitors:'צריך לאשר את כלל האורחים והמבקרים.',
+bedsL:'העדפת מיטות',b_double:'מיטה זוגית',b_twin:'2 מיטות יחיד',b_singles3:'3 מיטות יחיד',b_double_single:'זוגית + יחיד',eBeds:'נא לבחור העדפת מיטות.',visTitle:'⚠️ חשוב לקרוא: אורחים ומבקרים',visText:'אין אפשרות להזמין להתקלח או להיכנס למתחם קרובים כמו דוד, אח, אבא, אמא, סבתא, סבא, שכן, אחיין וכו׳. שמענו את כל התירוצים בעולם, ולכן זה עדכון מראש. מי שלא לקח חדר יצטרך לעזוב את המתחם, ומי שיזמין אותו לא יורשה לחזור.',visAgree:'קראתי והבנתי: רק מי שהזמין חדר נכנס למתחם.',eVisitors:'צריך לאשר את כלל האורחים והמבקרים.',
 send:'שליחת בקשה',sending:'שולח…',
 checking:'בודק זמינות…',availOk:'יש מקום בתאריכים האלה',availNo:'אין מקום מהסוג הזה בתאריכים האלה. נסו סוג אחר או תאריכים אחרים, או כתבו לנו בוואטסאפ.',availErr:'לא הצלחנו לבדוק זמינות כרגע. אפשר לשלוח בקשה בכל זאת.',
 qNights:'לילות',qCharged:'לילות לחיוב',qMin:'(מינימום {n})',minNote:'מינימום {n} לילות להזמנה.',minWarn:'בחרתם {k} לילות. המינימום הוא {n} לילות – נא לבחור תאריך יציאה מאוחר יותר.',eMin:'המינימום הוא {n} לילות. נא לבחור לפחות {n} לילות.',qCalc:'{g} אנשים × {n} לילות × €{p}',qTotal:'סה״כ',
@@ -538,7 +539,7 @@ bookTitle:'Booking request',bookLead:'Pick a type, dates and number of people to
 chooseType:'Type',room2:'Room for 2',room3:'Room for 3',caravan:'Caravan',upTo:'up to {n} people',
 checkIn:'Arrival',checkOut:'Departure',guests:'People',name:'Full name',phone:'Phone / WhatsApp',phoneHint:'with country code, e.g. +972',email:'Email (optional)',note:'Notes (optional)',
 terms:'I have read and agree: full payment upfront confirms the booking, and there are no cancellations, refunds or transfers to another person.',
-visTitle:'⚠️ Please read: guests and visitors',visText:"You may not invite relatives or anyone else – uncle, brother, father, mother, grandmother, grandfather, neighbour, nephew, etc. – to shower at or enter the site. We've heard every excuse in the world, so we're saying it in advance. Anyone without a booked room will have to leave the site, and whoever invited them will not be allowed back.",visAgree:'I have read and understood: only people who booked a room may enter the site.',eVisitors:'Please accept the guests and visitors rule.',
+bedsL:'Bed preference',b_double:'Double bed',b_twin:'2 single beds',b_singles3:'3 single beds',b_double_single:'Double + single',eBeds:'Please choose a bed preference.',visTitle:'⚠️ Please read: guests and visitors',visText:"You may not invite relatives or anyone else – uncle, brother, father, mother, grandmother, grandfather, neighbour, nephew, etc. – to shower at or enter the site. We've heard every excuse in the world, so we're saying it in advance. Anyone without a booked room will have to leave the site, and whoever invited them will not be allowed back.",visAgree:'I have read and understood: only people who booked a room may enter the site.',eVisitors:'Please accept the guests and visitors rule.',
 send:'Send request',sending:'Sending…',
 checking:'Checking availability…',availOk:'Available for these dates',availNo:'This type is full for these dates. Try another type or dates, or message us on WhatsApp.',availErr:"Couldn't check availability right now. You can still send a request.",
 qNights:'Nights',qCharged:'Nights charged',qMin:'(minimum {n})',minNote:'Minimum {n} nights per booking.',minWarn:'You chose {k} nights. The minimum is {n} nights – please choose a later check-out date.',eMin:'The minimum is {n} nights. Please choose at least {n} nights.',qCalc:'{g} people × {n} nights × €{p}',qTotal:'Total',
@@ -567,7 +568,7 @@ function applyLang(){try{if(typeof window.__moreUnits==='function')window.__more
   document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
   document.querySelectorAll('[data-list]').forEach(el=>{el.innerHTML=(t(el.dataset.list)||[]).map(x=>`<li>${el.closest('.ticks')||el.classList.contains('ticks')?TICK:''}<span>${esc(x)}</span></li>`).join('')});
-  renderGalleries();renderTypes();renderQuote();renderAvail();if(window.rvRender)rvRender();
+  renderGalleries();renderTypes();renderBeds();renderQuote();renderAvail();if(window.rvRender)rvRender();
   const wa=`https://wa.me/${PHONE}`;document.getElementById('footWa').href=wa;
   
   document.getElementById('doneWa').href=wa+'?text='+encodeURIComponent(t('waText'));
@@ -576,6 +577,10 @@ function renderGalleries(){
   document.querySelectorAll('[data-gal]').forEach(el=>{const set=IMG[el.dataset.gal];
     el.innerHTML=set.map(([f,a,w],i)=>`<button type="button" class="${w?'wide':''}" data-lb="${el.dataset.gal}" data-i="${i}" aria-label="${esc(t(a))}"><img src="assets/img/${f}-sm.jpg" alt="${esc(t(a))}" loading="lazy" decoding="async"></button>`).join('')});
 }
+const BEDS={room2:['double','twin'],room3:['singles3','double_single']};
+function renderBeds(){const w=document.getElementById('bedsWrap'),o=BEDS[st.type];if(!o){w.hidden=true;st.beds=null;return}w.hidden=false;if(st.beds&&!o.includes(st.beds))st.beds=null;
+  document.getElementById('beds').innerHTML=o.map(k=>`<button type="button" data-bed="${k}" aria-pressed="${st.beds===k}">${t('b_'+k)}</button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bed]');if(!b)return;st.beds=b.dataset.bed;renderBeds()});
 function renderTypes(){
   document.getElementById('types').innerHTML=['room2','room3','caravan'].map(k=>`<button type="button" data-type="${k}" aria-pressed="${st.type===k}">${t(k)}<small>${t('upTo',{n:MAXG[k]})}</small></button>`).join('');
 }
@@ -619,7 +624,7 @@ function checkAvail(){
 function setGuests(g){st.guests=Math.max(1,Math.min(MAXG[st.type],g));document.getElementById('gOut').textContent=st.guests;
   document.getElementById('gMinus').disabled=st.guests<=1;document.getElementById('gPlus').disabled=st.guests>=MAXG[st.type];renderQuote()}
 document.getElementById('types').addEventListener('click',e=>{const b=e.target.closest('[data-type]');if(!b)return;st.type=b.dataset.type;
-  if(st.type==='room3'&&st.guests<3)st.guests=3;renderTypes();setGuests(st.guests);renderAvail()});
+  if(st.type==='room3'&&st.guests<3)st.guests=3;renderTypes();renderBeds();setGuests(st.guests);renderAvail()});
 document.getElementById('gMinus').onclick=()=>setGuests(st.guests-1);
 document.getElementById('gPlus').onclick=()=>setGuests(st.guests+1);
 f.elements.in.addEventListener('change',()=>{if(f.elements.in.value&&(!f.elements.out.value||pd(f.elements.out.value)<=pd(f.elements.in.value))){const d=new Date(pd(f.elements.in.value)+7*864e5);f.elements.out.value=d.toISOString().slice(0,10)}
@@ -632,6 +637,7 @@ f.addEventListener('submit',async e=>{
   if(v('names').length<2)E.push(t('eName'));
   if(v('phone').replace(/\D/g,'').length<6)E.push(t('ePhone'));
   const mN2=+INFO.minNights||7,nn=nights();if(nn&&nn<mN2)E.push(t('eMin',{n:mN2}));
+  if(BEDS[st.type]&&!st.beds)E.push(t('eBeds'));
   if(!f.elements.visitors.checked)E.push(t('eVisitors'));
   if(!f.elements.terms.checked)E.push(t('eTerms'));
   if(st.free&&st.free!=='err'&&!(st.free[st.type]>0))E.push(t('eFull'));
@@ -640,7 +646,7 @@ f.addEventListener('submit',async e=>{
   const btn=document.getElementById('sendBtn');btn.disabled=true;btn.textContent=t('sending');
   try{
     if(!sb)throw new Error('no client');
-    const {error}=await sb.rpc('submit_request',{p_type:st.type,p_guests:st.guests,p_in:v('in'),p_out:v('out'),p_names:v('names'),p_phone:v('phone'),p_email:v('email')||null,p_note:v('note')||null,p_lang:lang});
+    const {error}=await sb.rpc('submit_request',{p_type:st.type,p_guests:st.guests,p_in:v('in'),p_out:v('out'),p_names:v('names'),p_phone:v('phone'),p_email:v('email')||null,p_note:v('note')||null,p_lang:lang,p_beds:BEDS[st.type]?st.beds:null});
     if(error)throw error;
     showDone();
   }catch(x){const m=String(x&&x.message||'');err.innerHTML=`<div class="err">${esc(m.includes('busy')?t('eBusy'):m.includes('min_nights')?t('eMin',{n:+INFO.minNights||7}):t('eServer'))}</div>`}
