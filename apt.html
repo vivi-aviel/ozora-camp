@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
@@ -162,7 +162,7 @@ main>*,.chatgrid>*,.cols>*{min-width:0}
 <div class="hero" style="background:#4E6B5C"><img id="heroImg" src="assets/img/room-hero.jpg" alt="" fetchpriority="high" decoding="async">
   <div class="top">
     <div class="row1"><span class="brand">Ozora Camp</span>
-      <div class="lang" role="group" aria-label="Language"><button data-l="he" aria-pressed="false">עב</button><button data-l="en" aria-pressed="true">EN</button><button data-l="es" aria-pressed="false">ES</button></div></div>
+      <div class="lang" role="group" aria-label="Language"><button data-l="he" aria-pressed="true">עב</button><button data-l="en" aria-pressed="false">EN</button><button data-l="es" aria-pressed="false">ES</button></div></div>
     <nav class="cats" id="nav" hidden></nav>
   </div>
   <div class="htxt"><span class="eye" id="eye"></span><h1 id="hi"></h1><p id="sub"></p></div>
@@ -235,7 +235,7 @@ try{if(!bid||!key){bid=localStorage.getItem(K_B);key=localStorage.getItem(K_K)}e
 try{if(bid&&key)history.replaceState(history.state,'','apt.html?b='+encodeURIComponent(bid)+'&k='+encodeURIComponent(key)+location.hash)}catch(e){}
 let S=null,view=['chat','help','info','ozora'].includes(location.hash.slice(1))?location.hash.slice(1):'home',bad=false,deferredInstall=null,pending=[];
 try{S=JSON.parse(localStorage.getItem(K_S)||'null')}catch(e){}
-let L='en';try{L=localStorage.getItem(K_L)||(S&&S.booking&&T[S.booking.lang]?S.booking.lang:({he:'he',es:'es'}[(navigator.language||'').slice(0,2)]||'en'))}catch(e){}
+let L='he';try{L=localStorage.getItem(K_L)||(S&&S.booking&&T[S.booking.lang]?S.booking.lang:({en:'en',es:'es'}[(navigator.language||'').slice(0,2)]||'he'))}catch(e){}
 const t=(k,v)=>{let s=(T[L]&&T[L][k])??T.en[k]??k;const h=hostN();s=s.split('{h}').join(h);if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 function hostN(){return (S&&S.house&&S.house.host)||({he:'בעל הבית',en:'your host',es:'tu anfitrión'}[L])}
 const $=id=>document.getElementById(id);
