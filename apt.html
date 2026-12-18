@@ -345,7 +345,7 @@ function vDoor(){
       if(!r||r.error){btn.disabled=false;toast(t(r&&r.error==='too many'?'doorMany':r&&r.error==='bad door'?'doorBad':'doorNo'),true);return}
       bid=r.b;key=r.k;try{localStorage.setItem(K_B,bid);localStorage.setItem(K_K,key);localStorage.removeItem(K_S)}catch(x){}
       try{history.replaceState(null,'','apt.html?b='+encodeURIComponent(bid)+'&k='+encodeURIComponent(key))}catch(x){}
-      bad=false;S=null;render();await load()}
+      bad=false;S=null;render();await load();if(S&&S.booking&&S.booking.status==='confirmed')iosGuide()}
     catch(x){btn.disabled=false;toast(isOffline(x)?t('offline'):t('err'),true)}});
 }
 const ITEMS=['towels','toilet_paper','blanket','pillow','other'];
