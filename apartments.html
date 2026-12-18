@@ -4,12 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>בתים ודירות לפסטיבל אוזורה – Ozora Camp</title>
-<meta name="theme-color" content="#FAF7F0">
+<meta name="theme-color" content="#F6F7F3">
 <meta name="description" content="בתים ודירות שלמים לקבוצות, עד 25 דקות נסיעה משער פסטיבל אוזורה. מיזוג, מטבח, חצר וחניה. מינימום 7 לילות.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://vivi-aviel.github.io/ozora-camp/apartments.html">
 <meta property="og:title" content="בתים ודירות לפסטיבל אוזורה – Ozora Camp">
 <meta property="og:description" content="בית שלם לקבוצה, עד 25 דקות נסיעה משער הפסטיבל. מיזוג, מטבח, חצר וחניה.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{--forest:#14532D;--forest-2:#166534;--lake:#0F766E;--sand:#FAF7F0;--card:#fff;--ink:#1C1917;--muted:#57534E;--line:#E7E1D6;
@@ -102,11 +105,42 @@ label.l{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .dlg h3{margin:0 0 10px}.dlg ul{padding-inline-start:20px;margin:0}.dlg li{margin:6px 0}
 footer{background:var(--forest);color:#ECFDF5;padding:34px 0 30px;margin-top:40px}footer a{color:#fff}
 @media(min-width:820px){.sticky{max-width:560px;margin:0 auto;border-radius:18px 18px 0 0}}
+/* ===== site style (same as the other pages) ===== */
+:root{--forest:#22302B;--forest-2:#4E6B5C;--lake:#4E6B5C;--sand:#F6F7F3;--ink:#22302B;--muted:#6E7B74;--line:#DDE3DC;--amber:#4E6B5C;--amber-2:#3F5A4C;--sage:#4E6B5C;--sage-bg:#E9EEE8;--ok-bg:#E9EEE8;--r:20px;--shadow:0 10px 30px rgba(34,48,43,.08)}
+body{font-family:Heebo,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:300}
+b,strong,h3,label.l,.fh b{font-weight:500}
+h2{font-weight:300;letter-spacing:-1px;font-size:clamp(28px,6vw,40px)}
+h1{font-weight:300;letter-spacing:-1.5px}
+.eyebrow{font-weight:500;letter-spacing:1.5px;font-size:12.5px;background:transparent;border-color:rgba(255,255,255,.6)}
+.hero::after{background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,0) 35%,rgba(20,30,25,.7) 100%)}
+.bar{display:block;padding:0}.bar .hin{display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:1080px;margin:0 auto}
+.brand{font-weight:500;letter-spacing:2px;font-size:16px;direction:ltr}
+.lang button[aria-pressed=true]{background:#fff}.lang button[aria-pressed=true] span{color:var(--ink)}
+.bar.solid .lang button[aria-pressed=true]{background:var(--ink)}.bar.solid .lang button[aria-pressed=true] span{color:#fff}
+.cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 16px 10px;max-width:1080px;margin:0 auto}.cats::-webkit-scrollbar{display:none}
+.cats a{flex:none;text-decoration:none;font-size:14.5px;font-weight:500;padding:7px 15px;border-radius:999px;border:1px solid #fff;background:#fff;color:var(--ink);white-space:nowrap;min-height:38px;display:inline-flex;align-items:center;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.bar.solid .cats a{border-color:var(--line)}.cats a[aria-current=page]{background:var(--sage);color:#fff;border-color:var(--sage)}
+html{scroll-padding-top:120px}
+.btn{background:var(--sage);border-radius:10px;font-weight:500}.btn:hover{background:var(--amber-2)}
+.t h3{font-weight:300;font-size:26px;letter-spacing:-.5px}
+.drive{background:var(--sage-bg);color:var(--sage);font-weight:500}
+.pill{font-weight:400}.chip{background:var(--sand)}
+.price b{font-weight:500}
+.cnt button{font-weight:500}.cnt button[aria-pressed=true]{background:var(--sage);border-color:var(--sage)}
+.card.sel{outline-color:var(--sage)}.combo{border-color:var(--sage);background:#F1F5F1}
+.days button{font-weight:400}.days button.in{background:#CFE0D3}.days button.a,.days button.b{background:var(--sage)}
+.chk input{accent-color:var(--sage)}.in:focus{border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-bg);outline:0}
+.wa{color:var(--sage)}.lnk{color:var(--sage)}
+footer{background:var(--ink);color:#DCE8DF}
+
 </style>
 </head>
 <body>
-<header class="bar" id="bar"><a class="brand" href="index.html">Ozora Camp</a>
-  <div class="lang" role="group" aria-label="Language"><button type="button" data-l="he" aria-pressed="true"><span>עב</span></button><button type="button" data-l="en" aria-pressed="false"><span>EN</span></button></div></header>
+<header class="bar" id="bar">
+  <div class="hin"><a class="brand" href="index.html">Ozora Camp</a>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-l="he" aria-pressed="true"><span>עב</span></button><button type="button" data-l="en" aria-pressed="false"><span>EN</span></button></div></div>
+  <nav class="cats" aria-label="categories"><a href="index.html" data-t="nHome"></a><a href="camp.html" data-t="nCamp"></a><a href="motorhomes.html" data-t="nRv"></a><a href="apartments.html" data-t="nApt" aria-current="page"></a></nav>
+</header>
 <section class="hero"><img id="heroImg" alt="" src="assets/img/apts/iregszemcse-guesthouse/10.jpg"><div class="wrap"><span class="eyebrow" data-t="eyebrow"></span><h1 data-t="h1"></h1><p data-t="sub"></p></div></section>
 <main class="wrap">
   <div class="pills"><span class="pill" data-t="p1"></span><span class="pill" data-t="p2"></span><span class="pill" data-t="p3"></span></div>
@@ -149,7 +183,7 @@ footer{background:var(--forest);color:#ECFDF5;padding:34px 0 30px;margin-top:40p
 const SUPABASE_URL='https://agihjbqthsdcnandfxmm.supabase.co',SUPABASE_KEY='sb_publishable_ACfHU3z5UXEioXVqwsK4DQ_XGJyfDTx';
 const WA='972526821668',GATE=[46.77,18.4367],TERMS='apt-terms-v1',MINN=7;
 const T={
-he:{eyebrow:'פסטיבל אוזורה 2027',h1:'בתים ודירות ליד הפסטיבל',sub:'בית שלם לקבוצה, עד 25 דקות נסיעה משער הפסטיבל. מיזוג, מטבח, חצר וחניה.',
+he:{nHome:'בית',nCamp:'לינה במתחם',nRv:'קרוואנים ממונעים',nApt:'דירות',eyebrow:'פסטיבל OZORA · הונגריה',h1:'בתים ודירות ליד הפסטיבל',sub:'בית שלם לקבוצה, עד 25 דקות נסיעה משער הפסטיבל. מיזוג, מטבח, חצר וחניה.',
  p1:'🚗 עד 25 דק׳ מהשער',p2:'🛏️ מינימום 7 לילות',p3:'📱 אפליקציה עם המארח בשפה שלך',whoT:'כמה אתם?',whoQ:'בחרו כמה אנשים, ונראה לכם רק את הבתים שמתאימים',
  housesT:'הבתים',mapT:'איפה זה',mapTxt:'העיגול מראה את אזור הכפר, לא את הבית עצמו. הכתובת המדויקת נשלחת במייל אחרי אישור ההזמנה.',
  reqT:'שליחת בקשה',pickFirst:'בחרו בית למעלה ("בדיקת תאריכים") כדי לשלוח בקשה.',change:'החלפה',datesL:'תאריכים (מינימום 7 לילות)',
@@ -166,7 +200,7 @@ he:{eyebrow:'פסטיבל אוזורה 2027',h1:'בתים ודירות ליד ה
  rules:['תשלום מלא מראש מאשר את ההזמנה. בלי תשלום ההזמנה לא סגורה.','מינימום 7 לילות.','אין ביטולים, החזרים או העברת הזמנה לאדם אחר.','לינה רק למספר האורחים שבהזמנה. אורחים נוספים רק בתיאום ובתשלום מראש.','כניסה ויציאה בשעות שבמייל האישור (בדרך כלל כניסה מ־15:00, יציאה עד 11:00).','אסור לעשן בתוך הבית. שקט אחרי 22:00 – מכבדים את השכנים.','משאירים את הבית מסודר. נזק שנגרם משולם על ידי האורח.','הקשר עם המארח רק דרך האפליקציה של Ozora Camp.','Ozora Camp מתווכת בין האורח לבעל הבית. השהייה ניתנת על ידי בעל הבית.'],
  close:'סגירה',stPick:'בחרו תאריכים',wk:['א','ב','ג','ד','ה','ו','ש'],months:['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'],
  title:'בתים ודירות לפסטיבל אוזורה – Ozora Camp',gate:'שער הפסטיבל',area:'אזור הבית'},
-en:{eyebrow:'Ozora Festival 2027',h1:'Houses near the festival',sub:'A whole house for your group, up to 25 minutes by car from the festival gate. Air conditioning, kitchen, yard and parking.',
+en:{nHome:'Home',nCamp:'Stay at the camp',nRv:'Motorhomes',nApt:'Apartments',eyebrow:'OZORA Festival · Hungary',h1:'Houses near the festival',sub:'A whole house for your group, up to 25 minutes by car from the festival gate. Air conditioning, kitchen, yard and parking.',
  p1:'🚗 Up to 25 min from the gate',p2:'🛏️ 7-night minimum',p3:'📱 App to chat with your host in your language',whoT:'How many are you?',whoQ:'Pick your group size and we will show only the houses that fit',
  housesT:'The houses',mapT:'Where is it',mapTxt:'The circle shows the village area, not the house itself. The exact address is sent by email after your booking is confirmed.',
  reqT:'Send a request',pickFirst:'Choose a house above ("Check dates") to send a request.',change:'Change',datesL:'Dates (7-night minimum)',
@@ -183,7 +217,7 @@ en:{eyebrow:'Ozora Festival 2027',h1:'Houses near the festival',sub:'A whole hou
  rules:['Full payment upfront confirms the booking. Without payment the booking is not confirmed.','7-night minimum.','No cancellations, refunds or transfers to another person.','Only the guests in the booking may stay. Extra guests only by prior arrangement and payment.','Check-in and check-out at the times in the confirmation email (usually check-in from 15:00, check-out by 11:00).','No smoking indoors. Quiet after 22:00 – please respect the neighbours.','Leave the house tidy. Any damage is paid by the guest.','Contact with the host only through the Ozora Camp app.','Ozora Camp is the intermediary between the guest and the house owner. The stay is provided by the house owner.'],
  close:'Close',stPick:'Choose dates',wk:['Su','Mo','Tu','We','Th','Fr','Sa'],months:['January','February','March','April','May','June','July','August','September','October','November','December'],
  title:'Houses near Ozora Festival – Ozora Camp',gate:'Festival gate',area:'House area'}};
-let L='he';try{const s=localStorage.getItem('oz_lang');if(s==='he'||s==='en')L=s}catch(e){}
+let L=/^he/i.test(navigator.language||'')?'he':'en';try{const s=localStorage.getItem('oc_lang');if(s==='he'||s==='en')L=s}catch(e){}
 {const q=new URLSearchParams(location.search).get('lang');if(q==='he'||q==='en')L=q}
 const t=(k,v)=>{let s=T[L][k]??T.en[k]??k;if(v&&typeof s==='string')for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -294,7 +328,8 @@ function render(){document.documentElement.lang=L;document.documentElement.dir=L
   document.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.l===L));
   document.querySelectorAll('[data-t]').forEach(x=>x.textContent=t(x.dataset.t));
   $('footWa').href='https://wa.me/'+WA;renderWho();renderList();renderMap();if(sel){$('fUnit').textContent=sel.units.length>1?t('combo',{a:nm(sel.units[0]),b:nm(sel.units[1])}):nm(sel.units[0]);renderCal();calc()}}
-document.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{L=x.dataset.l;try{localStorage.setItem('oz_lang',L)}catch(e){}render()});
+document.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{L=x.dataset.l;try{localStorage.setItem('oc_lang',L)}catch(e){}render()});
+try{const c=document.querySelector('.cats [aria-current]');c&&c.parentNode.scrollTo({left:c.offsetLeft-16})}catch(e){}
 const bar=$('bar');const onS=()=>bar.classList.toggle('solid',scrollY>40);addEventListener('scroll',onS,{passive:true});onS();
 render();
 rpc('apt_list',{p_all:PREVIEW}).then(r=>r.ok?r.json():[]).then(d=>{U=(d||[]).filter(u=>PREVIEW||pp(u)>0);if(U[0]&&(U[0].photos||[]).length)$('heroImg').src=(U.find(u=>u.slug.includes('guesthouse'))||U[0]).photos.slice(-2)[0];render()}).catch(()=>render());
