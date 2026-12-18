@@ -163,6 +163,7 @@ Deno.serve(async (req) => {
     const cur = ["EUR", "ILS", "HUF"].includes(String(b.currency)) ? String(b.currency) : "EUR";
     const app = `${SITE}/apt.html?b=${bk.id}&k=${bk.app_token}`;
     const nav = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}`;
+    const waze = `https://waze.com/ul?q=${encodeURIComponent(addr)}&navigate=yes`;
     const rows: [string, string][] = he
       ? [["שם", bk.guest_name], ["טלפון", bk.phone ?? ""], ["מקום לינה", unit], ["כתובת", addr], ["כניסה", `${d(bk.check_in)} (מ־${cin})`], ["יציאה", `${d(bk.check_out)} (עד ${cout})`], ["לילות", String(n)], ["אורחים", String(bk.guests)], ["מספר הזמנה", "#" + bk.ref], ["שולם", money(amount, cur)]]
       : [["Name", bk.guest_name], ["Phone", bk.phone ?? ""], ["Accommodation", unit], ["Address", addr], ["Check-in", `${d(bk.check_in)} (from ${cin})`], ["Check-out", `${d(bk.check_out)} (by ${cout})`], ["Nights", String(n)], ["Guests", String(bk.guests)], ["Booking no.", "#" + bk.ref], ["Paid", money(amount, cur)]];
@@ -173,14 +174,15 @@ Deno.serve(async (req) => {
       { h: he ? "הכללים שעליהם התחייבת" : "The rules you agreed to", items: APT_RULES(cin, cout, bk.guests)[L] },
     ];
     const foot = he
-      ? [`ניווט לדירה: ${nav}`, `שאלות? וואטסאפ: ${WA}`, "", "נתראה! Ozora Camp"]
-      : [`Directions: ${nav}`, `Questions? WhatsApp: ${WA}`, "", "See you soon! Ozora Camp"];
+      ? [`Google Maps: ${nav}`, `Waze: ${waze}`, `שאלות? וואטסאפ: ${WA}`, "", "נתראה! Ozora Camp"]
+      : [`Google Maps: ${nav}`, `Waze: ${waze}`, `Questions? WhatsApp: ${WA}`, "", "See you soon! Ozora Camp"];
     to = bk.email;
     subject = he ? `אישור הזמנה – ${unit} (#${bk.ref})` : `Booking confirmation – ${unit} (#${bk.ref})`;
     [html, text] = build(he, he ? "אישור הזמנה" : "Booking confirmation", he ? `שלום ${bk.guest_name},` : `Hello ${bk.guest_name},`,
       he ? "קיבלנו את התשלום שלך וההזמנה סגורה. אלה הפרטים:" : "We received your payment and your booking is confirmed. Here are the details:", rows, sections, foot);
     const qr = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(app)}`;
-    html = html.replace("</table>", `</table><div style="text-align:center;margin:18px 0 4px"><img src="${qr}" width="180" height="180" alt="QR" style="border-radius:12px"><div style="font-size:13px;color:#555;margin-top:6px">${he ? "סרקו להורדת האפליקציה" : "Scan to open the app"}</div><a href="${app}" style="display:inline-block;margin-top:10px;background:#0A0A0A;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:bold">${he ? "פתיחת האפליקציה" : "Open the app"}</a></div>`);
+    const navBtn = (href: string, label: string, bg: string) => `<a href="${href}" style="display:inline-block;margin:4px;background:${bg};color:#fff;text-decoration:none;padding:11px 18px;border-radius:999px;font-weight:bold;font-size:15px">${label}</a>`;
+    html = html.replace("</table>", `</table><div style="text-align:center;margin:14px 0 0"><div style="font-size:13px;color:#555;margin-bottom:4px">${he ? "ניווט לכתובת" : "Navigate to the address"}</div>${navBtn(nav, "📍 Google Maps", "#1A73E8")}${navBtn(waze, "🚗 Waze", "#05A8E6")}</div><div style="text-align:center;margin:18px 0 4px"><img src="${qr}" width="180" height="180" alt="QR" style="border-radius:12px"><div style="font-size:13px;color:#555;margin-top:6px">${he ? "סרקו להורדת האפליקציה" : "Scan to open the app"}</div><a href="${app}" style="display:inline-block;margin-top:10px;background:#0A0A0A;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:bold">${he ? "פתיחת האפליקציה" : "Open the app"}</a></div>`);
     after = () => db.from("apt_bookings").update({ status: "confirmed", paid_at: bk.paid_at ?? now, paid_amount: amount, confirm_sent_at: now }).eq("id", id);
   } else return json({ error: "bad" }, 400);
 
