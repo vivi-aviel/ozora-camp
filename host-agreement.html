@@ -98,7 +98,7 @@ canvas{width:100%;height:170px;border:1px dashed #9AA8A0;border-radius:12px;back
 </ul>
 <h2>9. Meals, transfers and other services</h2>
 <ul>
-<li>The agent developed the Ozora Camp app for the communication and the orders of its guests, and gives the owner the use of the app free of charge.</li>
+<li>The agent developed the Ozora Camp app for the communication and the orders of its guests, and gives the owner the use of the app free of charge. The app solves the language barrier: guests write in their own language, and the owner receives every message and order in Hungarian and answers in Hungarian – everything is translated automatically.</li>
 <li>The owner offers meals, transfers and any other service to the agent's guests only through the app, at the owner prices in Annex A. The agent's commission is added to these prices and is paid by the guest, not by the owner. The guest sees the final price in the app.</li>
 <li>The guest pays the final price to the owner in cash. The owner shall pay the agent the agent's commission on every order no later than the guest's check-out day.</li>
 <li>The owner marks every order in the app as done and paid. The records in the app are binding on both parties.</li>
@@ -195,7 +195,7 @@ canvas{width:100%;height:170px;border:1px dashed #9AA8A0;border-radius:12px;back
 </ul>
 <h2>9. Étkezés, transzfer és egyéb szolgáltatások</h2>
 <ul>
-<li>A közvetítő a vendégei kommunikációjához és rendeléseihez kifejlesztette az Ozora Camp alkalmazást, amelynek használatát a tulajdonos díjmentesen kapja meg.</li>
+<li>A közvetítő a vendégei kommunikációjához és rendeléseihez kifejlesztette az Ozora Camp alkalmazást, amelynek használatát a tulajdonos díjmentesen kapja meg. Az alkalmazás megoldja a nyelvi akadályt: a vendégek a saját nyelvükön írnak, a tulajdonos minden üzenetet és rendelést magyarul kap meg, és magyarul válaszol – minden automatikusan le van fordítva.</li>
 <li>A tulajdonos étkezést, transzfert és bármilyen egyéb szolgáltatást a közvetítő vendégeinek kizárólag az alkalmazáson keresztül kínál, az A. mellékletben szereplő tulajdonosi árakon. Ezekhez az árakhoz hozzáadódik a közvetítő jutaléka, amelyet a vendég fizet, nem a tulajdonos. A vendég a végső árat látja az alkalmazásban.</li>
 <li>A vendég a végső árat készpénzben fizeti a tulajdonosnak. A tulajdonos minden rendelés után köteles a közvetítő jutalékát legkésőbb a vendég távozásának napján megfizetni a közvetítőnek.</li>
 <li>A tulajdonos minden rendelést teljesítettként és kifizetettként jelöl az alkalmazásban. Az alkalmazásban rögzített adatok mindkét félre nézve kötelezőek.</li>
@@ -283,7 +283,7 @@ const eur=n=>'€'+Number(n||0).toLocaleString('en-US');
 const money=(n,c)=>c==='EUR'?eur(n):Number(n||0).toLocaleString('hu-HU')+' Ft';
 function annex(){if(!D)return;const u=(D.units||[]).filter(x=>x.kind==='apartment');
  $('annex').innerHTML=u.length?u.map(x=>{const o=x.owner_price||{};
-  return `<table style="margin-bottom:14px"><tbody><tr><th>${t('unit')}</th><td><b>${esc(L==='hu'?(x.name_hu||x.name_en):x.name_en)}</b></td></tr><tr><th>${t('ppl')}</th><td class="num">${x.capacity}</td></tr><tr><th>${t('day')}</th><td class="num">${money(o.pp_night,o.cur||'HUF')}</td></tr><tr><th>${t('times')}</th><td class="num">${esc(o.checkin||'15:00')} / ${esc(o.checkout||'11:00')}</td></tr><tr><th>${t('inc')}</th><td>${esc(L==='hu'?(o.inc_hu||''):(o.inc_en||''))}</td></tr><tr><th>${t('ntak')}</th><td class="num">${esc(o.ntak||'—')}</td></tr>${o.deposit?`<tr><th>${t('deposit')}</th><td class="num">${money(o.deposit,o.cur||'HUF')}</td></tr>`:''}${(L==='hu'?o.extras_hu:o.extras_en)?`<tr><th>${t('extras')}</th><td style="white-space:pre-line">${esc(L==='hu'?o.extras_hu:o.extras_en)}</td></tr>`:''}${o.extras_pct!=null?`<tr><th>${t('xpct')}</th><td class="num">${esc(String(o.extras_pct))}%</td></tr>`:''}${(L==='hu'?o.spec_hu:o.spec_en)?`<tr><th>${t('spec')}</th><td>${esc(L==='hu'?o.spec_hu:o.spec_en)}</td></tr>`:''}</tbody></table>`}).join(''):`<p>${t('none')}</p>`}
+  return `<table style="margin-bottom:14px"><tbody><tr><th>${t('unit')}</th><td><b>${esc(L==='hu'?(x.name_hu||x.name_en):x.name_en)}</b></td></tr><tr><th>${t('ppl')}</th><td class="num">${x.capacity}</td></tr><tr><th>${t('day')}</th><td class="num">${money(o.pp_night,o.cur||'HUF')}</td></tr><tr><th>${t('times')}</th><td class="num">${esc(o.checkin||'15:00')} / ${esc(o.checkout||'11:00')}</td></tr><tr><th>${t('inc')}</th><td>${esc(L==='hu'?(o.inc_hu||''):(o.inc_en||''))}</td></tr><tr><th>${t('ntak')}</th><td class="num">${esc(o.ntak||'—')}</td></tr>${o.deposit?`<tr><th>${t('deposit')}</th><td class="num">${money(o.deposit,o.cur||'HUF')}</td></tr>`:''}${(L==='hu'?o.extras_hu:o.extras_en)?`<tr><th>${t('extras')}</th><td style="white-space:pre-line">${esc(L==='hu'?o.extras_hu:o.extras_en)}</td></tr>`:''}${(o.extras_pct??25)!=null?`<tr><th>${t('xpct')}</th><td class="num">${esc(String(o.extras_pct??25))}%</td></tr>`:''}${(L==='hu'?o.spec_hu:o.spec_en)?`<tr><th>${t('spec')}</th><td>${esc(L==='hu'?o.spec_hu:o.spec_en)}</td></tr>`:''}</tbody></table>`}).join(''):`<p>${t('none')}</p>`}
 function render(){document.documentElement.lang=L;
  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
  document.querySelectorAll('[data-lang]').forEach(s=>s.hidden=s.dataset.lang!==L);

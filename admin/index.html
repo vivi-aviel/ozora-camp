@@ -626,7 +626,7 @@ function unitForm(u){const isNew=!u;u=u||{kind:'motorhome',capacity:2,active:tru
   <label class="fl">${t('apIncEn')}<input class="in" name="incen" dir="ltr" maxlength="400" value="${esc(o.inc_en||'')}"></label>
   <label class="fl">${t('apXHu')}<textarea class="in" name="xhu" rows="2" dir="ltr" maxlength="1000" placeholder="Reggeli: 3 000 Ft/fő&#10;Transzfer Ozora: 8 000 Ft/út (max 4 fő)">${esc(o.extras_hu||'')}</textarea></label>
   <label class="fl">${t('apXEn')}<textarea class="in" name="xen" rows="2" dir="ltr" maxlength="1000">${esc(o.extras_en||'')}</textarea></label>
-  <div class="row" style="flex-wrap:wrap">${num('xpct',o.extras_pct,t('apXPct'))}</div>
+  <div class="row" style="flex-wrap:wrap">${num('xpct',o.extras_pct??25,t('apXPct'))}</div>
   <label class="fl">${t('apSpecHu')}<textarea class="in" name="spechu" rows="2" dir="ltr" maxlength="1000">${esc(o.spec_hu||'')}</textarea></label>
   <label class="fl">${t('apSpecEn')}<textarea class="in" name="specen" rows="2" dir="ltr" maxlength="1000">${esc(o.spec_en||'')}</textarea></label>
   </div>
