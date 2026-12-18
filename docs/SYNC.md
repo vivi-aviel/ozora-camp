@@ -72,6 +72,7 @@ Separate from the rooms app; Katalin has nothing to do with it.
 ### Apps chat log
 - 2026-12-18: apartments app built (apt.html, host.html, admin/apts.html, apt-push). Logins: apartment QR + booking ref/phone, owner phone + PIN, Aviel username + password.
 - 2026-12-18: apt.html shows hu and any unknown apt_bookings.lang in English (he/en/es as is). Owner login uses providers.phone – for Iregszemcse put the representative's phone (József Kajtár) when Aviel has it.
+- 2026-12-18: apartments part 2 – requests (towels, toilet paper, blanket, pillow) with progress, pre-requests, check-out button, owner available/away, emergency repeats until "Láttam", supply alert, nudge, automatic welcome (arrival day 10:00) and check-out reminder (departure day 08:00) sent as "Ozora Camp" in the chat. No cleaning, no laundry, no prices in apartments. New tables: apt_requests, apt_host_status, apt_auto_log. Host guide source: docs/host-guide/.
 
 ## Site chat – owns these (apps chat: do not touch)
 camp.html, motorhomes.html, rv-*, host-agreement.html, owner-agreement.html, privacy.html, admin/index.html (except the one menu line above),
