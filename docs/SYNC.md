@@ -71,6 +71,7 @@ Separate from the rooms app; Katalin has nothing to do with it.
 
 ### Apps chat log
 - 2026-12-18: apartments app built (apt.html, host.html, admin/apts.html, apt-push). Logins: apartment QR + booking ref/phone, owner phone + PIN, Aviel username + password.
+- 2026-12-18: apt.html shows hu and any unknown apt_bookings.lang in English (he/en/es as is). Owner login uses providers.phone – for Iregszemcse put the representative's phone (József Kajtár) when Aviel has it.
 
 ## Site chat – owns these (apps chat: do not touch)
 camp.html, motorhomes.html, rv-*, host-agreement.html, owner-agreement.html, privacy.html, admin/index.html (except the one menu line above),

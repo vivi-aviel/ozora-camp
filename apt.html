@@ -236,7 +236,8 @@ try{if(!bid||!key){bid=localStorage.getItem(K_B);key=localStorage.getItem(K_K)}e
 try{if(bid&&key)history.replaceState(history.state,'','apt.html?b='+encodeURIComponent(bid)+'&k='+encodeURIComponent(key)+location.hash)}catch(e){}
 let S=null,view=['chat','help','info','ozora'].includes(location.hash.slice(1))?location.hash.slice(1):'home',bad=false,deferredInstall=null,pending=[];
 try{S=JSON.parse(localStorage.getItem(K_S)||'null')}catch(e){}
-let L='he';try{L=localStorage.getItem(K_L)||(S&&S.booking&&T[S.booking.lang]?S.booking.lang:({en:'en',es:'es'}[(navigator.language||'').slice(0,2)]||'he'))}catch(e){}
+const bookLang=l=>T[l]?l:'en'; // hu or any unknown booking language -> English
+let L='he';try{L=localStorage.getItem(K_L)||(S&&S.booking?bookLang(S.booking.lang):({en:'en',es:'es'}[(navigator.language||'').slice(0,2)]||'he'))}catch(e){}
 const t=(k,v)=>{let s=(T[L]&&T[L][k])??T.en[k]??k;const h=hostN();s=s.split('{h}').join(h);if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 function hostN(){return (S&&S.house&&S.house.host)||({he:'בעל הבית',en:'your host',es:'tu anfitrión'}[L])}
 const $=id=>document.getElementById(id);
@@ -299,7 +300,7 @@ async function load(){
     const d=await rpc('apt_guest_state',{p_b:bid,p_k:key});
     const before=S;S=d;bad=false;try{localStorage.setItem(K_S,JSON.stringify(d))}catch(e){}
     if(before&&before.messages&&d.messages){const n=d.messages.filter(m=>m.sender!=='guest').length,o=before.messages.filter(m=>m.sender!=='guest').length;if(n>o&&view!=='chat'&&view!=='ozora'){toast('💬 '+(d.messages[d.messages.length-1].sender==='admin'?t('ozSender'):hostN()));try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}}}
-    if(!localStorage.getItem(K_L)&&d.booking&&T[d.booking.lang]&&d.booking.lang!==L)L=d.booking.lang;
+    if(!localStorage.getItem(K_L)&&d.booking&&bookLang(d.booking.lang)!==L)L=bookLang(d.booking.lang);
     if(d.booking.status==='confirmed'&&OC.pushOK()&&Notification.permission==='granted')OC.enablePush(pushSave).catch(()=>{});
   }catch(e){if(/not found/i.test(String(e&&e.message))){bad=true;S=null;try{localStorage.removeItem(K_S)}catch(x){}}}
   render();renderBanners();
