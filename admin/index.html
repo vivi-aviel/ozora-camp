@@ -617,7 +617,7 @@ function unitForm(u){const isNew=!u;u=u||{kind:'motorhome',capacity:2,active:tru
   <label class="fl">${t('uOwnerName')}<input class="in" name="owner_name" maxlength="200" value="${esc(u.owner_name||'')}"></label>
   <div id="aptF">
   <h4 style="margin:10px 0 4px">${t('uCust')}</h4>
-  <div class="row" style="flex-wrap:wrap">${num('pp',p.pp_night,t('apPpN'))}${num('minn',p.min_nights??1,t('apMinN'))}${num('drive',u.drive_min,t('apDrive'))}</div>
+  <div class="row" style="flex-wrap:wrap">${num('pp',p.pp_night,t('apPpN'))}${num('minn',p.min_nights??7,t('apMinN'))}${num('drive',u.drive_min,t('apDrive'))}</div>
   <h4 style="margin:10px 0 4px">${t('uOwn')}</h4>
   <div class="row" style="flex-wrap:wrap">${num('opp',o.pp_night,t('apOwnPp'))}${num('odep',o.deposit,t('uDep'))}</div>
   <div class="row"><label class="fl" style="flex:1">${t('apCin')}<input class="in" name="cin" dir="ltr" maxlength="5" value="${esc(o.checkin||'15:00')}"></label><label class="fl" style="flex:1">${t('apCout')}<input class="in" name="cout" dir="ltr" maxlength="5" value="${esc(o.checkout||'11:00')}"></label><label class="fl" style="flex:1">${t('apNtak')}<input class="in" name="ntak" dir="ltr" maxlength="40" value="${esc(o.ntak||'')}"></label></div>
@@ -662,7 +662,7 @@ function unitForm(u){const isNew=!u;u=u||{kind:'motorhome',capacity:2,active:tru
         price:{day:n('day'),clean:n('clean'),gas:n('gas'),fee:n('fee'),deposit:n('deposit'),legs:legs?{camp:n('lc'),bud:n('lb'),air:n('la')}:null}};
       const cost={slug:unit.slug,owner_price:{day:n('oday'),fixed:n('ofixed'),legs:legs?{camp:n('olc'),bud:n('olb'),air:n('ola')}:null}};
       if(unit.kind==='apartment'){const tm=v=>/^\d{1,2}:\d{2}$/.test(v.trim())?v.trim():null;
-        unit.price={...(u.price&&u.price.pp_night!=null?u.price:{}),pp_night:n('pp'),min_nights:Math.max(1,n('minn')),cur:'EUR'};unit.drive_min=n('drive')||null;
+        unit.price={...(u.price&&u.price.pp_night!=null?u.price:{}),pp_night:n('pp'),min_nights:Math.max(1,n('minn')||7),cur:'EUR'};unit.drive_min=n('drive')||null;
         cost.owner_price={...o,pp_night:n('opp'),cur:'HUF',deposit:n('odep')||undefined,checkin:tm(f.cin.value)||'15:00',checkout:tm(f.cout.value)||'11:00',ntak:f.ntak.value.trim()||undefined,inc_hu:f.inchu.value.trim()||undefined,inc_en:f.incen.value.trim()||undefined,spec_hu:f.spechu.value.trim()||undefined,spec_en:f.specen.value.trim()||undefined};
         cost.address=f.addr.value.trim()||null;}
       if(!/^[a-z0-9-]{2,40}$/.test(unit.slug)||!unit.provider_id||!unit.name_he||!unit.name_en||!unit.owner_name||!(unit.kind==='apartment'?unit.price.pp_night:unit.price.day)){er.textContent=t('uErr');return}

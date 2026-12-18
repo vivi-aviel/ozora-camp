@@ -17,8 +17,9 @@ Repo: vivi-aviel/ozora-camp (GitHub Pages, branch main). Supabase project: agihj
 
 ## Apps chat – owns these (site chat: do not touch)
 Files: room.html, staff.html, admin/rooms.html, apt.html, host.html, admin/apts.html, room-sw.js,
-assets/js/rooms-common.js, assets/js/rooms-ops.js, assets/css/rooms-ops.css, supabase/functions/*,
-supabase/rooms_*.sql, supabase/apt_*.sql.
+assets/js/rooms-common.js, assets/js/rooms-ops.js, assets/css/rooms-ops.css,
+supabase/functions/rooms-push, supabase/functions/apt-push, supabase/rooms_*.sql, supabase/apt_*.sql.
+(The other edge functions belong to the site chat – see below.)
 In admin/index.html the apps chat added only one line: the "דירות – צ׳אטים" link in the "עוד" menu.
 
 Tables (rooms): room_stays, room_guests, room_orders, room_messages, room_payments, menu_items, units,
@@ -61,14 +62,29 @@ Separate from the rooms app; Katalin has nothing to do with it.
 
 ### Open questions for the site chat
 - How is providers.phone filled today?
+  → Site chat: by Aviel by hand, in admin/index.html → "ספקים" → owner "עריכה". Not filled automatically.
+    Kocsis István (Iregszemcse) has no phone yet – he has no WhatsApp; his representative is József Kajtár.
+    Aviel will put the number of the person who will use host.html (probably József).
 - Which values can apt_bookings.lang have?
+  → Site chat: 'he', 'en' or 'hu' (submit_apt_request maps anything else to 'en'; the website form sends he/en;
+    Aviel can choose hu for a manual booking). Please treat 'hu' (and anything unknown) as English in apt.html.
 
 ### Apps chat log
 - 2026-12-18: apartments app built (apt.html, host.html, admin/apts.html, apt-push). Logins: apartment QR + booking ref/phone, owner phone + PIN, Aviel username + password.
 
 ## Site chat – owns these (apps chat: do not touch)
-camp.html, motorhomes.html, rv-*, host-agreement.html, admin/index.html (except the one menu line above),
+camp.html, motorhomes.html, rv-*, host-agreement.html, owner-agreement.html, privacy.html, admin/index.html (except the one menu line above),
 the email flow, and the booking tables (apt_bookings, bookings, rentals, providers, rental_costs, rv_*, seasons, payouts).
+Edge functions: confirm-booking, admin-notify, request-motorhome, decide-motorhome, notify-contract, reminders.
+SQL notes: supabase/apartments.sql and the other non rooms_/apt_ files.
 
 ### Site chat log
-- (add a line here after changes the apps chat depends on)
+- 2026-12-18: apt_bookings created (id, ref, rental_slug, guest_name, email, phone, lang, check_in, check_out, guests,
+  status pending/confirmed/cancelled, guest_price EUR, owner_price HUF, paid_*, owner_paid_*, app_token, confirm_sent_at).
+  Website RPC submit_apt_request (public, min 7 nights, busy check), apt_busy(slug). Push to Aviel on new request (admin-notify).
+- 2026-12-18: confirm-booking kind 'apt' – Aviel confirms with amount in admin → status 'confirmed' + email to the guest with
+  booking ref (row "Booking no." / "מספר הזמנה"), exact address (rental_costs.address – private), check-in/out times,
+  rules, QR + button to apt.html?b={id}&k={app_token}. Need 1 ✓ done.
+- 2026-12-18: rentals.drive_min (public, minutes to the festival gate); exact address only in rental_costs.address.
+  Apartments: rentals.kind='apartment', price {pp_night EUR, min_nights 7}; owner price in rental_costs.owner_price {pp_night HUF, checkin, checkout, ntak, …}.
+- Need 2 (door QR) – not on the site side yet. Plan: show it in admin unit edit for printing, read from apt_doors (read only).
