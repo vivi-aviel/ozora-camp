@@ -1,6 +1,7 @@
 // Payment confirmation email to the customer. Sent ONLY when Aviel presses the button in the admin.
 //   body: { kind: "booking" | "rv", id, amount, currency? }  + Authorization: Bearer <admin session>
 // Rooms/caravans at the camp: name, phone, dates, amount paid, camp rules.
+// Apartments: name, phone, dates, exact address, app link + QR, rules.
 // Motorhomes: name, phone, dates, places, amount paid, rules + the owner's special terms + the agreements signed.
 // Secret: GMAIL_APP_PASSWORD. Deploy with "Verify JWT" OFF.
 import nodemailer from "npm:nodemailer@6.9.16";
@@ -45,6 +46,14 @@ const RV_RULES = (dep: number) => ({
     ...(dep ? [`Deposit: €${dep}, paid in cash to the owner at pickup and refunded on return if there is no damage`] : []), `Small damage – actual repair cost (invoice). Major damage – €${dep || 1500} maximum`,
     "Pickup and return until 20:00", "Cancellation more than 30 days before pickup: 25% of the booking amount stays with us, the rest is refunded", "Cancellation less than 30 days before pickup: the amount paid is not refunded",
     "Transfer to another person only with prior coordination with Ozora Camp"],
+});
+const APT_RULES = (cin: string, cout: string, g: number) => ({
+  he: ["תשלום מלא מראש מאשר את ההזמנה", `כניסה מהשעה ${cin}, יציאה עד ${cout}`, "אין ביטולים, החזרים או העברת הזמנה לאדם אחר",
+    `לינה רק ל־${g} האורחים שבהזמנה. אורחים נוספים רק בתיאום ובתשלום מראש`, "אסור לעשן בתוך הבית. שקט אחרי 22:00 – מכבדים את השכנים",
+    "משאירים את הבית מסודר. נזק שנגרם משולם על ידי האורח", "קשר עם המארח רק דרך האפליקציה"],
+  en: ["Full payment upfront confirms the booking", `Check-in from ${cin}, check-out by ${cout}`, "No cancellations, refunds or transfers to another person",
+    `Only the ${g} guests in the booking may stay. Extra guests only by prior arrangement and payment`, "No smoking indoors. Quiet after 22:00 – please respect the neighbours",
+    "Leave the house tidy. Any damage is paid by the guest", "Contact with the host only through the app"],
 });
 const PLACE: Record<string, Record<string, string>> = {
   he: { camp: "המתחם של Ozora Camp (סימונטורניה)", bud: "בודפשט", air: "שדה התעופה של בודפשט" },
@@ -138,6 +147,41 @@ Deno.serve(async (req) => {
     [html, text] = build(he, he ? "אישור תשלום" : "Payment confirmation", he ? `שלום ${bk.names},` : `Hello ${bk.names},`,
       he ? "קיבלנו את התשלום שלך וההזמנה במתחם סגורה. אלה הפרטים:" : "We received your payment and your booking at the camp is confirmed. Here are the details:", rows, sections, foot);
     after = () => db.from("bookings").update({ confirm_sent_at: now }).eq("id", id);
+  } else if (kind === "apt") {
+    const { data: bk } = await db.from("apt_bookings").select("*").eq("id", id).maybeSingle();
+    if (!bk) return json({ error: "notfound" }, 404);
+    if (bk.status === "cancelled") return json({ error: "cancelled" }, 409);
+    if (!bk.email) return json({ error: "noemail" }, 400);
+    const { data: clash } = await db.from("apt_bookings").select("id").eq("rental_slug", bk.rental_slug).eq("status", "confirmed").neq("id", bk.id).lt("check_in", bk.check_out).gt("check_out", bk.check_in).limit(1);
+    if (clash && clash.length) return json({ error: "busy" }, 409);
+    const { data: u } = await db.from("rentals").select("name_he,name_en,drive_min").eq("slug", bk.rental_slug).maybeSingle();
+    const { data: rc } = await db.from("rental_costs").select("owner_price,address").eq("slug", bk.rental_slug).maybeSingle();
+    const o = rc?.owner_price ?? {}, addr = String(rc?.address ?? "");
+    const he = bk.lang === "he", L = he ? "he" : "en";
+    const unit = (he ? u?.name_he : u?.name_en) ?? bk.rental_slug, n = nights(bk.check_in, bk.check_out);
+    const cin = String(o.checkin || "15:00"), cout = String(o.checkout || "11:00");
+    const cur = ["EUR", "ILS", "HUF"].includes(String(b.currency)) ? String(b.currency) : "EUR";
+    const app = `${SITE}/apt.html?b=${bk.id}&k=${bk.app_token}`;
+    const nav = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}`;
+    const rows: [string, string][] = he
+      ? [["שם", bk.guest_name], ["טלפון", bk.phone ?? ""], ["מקום לינה", unit], ["כתובת", addr], ["כניסה", `${d(bk.check_in)} (מ־${cin})`], ["יציאה", `${d(bk.check_out)} (עד ${cout})`], ["לילות", String(n)], ["אורחים", String(bk.guests)], ["מספר הזמנה", "#" + bk.ref], ["שולם", money(amount, cur)]]
+      : [["Name", bk.guest_name], ["Phone", bk.phone ?? ""], ["Accommodation", unit], ["Address", addr], ["Check-in", `${d(bk.check_in)} (from ${cin})`], ["Check-out", `${d(bk.check_out)} (by ${cout})`], ["Nights", String(n)], ["Guests", String(bk.guests)], ["Booking no.", "#" + bk.ref], ["Paid", money(amount, cur)]];
+    const sections = [
+      { h: he ? "האפליקציה של הדירה" : "Your accommodation app", items: he
+        ? [`כל הקשר עם המארח במהלך השהייה הוא דרך האפליקציה: הודעות בשפה שלך, דיווח על תקלה וכפתור חירום. להורדה: ${app}`]
+        : [`All contact with your host during the stay is through the app: messages in your language, reporting a problem and an emergency button. Open it here: ${app}`] },
+      { h: he ? "הכללים שעליהם התחייבת" : "The rules you agreed to", items: APT_RULES(cin, cout, bk.guests)[L] },
+    ];
+    const foot = he
+      ? [`ניווט לדירה: ${nav}`, `שאלות? וואטסאפ: ${WA}`, "", "נתראה! Ozora Camp"]
+      : [`Directions: ${nav}`, `Questions? WhatsApp: ${WA}`, "", "See you soon! Ozora Camp"];
+    to = bk.email;
+    subject = he ? `אישור הזמנה – ${unit} (#${bk.ref})` : `Booking confirmation – ${unit} (#${bk.ref})`;
+    [html, text] = build(he, he ? "אישור הזמנה" : "Booking confirmation", he ? `שלום ${bk.guest_name},` : `Hello ${bk.guest_name},`,
+      he ? "קיבלנו את התשלום שלך וההזמנה סגורה. אלה הפרטים:" : "We received your payment and your booking is confirmed. Here are the details:", rows, sections, foot);
+    const qr = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(app)}`;
+    html = html.replace("</table>", `</table><div style="text-align:center;margin:18px 0 4px"><img src="${qr}" width="180" height="180" alt="QR" style="border-radius:12px"><div style="font-size:13px;color:#555;margin-top:6px">${he ? "סרקו להורדת האפליקציה" : "Scan to open the app"}</div><a href="${app}" style="display:inline-block;margin-top:10px;background:#0A0A0A;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:bold">${he ? "פתיחת האפליקציה" : "Open the app"}</a></div>`);
+    after = () => db.from("apt_bookings").update({ status: "confirmed", paid_at: bk.paid_at ?? now, paid_amount: amount, confirm_sent_at: now }).eq("id", id);
   } else return json({ error: "bad" }, 400);
 
   try {

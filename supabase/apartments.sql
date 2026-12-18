@@ -16,3 +16,9 @@ alter table public.apt_bookings enable row level security;
 create policy admin_all on public.apt_bookings for all to authenticated using (is_admin()) with check (is_admin());
 alter table public.rentals add column if not exists drive_min int;          -- public: minutes by car to the festival gate
 alter table public.rental_costs add column if not exists address text;      -- private: exact address, only in the confirmation email
+
+-- Website request (public) and busy dates
+-- submit_apt_request(p_slug,p_name,p_email,p_phone,p_lang,p_check_in,p_check_out,p_guests,p_note,p_terms_version) -> {ref}
+-- apt_busy(p_slug) -> confirmed ranges
+-- admin push: trigger admin_notify_apt on insert (admin-notify handles table apt_bookings)
+alter table public.apt_bookings add column if not exists confirm_sent_at timestamptz;

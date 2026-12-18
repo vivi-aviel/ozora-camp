@@ -63,6 +63,12 @@ Deno.serve(async (req) => {
         p = { title: ok ? `הבעלים אישר – לשלוח חוזה?` : `הבעלים: לא פנוי`, body: `${name(x.name)}\n${range(x.pd, x.rd)} · מחכה לאישור שלך`, tag: "rd" + r.id, url: "./admin/#requests" };
       }
     }
+  } else if (table === "apt_bookings") {
+    const { data: r } = await db.from("apt_bookings").select("id,ref,guest_name,guests,check_in,check_out,status,created_at,rental_slug").eq("id", id).maybeSingle();
+    if (r && op === "INSERT" && r.status === "pending" && recent(r.created_at)) {
+      const { data: u } = await db.from("rentals").select("name_he").eq("slug", r.rental_slug).maybeSingle();
+      p = { title: `בקשה חדשה – דירה`, body: `${name(r.guest_name)}, ${r.guests} אורחים · ${u?.name_he ?? r.rental_slug}\n${range(r.check_in, r.check_out)}`, tag: "ap" + r.id, url: "./admin/#requests" };
+    }
   } else if (table === "rv_contracts") {
     const { data: r } = await db.from("rv_contracts").select("id,ref,signer_name,booking,signed_at").eq("id", id).maybeSingle();
     if (r && recent(r.signed_at)) {
