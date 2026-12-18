@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בתים ודירות לפסטיבל אוזורה – Ozora Camp</title>
+<meta name="theme-color" content="#FAF7F0">
+<meta name="description" content="בתים ודירות שלמים לקבוצות, עד 25 דקות נסיעה משער פסטיבל אוזורה. מיזוג, מטבח, חצר וחניה. מינימום 7 לילות.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vivi-aviel.github.io/ozora-camp/apartments.html">
+<meta property="og:title" content="בתים ודירות לפסטיבל אוזורה – Ozora Camp">
+<meta property="og:description" content="בית שלם לקבוצה, עד 25 דקות נסיעה משער הפסטיבל. מיזוג, מטבח, חצר וחניה.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--forest:#14532D;--forest-2:#166534;--lake:#0F766E;--sand:#FAF7F0;--card:#fff;--ink:#1C1917;--muted:#57534E;--line:#E7E1D6;
+  --amber:#B45309;--amber-2:#92400E;--amber-bg:#FEF3C7;--ok:#15803D;--ok-bg:#DCFCE7;--bad:#B91C1C;--bad-bg:#FEE2E2;
+  --r:18px;--shadow:0 1px 2px rgba(28,25,23,.06),0 8px 24px rgba(28,25,23,.06)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:72px;overflow-x:clip}
+body{margin:0;background:var(--sand);color:var(--ink);font-family:Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%;padding-bottom:84px}
+img{max-width:100%;display:block}a{color:var(--lake)}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #FCD34D;outline-offset:2px;border-radius:8px}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+.bar{position:fixed;top:0;inset-inline:0;z-index:40;display:flex;align-items:center;gap:10px;padding:10px 16px;color:#fff;transition:background .25s,box-shadow .25s}
+.bar.solid{background:rgba(250,247,240,.96);color:var(--ink);box-shadow:0 1px 0 var(--line);backdrop-filter:blur(8px)}
+.brand{font-weight:800;font-size:19px;text-decoration:none;color:inherit;flex:1}
+.lang{display:inline-flex;border:1px solid currentColor;border-radius:999px;overflow:hidden}
+.lang button{border:0;background:transparent;padding:6px 12px;min-height:36px;font-weight:600;font-size:14px}
+.lang button[aria-pressed=true]{background:currentColor}.lang button[aria-pressed=true] span{color:var(--forest)}.bar.solid .lang button[aria-pressed=true] span{color:#fff}
+.hero{position:relative;min-height:62vh;min-height:62svh;display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:#2b3a2f}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.4) 0%,rgba(0,0,0,.05) 35%,rgba(12,40,24,.82) 100%)}
+.hero .wrap{position:relative;z-index:1;padding-bottom:30px;width:100%}
+.eyebrow{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600}
+h1{font-size:clamp(36px,8vw,64px);line-height:1.04;margin:12px 0 8px;font-weight:800;letter-spacing:-.4px}
+.hero p{margin:0;color:#ECFDF5;max-width:620px;font-size:clamp(16px,2.4vw,20px)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}.pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
+h2{font-size:clamp(24px,4vw,30px);margin:28px 0 12px;line-height:1.2}
+.who{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px}
+.who b{display:block;margin-bottom:8px}
+.cnt{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.cnt::-webkit-scrollbar{display:none}
+.cnt button{flex:none;min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--sand);border-radius:999px;font-weight:700;padding:0 12px}
+.cnt button[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:#fff}
+.grid{display:grid;gap:18px}@media(min-width:820px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.card.sel{outline:3px solid var(--forest)}
+.gal{position:relative;display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x mandatory;height:230px;scrollbar-width:none;background:#eee}.gal::-webkit-scrollbar{display:none}
+.gal button{flex:none;width:82%;height:100%;padding:0;border:0;scroll-snap-align:start;background:#ddd}.gal button:only-child{width:100%}
+.gal img{width:100%;height:100%;object-fit:cover}
+.phc{position:absolute;bottom:10px;inset-inline-start:10px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;font-size:13px;padding:2px 10px;pointer-events:none}
+.c{padding:14px 16px 16px;display:flex;flex-direction:column;flex:1}
+.t{display:flex;align-items:flex-start;gap:8px}.t h3{margin:0;font-size:21px;flex:1;line-height:1.25}
+.drive{display:inline-flex;align-items:center;gap:6px;background:var(--ok-bg);color:#166534;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700;white-space:nowrap}
+.meta{color:var(--muted);font-size:15px;margin:6px 0 8px}.desc{font-size:15px;margin:0 0 10px;color:#44403C}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{background:var(--sand);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13.5px}
+.price{display:flex;align-items:center;gap:10px;margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+.price .p{flex:1}.price b{font-size:24px}.price small{color:var(--muted)}
+.btn{background:var(--amber);color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:700;font-size:16px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:hover{background:var(--amber-2)}.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.wa{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--forest-2);text-decoration:none;margin-top:10px}
+.combo{border:2px dashed var(--forest);background:#F0FDF4}
+.combo .c h3{font-size:20px}
+.empty{background:#fff;border-radius:var(--r);padding:22px;text-align:center;color:var(--muted)}
+#map{height:300px;border-radius:var(--r);box-shadow:var(--shadow);z-index:1}
+.maptxt{font-size:14px;color:var(--muted);margin:8px 2px 0}
+.form{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.fh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.fh b{flex:1;font-size:18px}
+label.l{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+.in{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--sand);font-size:16px;min-height:48px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cal{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--sand)}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.calh b{font-size:16px}
+.calh button{border:0;background:#fff;border-radius:999px;width:40px;height:40px;font-size:18px;box-shadow:var(--shadow)}
+.calh button:disabled{opacity:.3}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.days .w{font-size:12px;color:var(--muted);font-weight:600;padding:2px 0}
+.days button{border:0;background:#fff;border-radius:10px;height:42px;font-size:15px;font-weight:600;padding:0}
+.days button:disabled{background:transparent;color:#C8C2B8;text-decoration:line-through;font-weight:400}
+.days button.in{background:#BBF7D0}.days button.a,.days button.b{background:var(--forest);color:#fff}
+.days span{height:42px}
+.calf{display:flex;justify-content:space-between;font-size:14px;margin-top:8px;color:var(--muted)}.calf .lnk{border:0;background:none;color:var(--lake);font-weight:600;text-decoration:underline}
+.legend{display:flex;gap:12px;font-size:12.5px;color:var(--muted);margin-top:6px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:4px}
+.sum{background:var(--sand);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px}
+.sum div{display:flex;justify-content:space-between;gap:10px}.sum .tot{font-weight:800;font-size:18px;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;margin-top:14px}.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--forest)}
+.lnk{border:0;background:none;color:var(--lake);text-decoration:underline;padding:0;font-weight:600}
+.full{width:100%;margin-top:14px;padding:15px;font-size:17px}
+.note{font-size:13.5px;color:var(--muted);margin-top:10px}
+.msg{padding:14px;border-radius:12px;font-weight:600;margin-top:12px}.ok{background:var(--ok-bg);color:#14532D}.err{background:var(--bad-bg);color:var(--bad)}
+.ferr{color:var(--bad);font-size:14px;margin-top:6px}
+.sticky{position:fixed;bottom:0;inset-inline:0;z-index:30;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);box-shadow:0 -6px 20px rgba(28,25,23,.1);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;transform:translateY(110%);transition:transform .25s}
+.sticky.on{transform:none}.sticky .s{flex:1;line-height:1.25}.sticky .s small{display:block;color:var(--muted);font-size:13px}.sticky .s b{font-size:19px}
+.lb{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column}
+.lb .top{display:flex;align-items:center;color:#fff;padding:12px 14px;gap:10px}.lb .top span{flex:1;font-size:15px}
+.lb .x{border:0;background:rgba(255,255,255,.15);color:#fff;width:44px;height:44px;border-radius:999px;font-size:22px}
+.lb .track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.lb .track::-webkit-scrollbar{display:none}
+.lb .track div{flex:none;width:100%;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center}
+.lb .track img{max-width:100%;max-height:100%;object-fit:contain}
+.dlg{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.dlg .box{background:#fff;border-radius:22px 22px 0 0;max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:20px}
+.dlg h3{margin:0 0 10px}.dlg ul{padding-inline-start:20px;margin:0}.dlg li{margin:6px 0}
+footer{background:var(--forest);color:#ECFDF5;padding:34px 0 30px;margin-top:40px}footer a{color:#fff}
+@media(min-width:820px){.sticky{max-width:560px;margin:0 auto;border-radius:18px 18px 0 0}}
+</style>
+</head>
+<body>
+<header class="bar" id="bar"><a class="brand" href="index.html">Ozora Camp</a>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-l="he" aria-pressed="true"><span>עב</span></button><button type="button" data-l="en" aria-pressed="false"><span>EN</span></button></div></header>
+<section class="hero"><img id="heroImg" alt="" src="assets/img/apts/iregszemcse-guesthouse/10.jpg"><div class="wrap"><span class="eyebrow" data-t="eyebrow"></span><h1 data-t="h1"></h1><p data-t="sub"></p></div></section>
+<main class="wrap">
+  <div class="pills"><span class="pill" data-t="p1"></span><span class="pill" data-t="p2"></span><span class="pill" data-t="p3"></span></div>
+  <h2 data-t="whoT"></h2>
+  <div class="who"><b data-t="whoQ"></b><div class="cnt" id="cnt" role="group"></div></div>
+  <h2 data-t="housesT"></h2>
+  <div id="list" class="grid"></div>
+  <h2 data-t="mapT"></h2>
+  <div id="map" aria-label="map"></div>
+  <p class="maptxt" data-t="mapTxt"></p>
+  <h2 id="req" data-t="reqT"></h2>
+  <div class="form" id="formBox">
+    <p id="pick" class="note" style="margin:0" data-t="pickFirst"></p>
+    <form id="f" novalidate hidden>
+      <div class="fh"><b id="fUnit"></b><button type="button" class="lnk" id="chg" data-t="change"></button></div>
+      <label class="l" data-t="datesL"></label>
+      <div class="cal" id="cal"></div>
+      <div class="legend"><span><i style="background:#fff;border:1px solid var(--line)"></i><span data-t="lgFree"></span></span><span><i style="background:#E7E1D6"></i><span data-t="lgBusy"></span></span><span><i style="background:var(--forest)"></i><span data-t="lgSel"></span></span></div>
+      <label class="l" for="g" data-t="guestsL"></label><input class="in num" id="g" name="g" type="number" inputmode="numeric" min="1" max="20" value="2">
+      <label class="l" for="nm" data-t="nameL"></label><input class="in" id="nm" name="nm" autocomplete="name" maxlength="120">
+      <div class="row2"><div><label class="l" for="ph" data-t="phoneL"></label><input class="in" id="ph" name="ph" type="tel" dir="ltr" autocomplete="tel" maxlength="40"></div>
+        <div><label class="l" for="em" data-t="emailL"></label><input class="in" id="em" name="em" type="email" dir="ltr" autocomplete="email" maxlength="160"></div></div>
+      <label class="l" for="nt" data-t="noteL"></label><textarea class="in" id="nt" name="nt" rows="2" maxlength="1000"></textarea>
+      <div class="sum" id="sum" hidden></div>
+      <label class="chk"><input type="checkbox" id="ag"><span><span data-t="agree1"></span> <button type="button" class="lnk" id="rulesB" data-t="rulesLink"></button>.</span></label>
+      <div class="ferr" id="ferr" role="alert"></div>
+      <button class="btn full" type="submit" id="send" data-t="send"></button>
+      <p class="note" data-t="afterNote"></p>
+    </form>
+    <div id="done" class="msg ok" hidden></div>
+  </div>
+</main>
+<footer><div class="wrap"><h2 style="color:#fff;font-size:24px;margin-top:0">Ozora Camp</h2>
+  <p><a id="footWa" target="_blank" rel="noopener" data-t="waUs"></a></p>
+  <p style="font-size:13px;margin-top:8px"><a href="privacy.html" style="opacity:.85">מדיניות פרטיות · Privacy policy</a></p></div></footer>
+<div class="sticky" id="sticky"><div class="s"><small id="stU"></small><b id="stP"></b></div><a class="btn" href="#req" id="stB" data-t="send"></a></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){
+const SUPABASE_URL='https://agihjbqthsdcnandfxmm.supabase.co',SUPABASE_KEY='sb_publishable_ACfHU3z5UXEioXVqwsK4DQ_XGJyfDTx';
+const WA='972526821668',GATE=[46.77,18.4367],TERMS='apt-terms-v1',MINN=7;
+const T={
+he:{eyebrow:'פסטיבל אוזורה 2027',h1:'בתים ודירות ליד הפסטיבל',sub:'בית שלם לקבוצה, עד 25 דקות נסיעה משער הפסטיבל. מיזוג, מטבח, חצר וחניה.',
+ p1:'🚗 עד 25 דק׳ מהשער',p2:'🛏️ מינימום 7 לילות',p3:'📱 אפליקציה עם המארח בשפה שלך',whoT:'כמה אתם?',whoQ:'בחרו כמה אנשים, ונראה לכם רק את הבתים שמתאימים',
+ housesT:'הבתים',mapT:'איפה זה',mapTxt:'העיגול מראה את אזור הכפר, לא את הבית עצמו. הכתובת המדויקת נשלחת במייל אחרי אישור ההזמנה.',
+ reqT:'שליחת בקשה',pickFirst:'בחרו בית למעלה ("בדיקת תאריכים") כדי לשלוח בקשה.',change:'החלפה',datesL:'תאריכים (מינימום 7 לילות)',
+ lgFree:'פנוי',lgBusy:'תפוס',lgSel:'נבחר',guestsL:'כמה אנשים',nameL:'שם מלא',phoneL:'טלפון (וואטסאפ)',emailL:'מייל',noteL:'הערה (לא חובה)',
+ agree1:'קראתי ואני מאשר/ת את',rulesLink:'כללי הבית והתנאים',send:'שליחת בקשה',afterNote:'זו בקשה, לא תשלום. נחזור אליכם עם אישור ופרטי תשלום. הכתובת המדויקת וקישור לאפליקציה יישלחו במייל אחרי האישור.',
+ waUs:'שאלה? כתבו לנו בוואטסאפ',check:'בדיקת תאריכים',perPN:'לאדם ללילה',upTo:'עד {n} אורחים',min:'דק׳',photos:'{n} תמונות',
+ waQ:'שאלה על הבית הזה',waMsg:'היי, יש לי שאלה על "{u}" לפסטיבל אוזורה',soon:'הבתים יעלו לאתר בקרוב. אפשר לכתוב לנו בוואטסאפ ונעדכן אתכם.',
+ noFit:'אין בית אחד שמתאים ל־{n} אנשים. כתבו לנו בוואטסאפ ונמצא פתרון.',combo:'שני הבתים יחד – {a} + {b}',comboSub:'באותו מגרש, 30 מטר אחד מהשני. עד {n} אורחים ביחד.',
+ comboBtn:'בדיקת תאריכים לשניהם',nightsX:'{g} אנשים × {n} לילות × {p}',total:'סה״כ',selDates:'בחרו תאריך הגעה ואז תאריך עזיבה',
+ from:'הגעה',to:'עזיבה',clear:'ניקוי',nights:'{n} לילות',
+ eDates:'בחרו תאריכים – לפחות 7 לילות.',eGuests:'מספר האנשים לא מתאים לבית.',eName:'נא למלא שם מלא.',ePhone:'נא למלא טלפון.',eEmail:'נא למלא מייל תקין.',eAgree:'נא לאשר את כללי הבית.',
+ busy:'התאריכים האלה כבר תפוסים. בחרו תאריכים אחרים.',minN:'מינימום 7 לילות.',genErr:'משהו השתבש. נסו שוב או כתבו לנו בוואטסאפ.',
+ sent:'הבקשה נשלחה! מספר בקשה: {r}. נחזור אליכם בקרוב בוואטסאפ או במייל.',rulesT:'כללי הבית והתנאים',
+ rules:['תשלום מלא מראש מאשר את ההזמנה. בלי תשלום ההזמנה לא סגורה.','מינימום 7 לילות.','אין ביטולים, החזרים או העברת הזמנה לאדם אחר.','לינה רק למספר האורחים שבהזמנה. אורחים נוספים רק בתיאום ובתשלום מראש.','כניסה ויציאה בשעות שבמייל האישור (בדרך כלל כניסה מ־15:00, יציאה עד 11:00).','אסור לעשן בתוך הבית. שקט אחרי 22:00 – מכבדים את השכנים.','משאירים את הבית מסודר. נזק שנגרם משולם על ידי האורח.','הקשר עם המארח רק דרך האפליקציה של Ozora Camp.','Ozora Camp מתווכת בין האורח לבעל הבית. השהייה ניתנת על ידי בעל הבית.'],
+ close:'סגירה',stPick:'בחרו תאריכים',wk:['א','ב','ג','ד','ה','ו','ש'],months:['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'],
+ title:'בתים ודירות לפסטיבל אוזורה – Ozora Camp',gate:'שער הפסטיבל',area:'אזור הבית'},
+en:{eyebrow:'Ozora Festival 2027',h1:'Houses near the festival',sub:'A whole house for your group, up to 25 minutes by car from the festival gate. Air conditioning, kitchen, yard and parking.',
+ p1:'🚗 Up to 25 min from the gate',p2:'🛏️ 7-night minimum',p3:'📱 App to chat with your host in your language',whoT:'How many are you?',whoQ:'Pick your group size and we will show only the houses that fit',
+ housesT:'The houses',mapT:'Where is it',mapTxt:'The circle shows the village area, not the house itself. The exact address is sent by email after your booking is confirmed.',
+ reqT:'Send a request',pickFirst:'Choose a house above ("Check dates") to send a request.',change:'Change',datesL:'Dates (7-night minimum)',
+ lgFree:'Free',lgBusy:'Booked',lgSel:'Selected',guestsL:'Number of people',nameL:'Full name',phoneL:'Phone (WhatsApp)',emailL:'Email',noteL:'Note (optional)',
+ agree1:'I have read and accept the',rulesLink:'house rules and terms',send:'Send request',afterNote:'This is a request, not a payment. We will get back to you with a confirmation and payment details. The exact address and the app link are emailed after confirmation.',
+ waUs:'Questions? Message us on WhatsApp',check:'Check dates',perPN:'per person / night',upTo:'Up to {n} guests',min:'min',photos:'{n} photos',
+ waQ:'Ask about this house',waMsg:'Hi, I have a question about "{u}" for Ozora Festival',soon:'The houses will be online soon. Message us on WhatsApp and we will let you know.',
+ noFit:'No single house fits {n} people. Message us on WhatsApp and we will find a solution.',combo:'Both houses together – {a} + {b}',comboSub:'On the same plot, 30 metres apart. Up to {n} guests together.',
+ comboBtn:'Check dates for both',nightsX:'{g} people × {n} nights × {p}',total:'Total',selDates:'Pick your arrival date, then your departure date',
+ from:'Arrival',to:'Departure',clear:'Clear',nights:'{n} nights',
+ eDates:'Please choose dates – at least 7 nights.',eGuests:'The number of people does not fit this house.',eName:'Please enter your full name.',ePhone:'Please enter a phone number.',eEmail:'Please enter a valid email.',eAgree:'Please accept the house rules.',
+ busy:'These dates are already booked. Please choose other dates.',minN:'7-night minimum.',genErr:'Something went wrong. Please try again or message us on WhatsApp.',
+ sent:'Request sent! Request number: {r}. We will get back to you soon by WhatsApp or email.',rulesT:'House rules and terms',
+ rules:['Full payment upfront confirms the booking. Without payment the booking is not confirmed.','7-night minimum.','No cancellations, refunds or transfers to another person.','Only the guests in the booking may stay. Extra guests only by prior arrangement and payment.','Check-in and check-out at the times in the confirmation email (usually check-in from 15:00, check-out by 11:00).','No smoking indoors. Quiet after 22:00 – please respect the neighbours.','Leave the house tidy. Any damage is paid by the guest.','Contact with the host only through the Ozora Camp app.','Ozora Camp is the intermediary between the guest and the house owner. The stay is provided by the house owner.'],
+ close:'Close',stPick:'Choose dates',wk:['Su','Mo','Tu','We','Th','Fr','Sa'],months:['January','February','March','April','May','June','July','August','September','October','November','December'],
+ title:'Houses near Ozora Festival – Ozora Camp',gate:'Festival gate',area:'House area'}};
+let L='he';try{const s=localStorage.getItem('oz_lang');if(s==='he'||s==='en')L=s}catch(e){}
+{const q=new URLSearchParams(location.search).get('lang');if(q==='he'||q==='en')L=q}
+const t=(k,v)=>{let s=T[L][k]??T.en[k]??k;if(v&&typeof s==='string')for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eur=n=>'€'+Number(n||0).toLocaleString('en-US');
+const ds=d=>d.toISOString().slice(0,10),pdt=s=>new Date(s+'T00:00:00Z'),addD=(s,n)=>{const d=pdt(s);d.setUTCDate(d.getUTCDate()+n);return ds(d)},nb=(a,b)=>Math.round((pdt(b)-pdt(a))/864e5);
+const fmt=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'';
+const rpc=(fn,body)=>fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY},body:JSON.stringify(body||{})});
+const PREVIEW=new URLSearchParams(location.search).has('preview');
+let U=[],busy={},who=0,sel=null,a=null,b=null,month=null,map=null;
+const nm=u=>L==='he'?u.name_he:u.name_en, inf=u=>u.info||{}, pp=u=>+((u.price||{}).pp_night)||0;
+const minN=u=>Math.max(MINN,+((u.price||{}).min_nights)||MINN);
+/* ---------- list ---------- */
+function card(u){const i=inf(u),ph=u.photos||[],feat=(L==='he'?i.feat_he:i.feat_en)||[];
+  return `<article class="card${sel&&sel.slugs.includes(u.slug)?' sel':''}" id="u-${esc(u.slug)}">
+  <div class="gal" data-g="${esc(u.slug)}">${ph.map((p,k)=>`<button type="button" data-i="${k}" aria-label="${esc(nm(u))} ${k+1}"><img src="${esc(p)}" alt="" loading="${k<2?'eager':'lazy'}"></button>`).join('')}${ph.length>1?`<span class="phc">${t('photos',{n:ph.length})}</span>`:''}</div>
+  <div class="c"><div class="t"><h3>${esc(nm(u))}</h3>${u.drive_min?`<span class="drive">🚗 ~${u.drive_min} ${t('min')}</span>`:''}</div>
+  <div class="meta">${t('upTo',{n:u.capacity})}${(L==='he'?i.rooms_he:i.rooms_en)?' · '+esc(L==='he'?i.rooms_he:i.rooms_en):''}</div>
+  ${(L==='he'?u.desc_he:u.desc_en)?`<p class="desc">${esc(L==='he'?u.desc_he:u.desc_en)}</p>`:''}
+  <div class="chips">${feat.map(f=>`<span class="chip">${esc(f)}</span>`).join('')}</div>
+  <a class="wa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent(t('waMsg',{u:nm(u)}))}">💬 ${t('waQ')}</a>
+  <div class="price" style="margin-top:12px"><div class="p">${pp(u)?`<b class="num">${eur(pp(u))}</b> <small>${t('perPN')}</small>`:''}</div><button type="button" class="btn" data-pick="${esc(u.slug)}">${t('check')}</button></div></div></article>`}
+function comboCard(g){const [x,y]=g;return `<article class="card combo${sel&&sel.slugs.length>1?' sel':''}"><div class="gal">${[x,y].map(u=>(u.photos||[])[0]?`<button type="button" data-g1="${esc(u.slug)}" style="width:50%"><img src="${esc(u.photos[0])}" alt=""></button>`:'').join('')}</div>
+  <div class="c"><div class="t"><h3>${esc(t('combo',{a:nm(x),b:nm(y)}))}</h3>${x.drive_min?`<span class="drive">🚗 ~${x.drive_min} ${t('min')}</span>`:''}</div>
+  <div class="meta">${esc(t('comboSub',{n:x.capacity+y.capacity}))}</div>
+  <div class="price"><div class="p">${pp(x)?`<b class="num">${eur(Math.min(pp(x),pp(y)))}+</b> <small>${t('perPN')}</small>`:''}</div><button type="button" class="btn" data-combo="${esc(x.slug)},${esc(y.slug)}">${t('comboBtn')}</button></div></div></article>`}
+function groups(){const m={};U.forEach(u=>{const g=inf(u).grp;if(g)(m[g]=m[g]||[]).push(u)});return Object.values(m).filter(a=>a.length===2)}
+function renderList(){
+  if(!U.length){$('list').innerHTML=`<div class="empty">${t('soon')}</div>`;return}
+  let fit=who?U.filter(u=>u.capacity>=who):U,h=fit.map(card).join('');
+  const combos=groups().filter(g=>who&&who>Math.max(...g.map(u=>u.capacity))&&who<=g[0].capacity+g[1].capacity);
+  h+=combos.map(comboCard).join('');
+  if(!h)h=`<div class="empty">${esc(t('noFit',{n:who}))}<br><a class="btn" style="margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/${WA}">${t('waUs')}</a></div>`;
+  $('list').innerHTML=h;
+  document.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>pick([x.dataset.pick]));
+  document.querySelectorAll('[data-combo]').forEach(x=>x.onclick=()=>pick(x.dataset.combo.split(',')));
+  document.querySelectorAll('.gal[data-g] button').forEach(x=>x.onclick=()=>lightbox(x.closest('.gal').dataset.g,+x.dataset.i));
+  document.querySelectorAll('[data-g1]').forEach(x=>x.onclick=()=>lightbox(x.dataset.g1,0));
+}
+function renderWho(){const max=Math.max(12,...U.map(u=>u.capacity),...groups().map(g=>g[0].capacity+g[1].capacity));
+  $('cnt').innerHTML=Array.from({length:max},(_,i)=>i+1).map(n=>`<button type="button" aria-pressed="${who===n}" data-n="${n}">${n}</button>`).join('');
+  $('cnt').querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{who=who===+x.dataset.n?0:+x.dataset.n;renderWho();renderList();if(sel&&who)$('g').value=who;calc()})}
+/* ---------- gallery ---------- */
+function lightbox(slug,i){const u=U.find(x=>x.slug===slug);if(!u)return;const ph=u.photos||[];
+  const d=document.createElement('div');d.className='lb';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+  d.innerHTML=`<div class="top"><span>${esc(nm(u))} · <span class="num" id="lbN">${i+1}/${ph.length}</span></span><button class="x" type="button" aria-label="${t('close')}">✕</button></div><div class="track">${ph.map(p=>`<div><img src="${esc(p)}" alt=""></div>`).join('')}</div>`;
+  document.body.appendChild(d);document.body.style.overflow='hidden';const tr=d.querySelector('.track');
+  requestAnimationFrame(()=>{tr.scrollLeft=(L==='he'?-1:1)*i*tr.clientWidth});
+  tr.addEventListener('scroll',()=>{const k=Math.round(Math.abs(tr.scrollLeft)/tr.clientWidth);d.querySelector('#lbN').textContent=(k+1)+'/'+ph.length},{passive:true});
+  const close=()=>{d.remove();document.body.style.overflow='';document.removeEventListener('keydown',kd)};
+  const kd=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',kd);d.querySelector('.x').onclick=close;d.querySelector('.x').focus()}
+/* ---------- calendar ---------- */
+const busyNight=d=>sel&&sel.slugs.some(s=>(busy[s]||[]).some(r=>r.check_in<=d&&d<r.check_out));
+const rangeFree=(x,y)=>{for(let d=x;d<y;d=addD(d,1))if(busyNight(d))return false;return true};
+const today=ds(new Date());
+function renderCal(){const y=month.getUTCFullYear(),m=month.getUTCMonth(),first=new Date(Date.UTC(y,m,1)),dim=new Date(Date.UTC(y,m+1,0)).getUTCDate(),off=first.getUTCDay();
+  const minM=new Date(Date.UTC(2027,5,1)),maxM=new Date(Date.UTC(2027,8,1));
+  let h=`<div class="calh"><button type="button" id="cp" aria-label="prev" ${month<=minM?'disabled':''}>${L==='he'?'›':'‹'}</button><b>${t('months')[m]} ${y}</b><button type="button" id="cn" aria-label="next" ${month>=maxM?'disabled':''}>${L==='he'?'‹':'›'}</button></div><div class="days">${t('wk').map(w=>`<div class="w">${w}</div>`).join('')}`;
+  for(let i=0;i<off;i++)h+='<span></span>';
+  for(let k=1;k<=dim;k++){const d=ds(new Date(Date.UTC(y,m,k)));let dis=d<today,cls='';
+    if(!a||b){dis=dis||busyNight(d)}else{dis=dis||d<=a||!rangeFree(a,d)}
+    if(a&&d===a)cls='a';else if(b&&d===b)cls='b';else if(a&&b&&d>a&&d<b)cls='in';
+    h+=`<button type="button" data-d="${d}" class="${cls}" ${dis&&!cls?'disabled':''}>${k}</button>`}
+  h+=`</div><div class="calf"><span>${a&&b?`<b class="num">${fmt(a)} → ${fmt(b)}</b> · ${t('nights',{n:nb(a,b)})}`:a?`${t('from')}: <b class="num">${fmt(a)}</b> · ${t('to')}?`:t('selDates')}</span>${a?`<button type="button" class="lnk" id="cc">${t('clear')}</button>`:''}</div>`;
+  $('cal').innerHTML=h;
+  $('cp').onclick=()=>{month=new Date(Date.UTC(y,m-1,1));renderCal()};$('cn').onclick=()=>{month=new Date(Date.UTC(y,m+1,1));renderCal()};
+  if($('cc'))$('cc').onclick=()=>{a=b=null;renderCal();calc()};
+  $('cal').querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{const d=x.dataset.d;if(!a||b){a=d;b=null}else if(d>a){b=d}renderCal();calc()})}
+/* ---------- form ---------- */
+async function pick(slugs){const us=slugs.map(s=>U.find(u=>u.slug===s)).filter(Boolean);if(!us.length)return;
+  sel={slugs:us.map(u=>u.slug),units:us};a=b=null;month=new Date(Date.UTC(2027,6,1));
+  $('pick').hidden=true;$('f').hidden=false;$('done').hidden=true;$('fUnit').textContent=us.length>1?t('combo',{a:nm(us[0]),b:nm(us[1])}):nm(us[0]);
+  const cap=us.reduce((s,u)=>s+u.capacity,0);$('g').max=cap;if(who)$('g').value=Math.min(who,cap);else if(+$('g').value>cap)$('g').value=cap;
+  renderList();renderCal();calc();$('req').scrollIntoView({behavior:'smooth'});
+  await Promise.all(sel.slugs.map(async s=>{if(busy[s])return;try{const r=await rpc('apt_busy',{p_slug:s});busy[s]=r.ok?await r.json():[]}catch(e){busy[s]=[]}}));renderCal()}
+function split(){const g=Math.max(1,+$('g').value||1);if(sel.units.length===1)return[[sel.units[0],g]];const [x,y]=sel.units;
+  if(g<=x.capacity&&g<=2)return[[x,g]];let gx=Math.max(1,Math.round(g*x.capacity/(x.capacity+y.capacity)));if(g-gx>y.capacity)gx=g-y.capacity;if(gx>x.capacity)gx=x.capacity;
+  return g-gx>0?[[x,gx],[y,g-gx]]:[[x,g]]}
+function calc(){const s=$('sum');if(!sel){$('sticky').classList.remove('on');return}
+  const n=a&&b?nb(a,b):0,parts=split();const tot=parts.reduce((t0,[u,g])=>t0+g*n*pp(u),0);
+  if(n&&pp(sel.units[0])){s.hidden=false;s.innerHTML=parts.map(([u,g])=>`<div><span>${sel.units.length>1?esc(nm(u))+': ':''}${esc(t('nightsX',{g,n,p:eur(pp(u))}))}</span><span class="num">${eur(g*n*pp(u))}</span></div>`).join('')+`<div class="tot"><span>${t('total')}</span><span class="num">${eur(tot)}</span></div>`}else s.hidden=true;
+  $('stU').textContent=($('fUnit').textContent||'')+(n?` · ${t('nights',{n})}`:'');$('stP').textContent=n&&tot?eur(tot):t('stPick');$('sticky').classList.add('on')}
+$('g').addEventListener('input',calc);
+$('chg').onclick=()=>document.getElementById('list').scrollIntoView({behavior:'smooth'});
+$('rulesB').onclick=()=>{const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h3>${t('rulesT')}</h3><ul>${t('rules').map(r=>`<li>${esc(r)}</li>`).join('')}</ul><button class="btn full" type="button">${t('close')}</button></div>`;
+  document.body.appendChild(d);const c=()=>d.remove();d.querySelector('button').onclick=c;d.onclick=e=>{if(e.target===d)c()};d.querySelector('button').focus()};
+$('f').addEventListener('submit',async e=>{e.preventDefault();const er=$('ferr');er.textContent='';
+  const g=+$('g').value,cap=sel.units.reduce((s,u)=>s+u.capacity,0),name=$('nm').value.trim(),phone=$('ph').value.trim(),email=$('em').value.trim();
+  const err=!a||!b||nb(a,b)<Math.max(...sel.units.map(minN))?'eDates':!(g>=1&&g<=cap)?'eGuests':name.length<2?'eName':phone.replace(/\D/g,'').length<6?'ePhone':!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)?'eEmail':!$('ag').checked?'eAgree':'';
+  if(err){er.textContent=t(err);return}
+  const btn=$('send');btn.disabled=true;const parts=split(),refs=[];
+  try{for(const [u,gg] of parts){const note=[$('nt').value.trim(),parts.length>1?`[Group booking: ${parts.map(([x,y])=>x.name_en+' '+y).join(' + ')}]`:''].filter(Boolean).join('\n');
+      const r=await rpc('submit_apt_request',{p_slug:u.slug,p_name:name,p_email:email,p_phone:phone,p_lang:L,p_check_in:a,p_check_out:b,p_guests:gg,p_note:note,p_terms_version:TERMS});
+      if(!r.ok){const j=await r.json().catch(()=>({}));const m=String(j.message||'');throw new Error(/busy/.test(m)?'busy':/min_nights/.test(m)?'minN':/bad_guests/.test(m)?'eGuests':'genErr')}
+      refs.push((await r.json()).ref)}
+    $('f').hidden=true;const d=$('done');d.hidden=false;d.textContent=t('sent',{r:refs.join(', ')});$('sticky').classList.remove('on');d.scrollIntoView({behavior:'smooth',block:'center'});
+    try{window.gtag&&gtag('event','apt_request')}catch(_){}}
+  catch(x){er.textContent=t(x.message in T.he?x.message:'genErr');btn.disabled=false;if(x.message==='busy'){busy={};pick(sel.slugs)}}});
+/* ---------- map ---------- */
+function renderMap(){if(!window.L||!$('map'))return;if(!map){map=window.L.map('map',{scrollWheelZoom:false,attributionControl:true});
+  window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:15,attribution:'© OpenStreetMap'}).addTo(map)}
+  map.eachLayer(l=>{if(!(l instanceof window.L.TileLayer))map.removeLayer(l)});
+  const pts=[GATE];window.L.circleMarker(GATE,{radius:9,color:'#B45309',fillColor:'#F59E0B',fillOpacity:1,weight:3}).addTo(map).bindTooltip('🎪 '+t('gate'),{permanent:true,direction:'top',offset:[0,-8]});
+  const seen=new Set();U.forEach(u=>{const ar=inf(u).area;if(!ar||!ar.lat)return;const k=ar.lat+','+ar.lng;if(seen.has(k))return;seen.add(k);
+    window.L.circle([ar.lat,ar.lng],{radius:1500,color:'#14532D',fillColor:'#22C55E',fillOpacity:.18,weight:2}).addTo(map).bindTooltip('🏡 '+(U.filter(x=>(inf(x).area||{}).lat===ar.lat).map(nm).join(' · ')),{direction:'top'});pts.push([ar.lat,ar.lng])});
+  map.fitBounds(window.L.latLngBounds(pts).pad(.35))}
+/* ---------- i18n ---------- */
+function render(){document.documentElement.lang=L;document.documentElement.dir=L==='he'?'rtl':'ltr';document.title=t('title');
+  document.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.l===L));
+  document.querySelectorAll('[data-t]').forEach(x=>x.textContent=t(x.dataset.t));
+  $('footWa').href='https://wa.me/'+WA;renderWho();renderList();renderMap();if(sel){$('fUnit').textContent=sel.units.length>1?t('combo',{a:nm(sel.units[0]),b:nm(sel.units[1])}):nm(sel.units[0]);renderCal();calc()}}
+document.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{L=x.dataset.l;try{localStorage.setItem('oz_lang',L)}catch(e){}render()});
+const bar=$('bar');const onS=()=>bar.classList.toggle('solid',scrollY>40);addEventListener('scroll',onS,{passive:true});onS();
+render();
+rpc('apt_list',{p_all:PREVIEW}).then(r=>r.ok?r.json():[]).then(d=>{U=(d||[]).filter(u=>PREVIEW||pp(u)>0);if(U[0]&&(U[0].photos||[]).length)$('heroImg').src=(U.find(u=>u.slug.includes('guesthouse'))||U[0]).photos.slice(-2)[0];render()}).catch(()=>render());
+})();
+</script>
+</body>
+</html>

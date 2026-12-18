@@ -88,4 +88,5 @@ SQL notes: supabase/apartments.sql and the other non rooms_/apt_ files.
   rules, QR + button to apt.html?b={id}&k={app_token}. Need 1 ✓ done.
 - 2026-12-18: rentals.drive_min (public, minutes to the festival gate); exact address only in rental_costs.address.
   Apartments: rentals.kind='apartment', price {pp_night EUR, min_nights 7}; owner price in rental_costs.owner_price {pp_night HUF, checkin, checkout, ntak, …}.
+- 2026-12-18: apartments.html (site): public listing via rpc apt_list (active only; ?preview=1 shows hidden ones), group size, calendar from apt_busy, map (village circle only), request → submit_apt_request (p_lang he/en). rentals.info = public listing details.
 - Need 2 (door QR) – not on the site side yet. Plan: show it in admin unit edit for printing, read from apt_doors (read only).
