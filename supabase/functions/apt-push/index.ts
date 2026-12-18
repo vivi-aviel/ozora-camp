@@ -23,6 +23,22 @@ const ISSUE: Record<string, Record<string, string>> = {
 };
 const FIXED: Record<string, string> = { he: "בעל הבית סימן שהתקלה טופלה ✓", en: "The host marked the problem as fixed ✓", es: "El anfitrión marcó el problema como resuelto ✓", hu: "A házigazda megoldottnak jelölte ✓" };
 const L = (o: Record<string, string>, lang: string) => o[lang] || o.en;
+const ITEM: Record<string, Record<string, string>> = {
+  towels: { hu: "Törölköző", he: "מגבות", en: "Towels", es: "Toallas" },
+  toilet_paper: { hu: "WC-papír", he: "נייר טואלט", en: "Toilet paper", es: "Papel higiénico" },
+  blanket: { hu: "Plusz takaró", he: "שמיכה נוספת", en: "Extra blanket", es: "Manta extra" },
+  pillow: { hu: "Plusz párna", he: "כרית נוספת", en: "Extra pillow", es: "Almohada extra" },
+  other: { hu: "Egyéb", he: "אחר", en: "Other", es: "Otro" },
+};
+const RST: Record<string, Record<string, string>> = {
+  in_progress: { he: "בטיפול", en: "On the way", es: "En camino", hu: "Folyamatban" },
+  ready: { he: "מוכן ✓", en: "Done ✓", es: "Listo ✓", hu: "Kész ✓" },
+  cancelled: { he: "בוטל", en: "Cancelled", es: "Cancelado", hu: "Lemondva" },
+};
+const YOURS: Record<string, string> = { he: "הבקשה שלכם: {s}", en: "Your request: {s}", es: "Tu solicitud: {s}", hu: "A kérésed: {s}" };
+const itemsOf = (items: any[], lang: string) => (items || []).map((i: any) => `${ITEM[i.key]?.[lang] || ITEM[i.key]?.en || i.key}${i.qty > 1 ? " × " + i.qty : ""}`).join(", ");
+const whenHu = (iso: string) => new Date(iso).toLocaleString("hu-HU", { timeZone: "Europe/Budapest", weekday: "short", hour: "2-digit", minute: "2-digit" });
+const SUP_HE: Record<string, string> = { toilet_paper: "נייר טואלט", towels: "מגבות", sheets: "מצעים", soap: "סבון / שמפו", cleaning: "חומרי ניקוי", trash: "שקיות זבל", gas: "גז", coffee: "קפה", bulbs: "נורות", batteries: "סוללות" };
 const short = (e: string) => (e || "").slice(0, 60) + "…";
 
 async function subs(role: string, col?: string, val?: string) {
@@ -83,6 +99,16 @@ Deno.serve(async (req) => {
     await send(await subs("host", "provider_id", r.provider_id), () => ({
       title: `${em ? "🚨" : r.urgent ? "⚠️" : "🔧"} ${ISSUE[r.key].hu} · ${b?.house_hu ?? ""}`, body: `${b?.guest_name ?? ""}${note("hu")}`, urgent: em || r.urgent, tag: "ai" + r.id, url: "./host.html" }));
     if (em) await send(await subs("admin"), () => ({ title: `🚨 חירום בדירה · ${b?.house_he ?? ""}`, body: `${b?.guest_name ?? ""}${note("he")}`, urgent: true, tag: "aem" + r.id, url: "./admin/apts.html" }));
+  } else if (table === "apt_requests" && op === "INSERT") {
+    const b = await booking(r.booking_id);
+    if (r.kind === "checkout") {
+      await send(await subs("host", "provider_id", r.provider_id), () => ({ title: `🧳 Elutazott · ${b?.house_hu ?? ""}`, body: `${b?.guest_name ?? ""} elhagyta a házat.`, tag: "aco" + r.id, url: "./host.html" }));
+    } else {
+      const note = r.note ? " · " + (r.lang === "hu" ? r.note : (r.note_tr?.hu || r.note)) : "";
+      await send(await subs("host", "provider_id", r.provider_id), () => ({ title: `🛎 Kérés · ${b?.house_hu ?? ""}${r.scheduled_for ? " · " + whenHu(r.scheduled_for) : ""}`, body: `${b?.guest_name ?? ""}: ${itemsOf(r.items, "hu")}${note}`, tag: "arq" + r.id, url: "./host.html" }));
+    }
+  } else if (table === "apt_requests" && op === "UPDATE") {
+    if (RST[r.status]) await send(await subs("guest", "booking_id", r.booking_id), (lang) => ({ title: "Ozora Camp", body: L(YOURS, lang).replace("{s}", L(RST[r.status], lang)), tag: "ars" + r.id + r.status, url: "./apt.html" }));
   } else if (table === "apt_issues" && op === "UPDATE" && r.status === "resolved") {
     await send(await subs("guest", "booking_id", r.booking_id), (lang) => ({ title: L(ISSUE[r.key], lang), body: L(FIXED, lang), tag: "ar" + r.id, url: "./apt.html" }));
   } else if (table === "apt_blocked" && op === "INSERT") {
@@ -93,6 +119,12 @@ Deno.serve(async (req) => {
     const p = r.payload || {};
     const b = p.booking_id ? await booking(p.booking_id) : null;
     if (r.kind === "issue_late") await send(await subs("admin"), () => ({ title: `⏱ תקלה דחופה בלי מענה 30 דק׳ · ${b?.house_he ?? ""}`, body: `${ISSUE[p.key]?.he ?? ""} · ${b?.guest_name ?? ""}`, urgent: true, tag: "ail" + p.id, url: "./admin/apts.html" }));
+    if (r.kind === "em_repeat") await send(await subs("host", "provider_id", p.provider_id), () => ({ title: `🚨 VÉSZHELYZET · ${b?.house_hu ?? ""} – nyomd meg: Láttam (${p.n}/10)`, body: `${b?.guest_name ?? ""}`, urgent: true, tag: "aem" + p.id, url: "./host.html" }));
+    if (r.kind === "em_late") await send(await subs("admin"), () => ({ title: `🚨 בעל הבית לא אישר חירום 3 דק׳ · ${b?.house_he ?? ""}`, body: `${b?.guest_name ?? ""}`, urgent: true, tag: "aeml" + p.id, url: "./admin/apts.html" }));
+    if (r.kind === "req_late") await send(await subs("admin"), () => ({ title: `⏱ בעל הבית לא ראה בקשה 15 דק׳ · ${b?.house_he ?? ""}`, body: `${b?.guest_name ?? ""}: ${itemsOf(p.items, "he")}`, tag: "arl" + p.id, url: "./admin/apts.html" }));
+    if (r.kind === "pre_soon") await send(await subs("host", "provider_id", p.provider_id), () => ({ title: `⏰ 1 óra múlva · ${b?.house_hu ?? ""}`, body: `${b?.guest_name ?? ""}: ${itemsOf(p.items, "hu")} · ${whenHu(p.scheduled_for)}`, tag: "aps" + p.id, url: "./host.html" }));
+    if (r.kind === "nudge") await send(await subs("host", "provider_id", p.provider_id), () => ({ title: `🔔 Emlékeztető · ${b?.house_hu ?? ""}`, body: `${b?.guest_name ?? ""}: ${itemsOf(p.items, "hu")} – kérlek, nézd meg`, urgent: true, tag: "anu" + p.id, url: "./host.html" }));
+    if (r.kind === "supply") { const hn = await hostName(p.provider_id); await send(await subs("admin"), () => ({ title: `📦 ${hn}: נגמר במלאי`, body: [(p.items || []).map((k: string) => SUP_HE[k] || k).join(", "), p.note_he || p.note].filter(Boolean).join(" · "), tag: "asu" + r.id, url: "./admin/apts.html" })); }
     if (r.kind === "msg_late") await send(await subs("admin"), () => ({ title: `⏱ בעל הבית לא ענה שעתיים · ${b?.house_he ?? ""}`, body: `${b?.guest_name ?? ""}: ${text(p, "he")}`, tag: "aml" + p.id, url: "./admin/apts.html" }));
   }
   return new Response("ok");

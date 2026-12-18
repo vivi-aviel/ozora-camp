@@ -151,6 +151,7 @@ main>*,.chatgrid>*,.cols>*{min-width:0}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
 
 /* apartments */
+.seg{display:flex;gap:14px;flex-wrap:wrap;font-weight:300}.seg label{display:flex;gap:6px;align-items:center}
 .igrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ib{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px;min-height:58px;text-align:start}
 .ib span{font-size:22px}.ib b{font-weight:500;font-size:15px;line-height:1.25}
@@ -179,7 +180,7 @@ main>*,.chatgrid>*,.cols>*{min-width:0}
 /* Ozora Camp apartments – guest app. Guest talks only with the host (owner) through here; everything is translated. */
 const {sb,esc,translateAll}=OC;
 const T={
-he:{doorT:'ברוכים הבאים',doorP:'כדי להיכנס, כתבו את מספר ההזמנה מהמייל, או את מספר הטלפון שנתתם בהזמנה.',doorIn:'מספר הזמנה או טלפון',doorBtn:'כניסה',doorNo:'לא מצאנו הזמנה פעילה לדירה הזו עם הפרטים האלה. בדקו את מספר ההזמנה במייל.',doorMany:'יותר מדי ניסיונות. נסו שוב בעוד רבע שעה.',doorBad:'הברקוד לא תקין.',dir:'rtl',hi:'שלום {n} 👋',nHome:'הדירה שלי',nChat:'צ׳אט עם {h}',nHelp:'תקלה',nInfo:'כניסה',nOzora:'Ozora Camp',
+he:{tReq:'בקשה לדירה',tReqS:'מגבות, נייר טואלט, שמיכה…',reqT:'מה צריך?',reqP:'{h} מקבל התראה מיד, בהונגרית.',it_towels:'מגבות',it_toilet_paper:'נייר טואלט',it_blanket:'שמיכה נוספת',it_pillow:'כרית נוספת',it_other:'אחר',whenL:'מתי?',whenNow:'עכשיו',whenLater:'לשעה מסוימת',sendReq:'שליחה ל־{h}',reqSent:'הבקשה נשלחה ל־{h} ✓',rs1:'נשלחה',rs2:'{h} ראה',rs3:'בדרך',rs4:'מוכן',cancelReq:'ביטול',forTime:'ל־{t}',leave:'🧳 אני עוזב/ת',leaveQ:'לסיים את השהייה ולהודיע ל־{h} שעזבתם?',leaveYes:'כן, עזבנו',leaveSent:'{h} קיבל הודעה שעזבתם. נסיעה טובה! 🙏',left:'הודעתם ל־{h} שעזבתם ✓',hostOn:'{h} זמין עכשיו',hostOff:'{h} לא זמין כרגע',hostBack:'חוזר ב־{t}',hostOffP:'אפשר לכתוב, הוא יענה כשיחזור. בחירום – כפתור החירום.',quick:['הגענו 👋','איך נכנסים?','איפה החניה?','מתי אפשר להיכנס?','תודה רבה! 🙏'],pickQty:'בחרו לפחות פריט אחד',doorT:'ברוכים הבאים',doorP:'כדי להיכנס, כתבו את מספר ההזמנה מהמייל, או את מספר הטלפון שנתתם בהזמנה.',doorIn:'מספר הזמנה או טלפון',doorBtn:'כניסה',doorNo:'לא מצאנו הזמנה פעילה לדירה הזו עם הפרטים האלה. בדקו את מספר ההזמנה במייל.',doorMany:'יותר מדי ניסיונות. נסו שוב בעוד רבע שעה.',doorBad:'הברקוד לא תקין.',dir:'rtl',hi:'שלום {n} 👋',nHome:'הדירה שלי',nChat:'צ׳אט עם {h}',nHelp:'תקלה',nInfo:'כניסה',nOzora:'Ozora Camp',
  stayT:'השהייה שלך',nights:'{n} לילות',guests:'{n} אורחים',ref:'מספר הזמנה',checkIn:'הגעה',checkOut:'עזיבה',
  addrT:'כתובת',nav:'ניווט',copy:'העתקה',copied:'הועתק',entryT:'איך נכנסים',entryNone:'הוראות הכניסה יופיעו כאן לפני ההגעה.',drive:'{n} דק׳ נסיעה לשער הפסטיבל',
  tChat:'צ׳אט עם {h}',tChatS:'כותבים בעברית, {h} קורא בהונגרית',tHelp:'דיווח על תקלה',tHelpS:'{h} מקבל התראה מיד',tOz:'צור קשר עם Ozora Camp',tOzS:'אביאל, מארגן השהייה',
@@ -194,7 +195,7 @@ he:{doorT:'ברוכים הבאים',doorP:'כדי להיכנס, כתבו את מ
  pushP:'קבלו התראה מיד כש־{h} עונה.',pushBtn:'הפעילו התראות',pushOn:'ההתראות פעילות ✓',pushNo:'ההתראות חסומות בטלפון. אפשר לשנות בהגדרות.',
  iosT:'שמרו את האפליקציה במסך הבית',iosP:'כך תקבלו התראות ותיכנסו בלחיצה:',ios1:'ב־Safari לחצו על כפתור השיתוף ⬆︎ (בגרסאות חדשות: על ⋯ ואז "שיתוף")',ios1c:'לחצו על כפתור השיתוף ⬆︎ בשורת הכתובת (למעלה מימין)',ios2:'בחרו "הוסף למסך הבית"',ios3:'פתחו מהאייקון של Ozora Camp',gotIt:'הבנתי',howTo:'איך?',inApp:'פתחו את הקישור בדפדפן (Safari / Chrome) כדי לשמור את האפליקציה.',installP:'התקינו את האפליקציה למסך הבית.',install:'התקנת האפליקציה',
  offline:'לא נשלח – אין קליטה. נסו שוב כשיש קליטה.',err:'משהו השתבש, נסו שוב.',cancel:'ביטול',orig:'מקור',you:'את/ה',write:'כתבו הודעה…',send:'שליחה',noMsgs:'עוד אין הודעות.',today:'היום',yesterday:'אתמול'},
-en:{doorT:'Welcome',doorP:'To get in, type the booking reference from your email, or the phone number you gave when booking.',doorIn:'Booking ref or phone',doorBtn:'Enter',doorNo:'We could not find an active booking for this apartment with these details. Check the booking reference in your email.',doorMany:'Too many tries. Please try again in 15 minutes.',doorBad:'This QR code is not valid.',dir:'ltr',hi:'Hi {n} 👋',nHome:'My stay',nChat:'Chat with {h}',nHelp:'Problem',nInfo:'Getting in',nOzora:'Ozora Camp',
+en:{tReq:'Request for the apartment',tReqS:'Towels, toilet paper, blanket…',reqT:'What do you need?',reqP:'{h} gets an alert right away, in Hungarian.',it_towels:'Towels',it_toilet_paper:'Toilet paper',it_blanket:'Extra blanket',it_pillow:'Extra pillow',it_other:'Other',whenL:'When?',whenNow:'Now',whenLater:'At a set time',sendReq:'Send to {h}',reqSent:'Request sent to {h} ✓',rs1:'Sent',rs2:'{h} saw it',rs3:'On the way',rs4:'Done',cancelReq:'Cancel',forTime:'for {t}',leave:"🧳 I'm leaving",leaveQ:'End your stay and let {h} know you have left?',leaveYes:'Yes, we left',leaveSent:'{h} knows you have left. Safe travels! 🙏',left:'You told {h} you left ✓',hostOn:'{h} is available now',hostOff:'{h} is not available right now',hostBack:'back at {t}',hostOffP:'You can still write – he will answer when he is back. In an emergency use the emergency button.',quick:['We arrived 👋','How do we get in?','Where is the parking?','When can we check in?','Thank you! 🙏'],pickQty:'Choose at least one item',doorT:'Welcome',doorP:'To get in, type the booking reference from your email, or the phone number you gave when booking.',doorIn:'Booking ref or phone',doorBtn:'Enter',doorNo:'We could not find an active booking for this apartment with these details. Check the booking reference in your email.',doorMany:'Too many tries. Please try again in 15 minutes.',doorBad:'This QR code is not valid.',dir:'ltr',hi:'Hi {n} 👋',nHome:'My stay',nChat:'Chat with {h}',nHelp:'Problem',nInfo:'Getting in',nOzora:'Ozora Camp',
  stayT:'Your stay',nights:'{n} nights',guests:'{n} guests',ref:'Booking ref',checkIn:'Arrival',checkOut:'Departure',
  addrT:'Address',nav:'Directions',copy:'Copy',copied:'Copied',entryT:'How to get in',entryNone:'Entry instructions will appear here before you arrive.',drive:'{n} min drive to the festival gate',
  tChat:'Chat with {h}',tChatS:'Write in English, {h} reads it in Hungarian',tHelp:'Report a problem',tHelpS:'{h} is alerted right away',tOz:'Contact Ozora Camp',tOzS:'Aviel, who arranged your stay',
@@ -209,7 +210,7 @@ en:{doorT:'Welcome',doorP:'To get in, type the booking reference from your email
  pushP:'Get an alert as soon as {h} replies.',pushBtn:'Turn on notifications',pushOn:'Notifications are on ✓',pushNo:'Notifications are blocked on this phone. You can change it in settings.',
  iosT:'Add the app to your home screen',iosP:'To get alerts and open it with one tap:',ios1:'In Safari tap the share button ⬆︎ (on newer iPhones: tap ⋯ then "Share")',ios1c:'Tap the share button ⬆︎ in the address bar (top right)',ios2:'Choose "Add to Home Screen"',ios3:'Open it from the Ozora Camp icon',gotIt:'Got it',howTo:'How?',inApp:'Open this link in your browser (Safari / Chrome) to save the app.',installP:'Install the app on your home screen.',install:'Install the app',
  offline:'Not sent – no signal. Try again when you have signal.',err:'Something went wrong, please try again.',cancel:'Cancel',orig:'Original',you:'You',write:'Write a message…',send:'Send',noMsgs:'No messages yet.',today:'Today',yesterday:'Yesterday'},
-es:{doorT:'Bienvenidos',doorP:'Para entrar, escribe el número de reserva de tu email o el teléfono que diste al reservar.',doorIn:'Número de reserva o teléfono',doorBtn:'Entrar',doorNo:'No encontramos una reserva activa para este alojamiento con esos datos. Revisa el número de reserva en tu email.',doorMany:'Demasiados intentos. Inténtalo de nuevo en 15 minutos.',doorBad:'Este código QR no es válido.',dir:'ltr',hi:'Hola {n} 👋',nHome:'Mi estancia',nChat:'Chat con {h}',nHelp:'Problema',nInfo:'Entrada',nOzora:'Ozora Camp',
+es:{tReq:'Pedido para el alojamiento',tReqS:'Toallas, papel higiénico, manta…',reqT:'¿Qué necesitas?',reqP:'{h} recibe un aviso al instante, en húngaro.',it_towels:'Toallas',it_toilet_paper:'Papel higiénico',it_blanket:'Manta extra',it_pillow:'Almohada extra',it_other:'Otro',whenL:'¿Cuándo?',whenNow:'Ahora',whenLater:'A una hora',sendReq:'Enviar a {h}',reqSent:'Pedido enviado a {h} ✓',rs1:'Enviado',rs2:'{h} lo vio',rs3:'En camino',rs4:'Listo',cancelReq:'Cancelar',forTime:'para {t}',leave:'🧳 Me voy',leaveQ:'¿Terminar la estancia y avisar a {h} de que os habéis ido?',leaveYes:'Sí, nos fuimos',leaveSent:'{h} sabe que os habéis ido. ¡Buen viaje! 🙏',left:'Avisaste a {h} de que os fuisteis ✓',hostOn:'{h} está disponible',hostOff:'{h} no está disponible ahora',hostBack:'vuelve a las {t}',hostOffP:'Puedes escribir igualmente – responderá al volver. En una emergencia usa el botón de emergencia.',quick:['Hemos llegado 👋','¿Cómo entramos?','¿Dónde aparcamos?','¿A qué hora podemos entrar?','¡Gracias! 🙏'],pickQty:'Elige al menos un artículo',doorT:'Bienvenidos',doorP:'Para entrar, escribe el número de reserva de tu email o el teléfono que diste al reservar.',doorIn:'Número de reserva o teléfono',doorBtn:'Entrar',doorNo:'No encontramos una reserva activa para este alojamiento con esos datos. Revisa el número de reserva en tu email.',doorMany:'Demasiados intentos. Inténtalo de nuevo en 15 minutos.',doorBad:'Este código QR no es válido.',dir:'ltr',hi:'Hola {n} 👋',nHome:'Mi estancia',nChat:'Chat con {h}',nHelp:'Problema',nInfo:'Entrada',nOzora:'Ozora Camp',
  stayT:'Tu estancia',nights:'{n} noches',guests:'{n} huéspedes',ref:'Reserva',checkIn:'Llegada',checkOut:'Salida',
  addrT:'Dirección',nav:'Cómo llegar',copy:'Copiar',copied:'Copiado',entryT:'Cómo entrar',entryNone:'Las instrucciones de entrada aparecerán aquí antes de tu llegada.',drive:'{n} min en coche a la entrada del festival',
  tChat:'Chat con {h}',tChatS:'Escribe en español, {h} lo lee en húngaro',tHelp:'Avisar de un problema',tHelpS:'{h} recibe un aviso al instante',tOz:'Contactar con Ozora Camp',tOzS:'Aviel, quien organizó tu estancia',
@@ -238,7 +239,7 @@ let S=null,view=['chat','help','info','ozora'].includes(location.hash.slice(1))?
 try{S=JSON.parse(localStorage.getItem(K_S)||'null')}catch(e){}
 const bookLang=l=>T[l]?l:'en'; // hu or any unknown booking language -> English
 let L='he';try{L=localStorage.getItem(K_L)||(S&&S.booking?bookLang(S.booking.lang):({en:'en',es:'es'}[(navigator.language||'').slice(0,2)]||'he'))}catch(e){}
-const t=(k,v)=>{let s=(T[L]&&T[L][k])??T.en[k]??k;const h=hostN();s=s.split('{h}').join(h);if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const t=(k,v)=>{let s=(T[L]&&T[L][k])??T.en[k]??k;if(Array.isArray(s))return s;const h=hostN();s=s.split('{h}').join(h);if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 function hostN(){return (S&&S.house&&S.house.host)||({he:'בעל הבית',en:'your host',es:'tu anfitrión'}[L])}
 const $=id=>document.getElementById(id);
 function toast(msg,err){const el=$('toast');el.textContent=msg;el.className='toast'+(err?' err':'');el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,err?6000:3500)}
@@ -298,6 +299,8 @@ async function load(){
   if(!bid||!key){bad=true;render();return}
   try{
     const d=await rpc('apt_guest_state',{p_b:bid,p_k:key});
+    if(d.booking&&d.booking.status==='confirmed'){try{Object.assign(d,await rpc('apt_guest_extra',{p_b:bid,p_k:key})||{})}catch(x){}}
+    if(S&&S.requests&&d.requests){for(const r of d.requests){const o=S.requests.find(x=>x.id===r.id);if(o&&o.status!==r.status&&['in_progress','ready'].includes(r.status))toast('🛎 '+t('rs'+(r.status==='ready'?4:3)))}}
     const before=S;S=d;bad=false;try{localStorage.setItem(K_S,JSON.stringify(d))}catch(e){}
     if(before&&before.messages&&d.messages){const n=d.messages.filter(m=>m.sender!=='guest').length,o=before.messages.filter(m=>m.sender!=='guest').length;if(n>o&&view!=='chat'&&view!=='ozora'){toast('💬 '+(d.messages[d.messages.length-1].sender==='admin'?t('ozSender'):hostN()));try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}}}
     if(!localStorage.getItem(K_L)&&d.booking&&bookLang(d.booking.lang)!==L)L=bookLang(d.booking.lang);
@@ -345,6 +348,51 @@ function vDoor(){
       bad=false;S=null;render();await load()}
     catch(x){btn.disabled=false;toast(isOffline(x)?t('offline'):t('err'),true)}});
 }
+const ITEMS=['towels','toilet_paper','blanket','pillow','other'];
+const ITEM_IC={towels:'🧺',toilet_paper:'🧻',blanket:'🛏',pillow:'💤',other:'✏️'};
+const rqStep=r=>r.status==='ready'?4:r.status==='in_progress'?3:r.seen?2:1;
+const fwhen=s=>new Date(s).toLocaleString(loc(),{weekday:'short',hour:'2-digit',minute:'2-digit'});
+function reqCard(r){
+  if(r.kind==='checkout')return `<div class="card"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:22px">🧳</span><b style="flex:1;font-weight:500">${esc(t('left'))}</b></div></div>`;
+  const k=rqStep(r);const note=r.note?shownText(r.note,r.lang,r.tr):'';
+  return `<div class="card"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:22px">🛎</span><b style="flex:1;font-weight:500">${esc((r.items||[]).map(i=>t('it_'+i.key)+(i.qty>1?' × '+i.qty:'')).join(', '))}</b>${r.status==='cancelled'?`<span class="tag st-cancelled">✕</span>`:''}</div>
+    ${r.scheduled_for?`<div class="small muted">⏰ ${esc(t('forTime',{t:fwhen(r.scheduled_for)}))}</div>`:''}${note?`<div class="small muted">${esc(note)}</div>`:''}
+    ${r.status!=='cancelled'?`<div class="steps">${[1,2,3,4].map(n=>`<i class="${n<k?'on':n===k?'on now':''}"></i>`).join('')}</div><div class="stepl">${[1,2,3,4].map(n=>`<span class="${n===k?'cur':''}">${esc(t('rs'+n))}</span>`).join('')}</div>`:''}
+    ${r.status==='sent'&&!r.seen?`<button class="btn b-ghost b-sm" data-rcancel="${r.id}" style="margin-top:8px">${esc(t('cancelReq'))}</button>`:''}</div>`;
+}
+function reqSheet(){
+  const qty={};
+  sheet('🛎 '+t('reqT'),`<p class="small muted" style="margin:0 0 8px">${esc(t('reqP'))}</p><div class="card">${ITEMS.map(k=>`<div class="mi"><div class="nm"><b>${ITEM_IC[k]} ${esc(t('it_'+k))}</b></div><div class="qty"><button type="button" data-d="${k}" aria-label="-">−</button><output id="q_${k}">0</output><button type="button" data-m="${k}" aria-label="+">+</button></div></div>`).join('')}</div>
+    <div class="card"><label class="field">${esc(t('note'))}<textarea class="in" id="rnote" maxlength="1000"></textarea></label>
+    <div class="field">${esc(t('whenL'))}<div class="seg"><label><input type="radio" name="w" value="now" checked> ${esc(t('whenNow'))}</label><label><input type="radio" name="w" value="later"> ${esc(t('whenLater'))}</label></div><input class="in" type="datetime-local" id="rwhen" hidden></div></div>
+    <button class="btn b-sage" id="rsend" style="margin-top:12px">${esc(t('sendReq'))}</button>`,ov=>{
+    const upd=k=>ov.querySelector('#q_'+k).textContent=qty[k]||0;
+    ov.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m;qty[k]=Math.min(10,(qty[k]||0)+1);upd(k)});
+    ov.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const k=b.dataset.d;qty[k]=Math.max(0,(qty[k]||0)-1);upd(k)});
+    ov.querySelectorAll('[name=w]').forEach(r=>r.onchange=()=>{ov.querySelector('#rwhen').hidden=r.value!=='later'||!r.checked});
+    ov.querySelector('#rsend').onclick=async e=>{
+      const items=ITEMS.filter(k=>qty[k]).map(k=>({key:k,qty:qty[k]}));const note=ov.querySelector('#rnote').value.trim();
+      if(!items.length){if(note)items.push({key:'other',qty:1});else{toast(t('pickQty'),true);return}}
+      const later=ov.querySelector('[name=w][value=later]').checked,wv=ov.querySelector('#rwhen').value;const when=later&&wv?new Date(wv).toISOString():null;
+      e.target.disabled=true;const tr=note?await translateAll(note,L,['hu','he','en']):{};
+      try{const r=await rpc('apt_guest_request',{p_b:bid,p_k:key,p_kind:'items',p_items:items,p_note:note||null,p_lang:L,p_tr:tr,p_scheduled:when});
+        if(r==='blocked'){e.target.disabled=false;toast(t('blocked'),true);return}
+        closeSheet();toast(t('reqSent'));await load()}
+      catch(x){e.target.disabled=false;toast(isOffline(x)?t('offline'):t('err'),true)}};
+  });
+}
+async function leaveStay(){
+  sheet(t('leave'),`<p>${esc(t('leaveQ'))}</p><div class="two"><button class="btn b-ghost" data-close>${esc(t('cancel'))}</button><button class="btn b-sage" id="lv">${esc(t('leaveYes'))}</button></div>`,ov=>{
+    ov.querySelector('#lv').onclick=async e=>{e.target.disabled=true;try{await rpc('apt_guest_request',{p_b:bid,p_k:key,p_kind:'checkout',p_items:[],p_note:null,p_lang:L,p_tr:{},p_scheduled:null});closeSheet();toast(t('leaveSent'));await load()}catch(x){e.target.disabled=false;toast(isOffline(x)?t('offline'):t('err'),true)}}});
+}
+function hostBanner(){
+  const s=S.host_status;if(!s)return '';
+  if(s.available)return `<div class="banner" style="background:var(--ok-bg,#E3F0E6);color:var(--ok,#2F6B47)">🟢 ${esc(t('hostOn'))}</div>`;
+  return `<div class="banner"><span>🟠 ${esc(t('hostOff'))}${s.back_at?' · '+esc(t('hostBack',{t:fwhen(s.back_at)})):''}<br><span class="small">${esc(t('hostOffP'))}</span></span></div>`;
+}
+function bindReq(){
+  document.querySelectorAll('[data-rcancel]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('apt_guest_cancel',{p_b:bid,p_k:key,p_id:b.dataset.rcancel});await load()}catch(x){b.disabled=false;toast(t('err'),true)}});
+}
 function issueCard(i){
   const st=i.status==='resolved'?`<span class="tag st-ready">${esc(t('fixed'))}</span>`:i.seen?`<span class="tag st-in_progress">${esc(t('seenBy'))}</span>`:`<span class="tag st-sent">${esc(t('sentSt'))}</span>`;
   const note=i.note?shownText(i.note,i.lang,i.tr):'';
@@ -353,21 +401,27 @@ function issueCard(i){
 function vHome(){
   const b=S.booking;const n=Math.round((new Date(b.check_out)-new Date(b.check_in))/864e5);
   const open=(S.issues||[]).filter(i=>i.status==='open'||Date.now()-new Date(i.resolved_at)<6*3600e3);
+  const reqs=(S.requests||[]).filter(r=>r.kind==='items'&&(['sent','in_progress'].includes(r.status)||Date.now()-new Date(r.updated_at)<3*3600e3)&&r.status!=='cancelled');
+  const left=(S.requests||[]).some(r=>r.kind==='checkout');
+  const nearOut=new Date(b.check_out+'T00:00:00')-Date.now()<36*3600e3;
   const uc=unreadOf('main'),uo=unreadOf('guest_admin');
-  $('app').innerHTML=`${open.map(issueCard).join('')}
+  $('app').innerHTML=`${hostBanner()}${open.map(issueCard).join('')}${reqs.map(reqCard).join('')}
   <div class="card"><h2>${esc(t('stayT'))}</h2>
     <div class="ln"><span>${esc(t('checkIn'))}</span><span class="num">${esc(fday(b.check_in))}</span></div>
     <div class="ln"><span>${esc(t('checkOut'))}</span><span class="num">${esc(fday(b.check_out))}</span></div>
     <div class="ln"><span>${esc(t('nights',{n}))} · ${esc(t('guests',{n:b.guests}))}</span><span>${esc(t('ref'))} <span class="num">${esc(b.ref)}</span></span></div></div>
   <div class="tiles">
     <button class="tile" data-a="chat"><span class="ic">💬</span><b>${esc(t('tChat'))}${uc?` <span class="cnt">${uc}</span>`:''}</b><span>${esc(t('tChatS'))}</span></button>
+    <button class="tile" data-a="req"><span class="ic">🛎</span><b>${esc(t('tReq'))}</b><span>${esc(t('tReqS'))}</span></button>
     <button class="tile" data-a="help"><span class="ic">🔧</span><b>${esc(t('tHelp'))}</b><span>${esc(t('tHelpS'))}</span></button>
     <button class="tile" data-a="info"><span class="ic">📍</span><b>${esc(t('entryT'))}</b><span>${esc(t('addrT'))} · ${esc(t('nav'))}</span></button>
     <button class="tile" data-a="ozora"><span class="ic">✉️</span><b>${esc(t('tOz'))}${uo?` <span class="cnt">${uo}</span>`:''}</b><span>${esc(t('tOzS'))}</span></button>
   </div>
+  ${nearOut?(left?`<div class="card">🧳 ${esc(t('left'))}</div>`:`<button class="btn b-ghost" id="leaveBtn" style="width:100%">${esc(t('leave'))}</button>`):''}
   ${emergencyBox()}`;
-  $('app').querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>go(x.dataset.a));
-  bindEmergency();
+  $('app').querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>x.dataset.a==='req'?reqSheet():go(x.dataset.a));
+  const lb=$('leaveBtn');if(lb)lb.onclick=leaveStay;
+  bindEmergency();bindReq();
 }
 function emergencyBox(){
   const last=(S.issues||[]).find(i=>i.key==='emergency'&&Date.now()-new Date(i.at)<30*60e3);
@@ -438,14 +492,16 @@ function chatView(ch,title,intro){
   const rows=chatHtml(ch);
   $('app').innerHTML=`<div class="card"><h2>${esc(title)}</h2><p class="small muted" style="margin:0 0 8px">${esc(intro)}</p>
   <div class="msgs" id="msgs">${rows||`<div class="empty">${esc(t('noMsgs'))}</div>`}</div>
+  ${ch==='main'?`<div class="qreq">${t('quick').map((x,i)=>`<button type="button" class="chip" data-qm="${i}">${esc(x)}</button>`).join('')}</div>`:''}
   <form class="compose" id="cf"><input class="in" name="msg" placeholder="${esc(t('write'))}" maxlength="1500" autocomplete="off" enterkeyhint="send"><button class="send" aria-label="${esc(t('send'))}">${SEND_IC}</button></form></div>
   ${ch==='main'?`<button class="btn b-ghost" data-a="help">🔧 ${esc(t('tHelp'))}</button>`:''}`;
   const box=$('msgs');if(box)box.scrollTop=box.scrollHeight;
   $('app').querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>go(x.dataset.a));
   if((S.messages||[]).some(m=>m.channel===ch&&m.sender!=='guest'))rpc('apt_guest_read',{p_b:bid,p_k:key}).catch(()=>{});
+  $('app').querySelectorAll('[data-qm]').forEach(x=>x.onclick=()=>sendText(ch,t('quick')[+x.dataset.qm]));
   $('cf').addEventListener('submit',e=>{e.preventDefault();const inp=e.target.msg;const txt=inp.value.trim();if(!txt)return;inp.value='';inp.focus();sendText(ch,txt)});
 }
-const vChat=()=>chatView('main',t('tChat'),t('chatP'));
+const vChat=()=>{chatView('main',t('tChat'),t('chatP'));const hb=hostBanner();if(hb)$('app').insertAdjacentHTML('afterbegin',hb)};
 const vOzora=()=>chatView('guest_admin',t('tOz'),t('ozP'));
 async function sendText(ch,txt){
   const tmp={kind:'m',channel:ch,sender:'guest',body:txt,lang:L,tr:{},at:new Date().toISOString(),pending:true};
