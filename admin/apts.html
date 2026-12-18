@@ -66,8 +66,8 @@ async function start(){
 }
 function loginView(msg){
   $('nav').hidden=true;
-  $('app').innerHTML=`<form class="card" id="lf" style="max-width:420px;margin:0 auto"><h2>כניסת מנהל</h2>${msg?`<p style="color:var(--bad)">${esc(msg)}</p>`:''}<label class="field">אימייל<input class="in" name="email" type="email" dir="ltr" autocomplete="username"></label><label class="field">סיסמה<input class="in" name="pw" type="password" dir="ltr" autocomplete="current-password"></label><button class="btn b-sage" style="width:100%;margin-top:12px">כניסה</button></form>`;
-  $('lf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const {error}=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value});if(error)return loginView('האימייל או הסיסמה שגויים.');start()});
+  $('app').innerHTML=`<form class="card" id="lf" style="max-width:420px;margin:0 auto"><h2>כניסת מנהל</h2>${msg?`<p style="color:var(--bad)">${esc(msg)}</p>`:''}<label class="field">שם משתמש או אימייל<input class="in" name="email" dir="ltr" autocomplete="username" autocapitalize="none"></label><label class="field">סיסמה<input class="in" name="pw" type="password" dir="ltr" autocomplete="current-password"></label><button class="btn b-sage" style="width:100%;margin-top:12px">כניסה</button></form>`;
+  $('lf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;let em=f.email.value.trim();if(!em.includes('@')){const {data}=await sb.rpc('admin_login_email',{p_username:em});if(!data)return loginView('שם המשתמש או הסיסמה שגויים.');em=data}const {error}=await sb.auth.signInWithPassword({email:em,password:f.pw.value});if(error)return loginView('שם המשתמש או הסיסמה שגויים.');start()});
 }
 async function pushSave(endpoint,p256dh,auth){const {error}=await sb.rpc('apt_admin_push',{p_endpoint:endpoint,p_p256dh:p256dh,p_auth:auth});if(error)throw error}
 
@@ -77,16 +77,19 @@ async function load(){
   const r=await Promise.all([
     sb.rpc('apt_admin_bookings'),
     sb.from('rentals').select('slug,name_he,name_hu,provider_id,owner_name').eq('kind','apartment').order('sort'),
-    sb.from('providers').select('id,name'),
+    sb.from('providers').select('id,name,phone'),
     sb.from('apt_messages').select('*').gte('created_at',since).order('created_at'),
     sb.from('apt_issues').select('*').gte('created_at',since).order('created_at'),
     sb.from('apt_blocked').select('*').order('created_at',{ascending:false}).limit(100),
     sb.from('apt_host_access').select('*').order('created_at'),
     sb.from('apt_push_subs').select('role,provider_id,booking_id,created_at'),
-    sb.from('apt_info').select('*')]);
+    sb.from('apt_info').select('*'),
+    sb.from('apt_doors').select('*'),
+    sb.from('apt_host_pins').select('provider_id,updated_at')]);
   const err=r.find(x=>x.error);if(err){toast('שגיאה בטעינה',true);console.error(err.error);return}
-  const [b,rt,pv,m,i,bl,ac,ps,inf]=r.map(x=>x.data||[]);
-  D={bookings:b,rentals:rt,providers:pv.filter(p=>rt.some(x=>x.provider_id===p.id)),messages:m,issues:i,blocked:bl,access:ac,subs:ps,info:inf};
+  const [b,rt,pv,m,i,bl,ac,ps,inf,dr,pn]=r.map(x=>x.data||[]);
+  const miss=rt.filter(x=>!dr.some(d=>d.rental_slug===x.slug));if(miss.length){await sb.from('apt_doors').insert(miss.map(x=>({rental_slug:x.slug})));return load()}
+  D={bookings:b,rentals:rt,providers:pv.filter(p=>rt.some(x=>x.provider_id===p.id)),messages:m,issues:i,blocked:bl,access:ac,subs:ps,info:inf,doors:dr,pins:pn};
   render();
 }
 const rental=slug=>D.rentals.find(r=>r.slug===slug)||{};
@@ -99,11 +102,11 @@ const openIss=f=>D.issues.filter(i=>i.status==='open'&&(!f||f(i)));
 function render(){
   $('nav').hidden=false;
   const ug=unreadAdmin(m=>m.channel==='guest_admin'),uh=unreadAdmin(m=>m.channel==='host_admin'),oi=openIss().length;
-  $('nav').innerHTML=[['chats','💬 שיחות',ug],['issues','🔧 תקלות',oi],['hosts','🏠 בעלי בתים',uh],['blocked','🚫 חסימות',0],['entry','🔑 הוראות כניסה',0]].map(([k,l,n])=>`<button data-v="${k}" ${view===k?'aria-current="page"':''}>${l}${n?` <span class="cnt">${n}</span>`:''}</button>`).join('');
+  $('nav').innerHTML=[['chats','💬 שיחות',ug],['issues','🔧 תקלות',oi],['hosts','🏠 בעלי בתים',uh],['blocked','🚫 חסימות',0],['entry','🔑 ברקוד וכניסה',0]].map(([k,l,n])=>`<button data-v="${k}" ${view===k?'aria-current="page"':''}>${l}${n?` <span class="cnt">${n}</span>`:''}</button>`).join('');
   $('nav').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();scrollTo({top:0})});
   const now=D.bookings.filter(b=>b.check_in<=today()&&b.check_out>=today()).length;
   $('sub').textContent=`${now} אורחים בדירות עכשיו · ${oi} תקלות פתוחות`;
-  $('h1').textContent={chats:'דירות – צ׳אטים',issues:'תקלות',hosts:'בעלי בתים',blocked:'ניסיונות לשתף פרטי קשר',entry:'הוראות כניסה'}[view];
+  $('h1').textContent={chats:'דירות – צ׳אטים',issues:'תקלות',hosts:'בעלי בתים',blocked:'ניסיונות לשתף פרטי קשר',entry:'ברקוד והוראות כניסה'}[view];
   const pushBanner=OC.pushOK()&&Notification.permission!=='granted'?`<div class="banner"><span style="flex:1">🔔 הפעל התראות לדירות: חירום, תקלה בלי מענה, ניסיון לשתף פרטים.</span><button class="btn b-sage b-sm" id="pushBtn">הפעלה</button></div>`:'';
   const el=$('app');({chats:vChats,issues:vIssues,hosts:vHosts,blocked:vBlocked,entry:vEntry})[view](el);
   if(pushBanner){el.insertAdjacentHTML('afterbegin',pushBanner);$('pushBtn').onclick=async()=>{const r=await OC.enablePush(pushSave).catch(()=>'err');if(r==='granted'){toast('ההתראות פעילות ✓');render()}else toast('לא הצלחתי להפעיל התראות',true)}}
@@ -185,7 +188,12 @@ function vHosts(el){
   const items=D.messages.filter(m=>m.provider_id===p.id&&m.channel==='host_admin').map(m=>({...m,hostName:p.name})).concat(pending.filter(x=>x.channel==='host_admin'&&x.provider_id===p.id));items.sort((a,b)=>a.created_at<b.created_at?-1:1);
   el.innerHTML=`<div class="chatgrid"><div class="card chatlist">${list}</div><div>
     <div class="card"><h2>${esc(p.name)}</h2><div class="meta2">${D.rentals.filter(r=>r.provider_id===p.id).map(r=>esc(r.name_he)).join(' · ')}</div>
-      <h3>קישור לאפליקציה של בעל הבית</h3>
+      <h3>כניסה עם טלפון וקוד</h3>
+      <div class="ln"><span>טלפון: <span class="num">${esc(p.phone||'—')}</span></span><span class="meta2">${D.pins.some(x=>x.provider_id===p.id)?'יש קוד ✓':'אין קוד עדיין'}</span></div>
+      ${p.phone?'':'<p class="small" style="color:var(--bad);margin:4px 0">חסר מספר טלפון בכרטיס של בעל הבית – בלי זה הוא לא יוכל להיכנס עם טלפון.</p>'}
+      <div class="chips"><button class="chip" id="setPin">🔢 ${D.pins.some(x=>x.provider_id===p.id)?'קוד חדש':'קביעת קוד'}</button></div>
+      <p class="small muted" style="margin:6px 0 0">הוא נכנס ב־${esc(SITE)}host.html עם הטלפון והקוד. קוד חדש מנתק את הכניסות הישנות שלו.</p>
+      <h3>או קישור אישי (בלי קוד)</h3>
       ${acc.length?acc.map(a=>`<div class="linkbox">${esc(SITE+'host.html?p='+p.id+'&k='+a.token)}</div><div class="chips" style="margin-top:0"><button class="chip" data-copy="${esc(SITE+'host.html?p='+p.id+'&k='+a.token)}">📋 העתקה</button><span class="meta2" style="align-self:center">${a.label==='rep'?'נציג':'בעלים'}</span><button class="chip" data-rev="${a.token}">ביטול הקישור</button></div>`).join(''):'<p class="small muted">עוד אין קישור.</p>'}
       <div class="chips"><button class="chip" data-new="owner">➕ קישור לבעלים</button><button class="chip" data-new="rep">➕ קישור לנציג</button></div></div>
     <div class="card"><h2>צ׳אט פרטי עם ${esc(p.name)}</h2><p class="small muted" style="margin:0 0 6px">האורחים לא רואים. מגיע אליו בהונגרית עם התראה.</p>
@@ -196,6 +204,7 @@ function vHosts(el){
   el.querySelectorAll('[data-copy]').forEach(x=>x.onclick=async()=>{try{await navigator.clipboard.writeText(x.dataset.copy);toast('הקישור הועתק')}catch(e){}});
   el.querySelectorAll('[data-new]').forEach(x=>x.onclick=async()=>{const {error}=await sb.from('apt_host_access').insert({provider_id:p.id,label:x.dataset.new});if(error)return toast('לא נוצר',true);toast('נוצר קישור חדש');load()});
   el.querySelectorAll('[data-rev]').forEach(x=>x.onclick=()=>modal('לבטל את הקישור?',`<p>מי שמשתמש בקישור הזה לא יוכל להיכנס יותר.</p><div class="two"><button class="btn b-ghost" data-close>ביטול</button><button class="btn b-red" id="ok">לבטל את הקישור</button></div>`,ov=>{ov.querySelector('#ok').onclick=async()=>{await sb.from('apt_host_access').update({revoked:true}).eq('token',x.dataset.rev);closeModal();load()}}));
+  $('setPin').onclick=()=>{const pin=String(Math.floor(1000+Math.random()*9000));modal('קוד כניסה ל'+p.name,`<p>הקוד החדש:</p><p style="font-size:34px;font-weight:700;letter-spacing:6px;text-align:center;direction:ltr;margin:6px 0">${pin}</p><p class="small muted">תמסור לו את הקוד ואת הכתובת ${esc(SITE)}host.html. אחרי השמירה הקוד לא יוצג שוב.</p><div class="two"><button class="btn b-ghost" data-close>ביטול</button><button class="btn b-sage" id="ok">שמירה</button></div>`,ov=>{ov.querySelector('#ok').onclick=async()=>{const {error}=await sb.rpc('apt_admin_set_pin',{p_provider:p.id,p_pin:pin});if(error)return toast('לא נשמר',true);closeModal();toast('הקוד נשמר ✓');load()}})};
   $('cf').addEventListener('submit',e=>{e.preventDefault();const i=e.target.msg,txt=i.value.trim();if(!txt)return;i.value='';adminSend('host_admin',null,p.id,txt,['hu'])});
   markSeen(m=>m.provider_id===p.id&&m.channel==='host_admin');
 }
@@ -204,8 +213,11 @@ function vBlocked(el){
 }
 function vEntry(el){
   el.innerHTML=D.rentals.map(r=>{const i=D.info.find(x=>x.rental_slug===r.slug)||{};return `<form class="card" data-slug="${r.slug}"><h2>${esc(r.name_he)}</h2><p class="small muted" style="margin:0">האורח רואה את זה בשפה שלו (תרגום אוטומטי), עם המקור. הכתובת המדויקת נלקחת מהכרטיס של הדירה.</p>
+    ${(()=>{const d=D.doors.find(x=>x.rental_slug===r.slug);if(!d)return'';const u=SITE+'apt.html?d='+d.code;return `<h3>ברקוד הדירה</h3><div class="linkbox">${esc(u)}</div><div class="chips" style="margin-top:0"><button type="button" class="chip" data-copy="${esc(u)}">📋 העתקה</button><button type="button" class="chip" data-newdoor="${r.slug}">קוד חדש</button></div><p class="small muted" style="margin:4px 0 0">האורח סורק, כותב מספר הזמנה או טלפון, ונכנס רק להזמנה שלו (מיומיים לפני ההגעה עד 3 ימים אחרי העזיבה).</p>`})()}
     <label class="field">הוראות כניסה (בעברית או בהונגרית)<textarea class="in" name="entry" rows="5" dir="auto">${esc(i.entry||'')}</textarea></label>
     <div class="two" style="margin-top:8px"><select class="in" name="lang"><option value="he" ${i.entry_lang!=='hu'?'selected':''}>כתבתי בעברית</option><option value="hu" ${i.entry_lang==='hu'?'selected':''}>כתבתי בהונגרית</option></select><button class="btn b-sage">שמירה ותרגום</button></div>${i.updated_at?`<p class="small muted">עודכן ${esc(ago(i.updated_at))}</p>`:''}</form>`}).join('');
+  el.querySelectorAll('[data-copy]').forEach(x=>x.onclick=async()=>{try{await navigator.clipboard.writeText(x.dataset.copy);toast('הקישור הועתק')}catch(e){}});
+  el.querySelectorAll('[data-newdoor]').forEach(x=>x.onclick=()=>modal('ליצור קוד חדש לדירה?',`<p>הברקוד הישן יפסיק לעבוד, וצריך להדפיס ולתלות ברקוד חדש.</p><div class="two"><button class="btn b-ghost" data-close>ביטול</button><button class="btn b-red" id="ok">קוד חדש</button></div>`,ov=>{ov.querySelector('#ok').onclick=async()=>{const code=[...crypto.getRandomValues(new Uint8Array(6))].map(b=>b.toString(16).padStart(2,'0')).join('');const {error}=await sb.from('apt_doors').update({code,updated_at:new Date().toISOString()}).eq('rental_slug',x.dataset.newdoor);closeModal();if(error)return toast('לא נשמר',true);toast('נוצר קוד חדש');load()}}));
   el.querySelectorAll('form[data-slug]').forEach(f=>f.addEventListener('submit',async e=>{e.preventDefault();const btn=f.querySelector('button');btn.disabled=true;const txt=f.entry.value.trim(),lg=f.lang.value;
     const tr=txt?await translateAll(txt,lg,['he','en','es','hu'].filter(x=>x!==lg)):{};
     const {error}=await sb.from('apt_info').upsert({rental_slug:f.dataset.slug,entry:txt||null,entry_lang:lg,entry_tr:tr,updated_at:new Date().toISOString()});

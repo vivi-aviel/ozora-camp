@@ -109,7 +109,19 @@ async function load(){
 const unread=bid=>(D.messages||[]).filter(m=>(bid?m.booking_id===bid&&m.channel==='main':m.channel==='host_admin')&&m.sender!=='host'&&!m.read).length;
 const openIss=bid=>(D.issues||[]).filter(i=>i.status==='open'&&(!bid||i.booking_id===bid));
 function render(){
-  if(bad){$('nav').hidden=true;$('app').innerHTML='<div class="card"><p style="margin:0">A link nem érvényes. Kérd el Avieltől az új linket.</p></div>';return}
+  if(bad){$('nav').hidden=true;$('h1').textContent='Belépés';$('sub').textContent='';
+    $('app').innerHTML=`<form class="card" id="lf" style="max-width:420px;width:100%;margin:0 auto"><h2>Belépés</h2><p class="small muted" style="margin:0">Add meg a telefonszámodat és a PIN-kódot, amit Avieltől kaptál.</p>
+      <label class="field">Telefonszám<input class="in" name="ph" type="tel" dir="ltr" autocomplete="tel" placeholder="+36 30 123 4567" required></label>
+      <label class="field">PIN-kód<input class="in" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" dir="ltr" autocomplete="current-password" required></label>
+      <button class="btn b-sage" style="width:100%;margin-top:12px">Belépés</button></form>`;
+    $('lf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,btn=f.querySelector('button');btn.disabled=true;
+      try{const r=await rpc('apt_host_login',{p_phone:f.ph.value,p_pin:f.pin.value});
+        if(!r||r.error){btn.disabled=false;toast(r&&r.error==='too many'?'Túl sok próbálkozás. Próbáld újra 15 perc múlva.':'Hibás telefonszám vagy PIN-kód.',true);return}
+        pid=r.p;key=r.k;try{localStorage.setItem(K_P,pid);localStorage.setItem(K_K,key)}catch(x){}
+        try{history.replaceState(null,'','host.html?p='+encodeURIComponent(pid)+'&k='+encodeURIComponent(key))}catch(x){}
+        bad=false;await load()}
+      catch(x){btn.disabled=false;toast(isOffline(x)?'Nincs internet.':'Hiba történt, próbáld újra.',true)}});
+    return}
   if(!D){$('app').innerHTML='<div class="sk" style="height:90px"></div><div class="sk" style="height:220px"></div>';return}
   $('brand').textContent='Ozora Camp · '+(D.host&&D.host.name||'');
   const oi=openIss().length,ua=unread(null),ug=(D.stays||[]).reduce((n,s)=>n+unread(s.id),0);
