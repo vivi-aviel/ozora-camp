@@ -27,7 +27,7 @@ html,body{overflow-x:hidden;overflow-x:clip}.brand{min-width:0;overflow:hidden;t
 </head>
 <body class="adm">
 <div class="hero"><img src="../assets/img/lake-sm.jpg" alt="">
-  <div class="top"><div class="row1"><a class="lo" href="./" style="text-decoration:none">→ ניהול</a><span class="brand" style="text-align:center">Ozora Camp · דירות</span><button class="lo" id="logout" hidden>יציאה</button></div><nav class="cats" id="nav" hidden></nav></div>
+  <div class="top"><div class="row1"><a class="lo" href="rooms.html" style="text-decoration:none">→ חדרים</a><span class="brand" style="text-align:center">Ozora Camp · דירות</span><button class="lo" id="logout" hidden>יציאה</button></div><nav class="cats" id="nav" hidden></nav></div>
   <div class="htxt"><h1 id="h1">דירות – צ׳אטים</h1><p id="sub"></p></div>
 </div>
 <main id="app"></main>
@@ -104,8 +104,9 @@ const openIss=f=>D.issues.filter(i=>i.status==='open'&&(!f||f(i)));
 function render(){
   $('nav').hidden=false;
   const ug=unreadAdmin(m=>m.channel==='guest_admin'),uh=unreadAdmin(m=>m.channel==='host_admin'),oi=openIss().length;
-  $('nav').innerHTML=[['chats','💬 שיחות',ug],['issues','🔧 תקלות',oi],['hosts','🏠 בעלי בתים',uh],['blocked','🚫 חסימות',0],['entry','🔑 ברקוד וכניסה',0]].map(([k,l,n])=>`<button data-v="${k}" ${view===k?'aria-current="page"':''}>${l}${n?` <span class="cnt">${n}</span>`:''}</button>`).join('');
+  $('nav').innerHTML=`<button data-go="rooms">🛏 חדרים</button>`+[['chats','💬 שיחות',ug],['issues','🔧 תקלות',oi],['hosts','🏠 בעלי בתים',uh],['blocked','🚫 חסימות',0],['entry','🔑 ברקוד וכניסה',0]].map(([k,l,n])=>`<button data-v="${k}" ${view===k?'aria-current="page"':''}>${l}${n?` <span class="cnt">${n}</span>`:''}</button>`).join('');
   $('nav').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();scrollTo({top:0})});
+  $('nav').querySelector('[data-go]').onclick=()=>{location.href='rooms.html'};
   const now=D.bookings.filter(b=>b.check_in<=today()&&b.check_out>=today()).length;
   $('sub').textContent=`${now} אורחים בדירות עכשיו · ${oi} תקלות פתוחות`;
   $('h1').textContent={chats:'דירות – צ׳אטים',issues:'תקלות',hosts:'בעלי בתים',blocked:'ניסיונות לשתף פרטי קשר',entry:'ברקוד והוראות כניסה'}[view];

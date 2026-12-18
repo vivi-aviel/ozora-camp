@@ -178,16 +178,28 @@
   /* ---------- render ---------- */
   function navItems() {
     const n = [['orders', t('tOrders')], ['pre', t('tPre')], ['chat', t('tChat')], ['camp', LG === 'he' ? 'צ׳אט המתחם' : 'Közös chat'], ['rooms', t('tRooms')], ['menu', t('tMenu')]];
-    if (ADMIN) { n.unshift(['home', 'המתחם עכשיו']); n.push(['settings', t('tSettings')], ['qr', t('tQR')]); }
+    if (ADMIN) { n.unshift(['home', 'המתחם עכשיו']); n.push(['apts', '🏠 דירות'], ['settings', t('tSettings')], ['qr', t('tQR')]); }
     return n;
   }
+  // apartments (separate app, same admin): count what needs Aviel, shown on the "דירות" tab
+  let aptCount = 0;
+  async function aptBadge() {
+    if (!ADMIN) return;
+    try {
+      const [i, m] = await Promise.all([
+        sb.from('apt_issues').select('id', { count: 'exact', head: true }).eq('status', 'open'),
+        sb.from('apt_messages').select('id', { count: 'exact', head: true }).in('channel', ['guest_admin', 'host_admin']).neq('sender', 'admin').is('seen_admin_at', null)]);
+      const n = (i.count || 0) + (m.count || 0); if (n !== aptCount) { aptCount = n; if (D) render(); }
+    } catch (e) { }
+  }
+  if (ADMIN) { setTimeout(aptBadge, 1500); setInterval(aptBadge, 60000); }
   function render() {
     const nav = $('nav'); nav.hidden = false;
     const preCount = D.orders.filter(o => o.scheduled_for && ['sent', 'in_progress'].includes(o.status)).length;
     setBadge(D.orders.filter(o => o.status === 'sent' && !o.seen_at).length + D.messages.filter(m => m.sender === 'guest' && 'read_at' in m && !m.read_at).length);
     const newMsgs = D.messages.filter(m => m.sender === 'guest' && Date.now() - new Date(m.created_at) < 15 * 60e3).length;
-    nav.innerHTML = navItems().map(([k, l]) => `<button data-v="${k}" ${view === k ? 'aria-current="page"' : ''}>${esc(l)}${k === 'pre' && preCount ? ` <span class="cnt">${preCount}</span>` : ''}${k === 'chat' && newMsgs ? ` <span class="cnt">${newMsgs}</span>` : ''}</button>`).join('');
-    nav.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; render(); scrollTo({ top: 0 }); const a = $('app'); a.classList.remove('enter'); void a.offsetWidth; a.classList.add('enter'); clearTimeout(render._t); render._t = setTimeout(() => a.classList.remove('enter'), 260); });
+    nav.innerHTML = navItems().map(([k, l]) => `<button data-v="${k}" ${view === k ? 'aria-current="page"' : ''}>${esc(l)}${k === 'pre' && preCount ? ` <span class="cnt">${preCount}</span>` : ''}${k === 'chat' && newMsgs ? ` <span class="cnt">${newMsgs}</span>` : ''}${k === 'apts' && aptCount ? ` <span class="cnt">${aptCount}</span>` : ''}</button>`).join('');
+    nav.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { if (b.dataset.v === 'apts') { location.href = 'apts.html'; return; } view = b.dataset.v; render(); scrollTo({ top: 0 }); const a = $('app'); a.classList.remove('enter'); void a.offsetWidth; a.classList.add('enter'); clearTimeout(render._t); render._t = setTimeout(() => a.classList.remove('enter'), 260); });
     $('sub').textContent = D.stays.filter(x => x.unit_id !== 'av').length + ' / ' + UNITS.length + ' · ' + new Date().toLocaleDateString(LG === 'he' ? 'he-IL' : 'hu-HU', { weekday: 'long', day: 'numeric', month: 'long' });
     let top = '';
     if (!soundOk && !(('Notification' in window) && Notification.permission === 'granted')) top += `<button class="banner" id="soundBtn" style="width:100%;border:0;text-align:start">${esc(t('soundOn'))}</button>`;
