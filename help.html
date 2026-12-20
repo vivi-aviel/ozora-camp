@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4E6B5C">
+<title>Ozora Camp – App guide</title>
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#22302B;--muted:#6E7B74;--line:#DDE3DC;--sand:#F6F7F3;--sage:#4E6B5C;--sage-bg:#E9EEE8;--bad:#B42318;--bad-bg:#FDECEA;--amber:#8A5D0B;--amber-bg:#FBF1DC;--ok:#2F6B47;--ok-bg:#E3F0E6;--r:18px;color-scheme:light}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden;overflow-x:clip}
+body{margin:0;background:var(--sand);color:var(--ink);font-family:Heebo,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:300;font-size:16px;line-height:1.55;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+b,strong{font-weight:500}
+.hero{position:relative;height:250px;color:#fff;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,30,26,.25),rgba(20,30,26,.7))}
+.hero .in{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 18px 18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-weight:500;letter-spacing:.14em;font-size:14px}
+.langs{display:flex;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:3px}
+.langs button{border:0;background:none;color:#fff;font:inherit;font-size:13px;font-weight:500;border-radius:99px;padding:4px 11px}
+.langs button.on{background:#fff;color:var(--ink)}
+h1{margin:0;font-size:28px;font-weight:700;line-height:1.2}
+.hero p{margin:6px 0 0;opacity:.92}
+main{max-width:640px;margin:0 auto;padding:16px 14px}
+.card{background:#fff;border-radius:var(--r);box-shadow:0 10px 30px rgba(34,48,43,.08);padding:16px;margin-bottom:14px}
+h2{margin:0 0 4px;font-size:20px;font-weight:700}
+.kick{font-size:12.5px;font-weight:500;color:var(--sage);letter-spacing:.06em;margin-bottom:2px}
+.lead{color:var(--muted);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f{background:var(--sand);border-radius:14px;padding:12px}
+.f .ic{font-size:24px;line-height:1}
+.f b{display:block;margin-top:6px}
+.f span{display:block;font-size:13.5px;color:var(--muted);line-height:1.45;margin-top:2px}
+ol.st{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.st li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+ol.st li:first-child{border-top:0}
+ol.st li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--sage);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+ol.st b{display:block}
+ol.st span{color:var(--muted);font-size:14.5px}
+.tabs{display:flex;gap:6px;background:var(--sage-bg);border-radius:14px;padding:4px;margin:4px 0 10px}
+.tabs button{flex:1;border:0;background:none;font:inherit;font-weight:500;border-radius:11px;padding:9px 6px;color:var(--ink)}
+.tabs button.on{background:#fff;box-shadow:0 2px 8px rgba(34,48,43,.1)}
+.tip{background:var(--amber-bg);color:var(--amber);border-radius:14px;padding:11px 13px;font-size:14.5px;margin-top:10px}
+.ok{background:var(--ok-bg);color:var(--ok);border-radius:14px;padding:11px 13px;font-size:14.5px;margin-top:10px}
+.no{background:var(--bad-bg);color:var(--bad);border-radius:14px;padding:11px 13px;font-size:14.5px;margin-top:10px}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header class="hero"><img src="assets/img/lake-sm.jpg" alt="">
+  <div class="in">
+    <div class="top"><div class="brand">OZORA CAMP</div><div class="langs" id="langs"></div></div>
+    <div><h1 id="h1"></h1><p id="hp"></p></div>
+  </div>
+</header>
+<main id="m"></main>
+<script>
+const T={
+he:{dir:'rtl',h1:'המדריך לאפליקציה 📲',hp:'כל מה שצריך לדעת – בדקה אחת.',
+ k1:'1 · מה יש באפליקציה',h_what:'הכל במקום אחד 🙂',lead_what:'כותבים בעברית – {h} קורא בהונגרית, ואתם מקבלים את התשובה בעברית.',
+ f:[['💬','צ׳אט עם {h}','שאלות, הגעה, חניה – תרגום אוטומטי.'],['🔧','דיווח על תקלה','{h} מקבל התראה מיד.'],['🚨','כפתור חירום','לוחצים ומחזיקים 2 שניות.'],['🛎','בקשות','מגבות, נייר טואלט, שמיכה, כרית.','apt'],['🔑','כניסה וכתובת','הוראות כניסה וניווט בלחיצה.','apt'],['📍','איסוף והחזרה','מקום, תאריכים וניווט.','mh'],['✉️','Ozora Camp','צ׳אט פרטי איתנו – אביאל, המארגן.'],['🧳','סיום','לחיצה אחת כשעוזבים.','apt'],['🚐','החזרה','לחיצה אחת כשמחזירים.','mh']],
+ k2:'2 · כניסה',h_open:'איך נכנסים בפעם הראשונה',
+ open:[['📧 פותחים את מייל האישור','לוחצים על הכפתור של האפליקציה – או סורקים את הברקוד עם המצלמה 📷.'],['✅ זהו, אתם בפנים','האפליקציה מכירה את ההזמנה שלכם. אין צורך בסיסמה.']],
+ k3:'3 · התקנה',h_inst:'שמרו את האפליקציה במסך הבית',lead_inst:'כך תקבלו התראות ותפתחו אותה בלחיצה אחת. לוקח דקה.',tI:'🍎 אייפון',tA:'🤖 אנדרואיד',
+ ios:[['🧭 פותחים בספארי','לא בתוך אפליקציית המייל ולא בכרום – רק ספארי.'],['⬆️ לוחצים על כפתור השיתוף','הריבוע עם החץ למעלה, למטה באמצע (באייפון חדש: קודם ⋯ ואז „שיתוף“).'],['➕ „הוספה למסך הבית“','גוללים קצת למטה ברשימה אם לא רואים.'],['✅ „הוספה“ למעלה מימין','נוצר אייקון חדש: Ozora Camp.'],['🏠 מעכשיו פותחים רק מהאייקון','משם האפליקציה עובדת כמו שצריך, עם התראות.']],
+ and:[['🌐 פותחים בכרום','לוחצים על הכפתור במייל.'],['⋮ שלוש הנקודות','למעלה בפינה.'],['📲 „התקנת אפליקציה“','או „הוספה למסך הבית“ → „התקנה“.'],['🏠 פותחים מהאייקון','Ozora Camp במסך הבית.']],
+ k4:'4 · התראות',h_push:'הכי חשוב – להפעיל התראות 🔔',
+ push:[['🔔 בתוך האפליקציה לוחצים „הפעילו התראות“','ואז „אישור“ / Allow.'],['🔊 בודקים שהצליל פועל','ושמצב „נא לא להפריע“ כבוי.']],
+ push_tip:'💡 באייפון ההתראות עובדות רק כשפותחים מהאייקון במסך הבית.',
+ k5:'5 · חשוב לדעת',h_rules:'בטוח ופשוט',
+ r_ok:'✅ כל השיחה עם {h} עוברת דרך האפליקציה – עם תרגום, ו־Ozora Camp תמיד זמינים לעזור.',
+ r_no:'🔒 אי אפשר לשלוח בצ׳אט טלפון, מייל, קישורים או רשתות חברתיות. התשלום רק מול Ozora Camp.',
+ r_em:'🚑 בסכנת חיים: קודם מתקשרים ל־112.',
+ foot:'Ozora Camp · נסיעה טובה! 🙏',host_apt:'בעל הבית',host_mh:'בעל הקרוואן'},
+en:{dir:'ltr',h1:'Your app guide 📲',hp:'Everything you need to know – in one minute.',
+ k1:'1 · What’s in the app',h_what:'Everything in one place 🙂',lead_what:'Write in English – {h} reads it in Hungarian, and you get the reply in English.',
+ f:[['💬','Chat with {h}','Questions, arrival, parking – auto-translated.'],['🔧','Report a problem','{h} is alerted right away.'],['🚨','Emergency button','Press and hold for 2 seconds.'],['🛎','Requests','Towels, toilet paper, blanket, pillow.','apt'],['🔑','Entry & address','Entry instructions and one-tap navigation.','apt'],['📍','Pick-up & return','Place, dates and navigation.','mh'],['✉️','Ozora Camp','Private chat with us – Aviel, the organiser.'],['🧳','Check-out','One tap when you leave.','apt'],['🚐','Return','One tap when you bring it back.','mh']],
+ k2:'2 · Getting in',h_open:'Opening it the first time',
+ open:[['📧 Open your confirmation email','Tap the app button – or scan the QR code with your camera 📷.'],['✅ That’s it, you’re in','The app knows your booking. No password needed.']],
+ k3:'3 · Install',h_inst:'Add the app to your home screen',lead_inst:'So you get alerts and open it with one tap. Takes a minute.',tI:'🍎 iPhone',tA:'🤖 Android',
+ ios:[['🧭 Open it in Safari','Not inside the mail app and not in Chrome – Safari only.'],['⬆️ Tap the Share button','The square with the arrow up, bottom centre (newer iPhones: first ⋯, then “Share”).'],['➕ “Add to Home Screen”','Scroll down the list if you don’t see it.'],['✅ “Add” at the top right','A new icon appears: Ozora Camp.'],['🏠 From now on, open it from the icon','That’s where the app works properly, with alerts.']],
+ and:[['🌐 Open it in Chrome','Tap the button in the email.'],['⋮ The three dots','In the top corner.'],['📲 “Install app”','Or “Add to Home screen” → “Install”.'],['🏠 Open it from the icon','Ozora Camp on your home screen.']],
+ k4:'4 · Alerts',h_push:'Most important – turn on alerts 🔔',
+ push:[['🔔 In the app, tap “Turn on notifications”','Then “Allow”.'],['🔊 Check that sound is on','And that “Do Not Disturb” is off.']],
+ push_tip:'💡 On iPhone, alerts only work when you open the app from the home-screen icon.',
+ k5:'5 · Good to know',h_rules:'Safe and simple',
+ r_ok:'✅ All chat with {h} goes through the app – translated, and Ozora Camp is always there to help.',
+ r_no:'🔒 Phone numbers, emails, links and social media can’t be sent in the chat. Payment is only with Ozora Camp.',
+ r_em:'🚑 If a life is in danger: call 112 first.',
+ foot:'Ozora Camp · Have a great trip! 🙏',host_apt:'the host',host_mh:'the motorhome owner'},
+es:{dir:'ltr',h1:'Guía de la app 📲',hp:'Todo lo que necesitas saber – en un minuto.',
+ k1:'1 · Qué hay en la app',h_what:'Todo en un solo lugar 🙂',lead_what:'Escribe en español – {h} lo lee en húngaro, y recibes la respuesta en español.',
+ f:[['💬','Chat con {h}','Preguntas, llegada, aparcamiento – traducción automática.'],['🔧','Avisar de un problema','{h} recibe un aviso al instante.'],['🚨','Botón de emergencia','Mantén pulsado 2 segundos.'],['🛎','Peticiones','Toallas, papel higiénico, manta, almohada.','apt'],['🔑','Entrada y dirección','Instrucciones de entrada y navegación con un toque.','apt'],['📍','Recogida y devolución','Lugar, fechas y navegación.','mh'],['✉️','Ozora Camp','Chat privado con nosotros – Aviel, el organizador.'],['🧳','Salida','Un toque cuando te vas.','apt'],['🚐','Devolución','Un toque cuando la devuelves.','mh']],
+ k2:'2 · Entrar',h_open:'La primera vez',
+ open:[['📧 Abre el email de confirmación','Pulsa el botón de la app – o escanea el código QR con la cámara 📷.'],['✅ Listo, ya estás dentro','La app reconoce tu reserva. Sin contraseña.']],
+ k3:'3 · Instalar',h_inst:'Añade la app a tu pantalla de inicio',lead_inst:'Así recibes avisos y la abres con un toque. Tarda un minuto.',tI:'🍎 iPhone',tA:'🤖 Android',
+ ios:[['🧭 Ábrela en Safari','No dentro de la app de correo ni en Chrome – solo Safari.'],['⬆️ Pulsa Compartir','El cuadrado con la flecha hacia arriba, abajo en el centro (iPhone nuevo: primero ⋯ y luego “Compartir”).'],['➕ “Añadir a pantalla de inicio”','Baja un poco en la lista si no lo ves.'],['✅ “Añadir” arriba a la derecha','Aparece un icono nuevo: Ozora Camp.'],['🏠 Desde ahora, ábrela desde el icono','Así la app funciona bien, con avisos.']],
+ and:[['🌐 Ábrela en Chrome','Pulsa el botón del email.'],['⋮ Los tres puntos','En la esquina de arriba.'],['📲 “Instalar aplicación”','O “Añadir a pantalla de inicio” → “Instalar”.'],['🏠 Ábrela desde el icono','Ozora Camp en tu pantalla de inicio.']],
+ k4:'4 · Avisos',h_push:'Lo más importante – activa los avisos 🔔',
+ push:[['🔔 En la app, pulsa “Activar avisos”','Y luego “Permitir”.'],['🔊 Comprueba que el sonido está activado','Y que “No molestar” está desactivado.']],
+ push_tip:'💡 En iPhone, los avisos solo funcionan si abres la app desde el icono.',
+ k5:'5 · Bueno saber',h_rules:'Seguro y sencillo',
+ r_ok:'✅ Todo el chat con {h} pasa por la app – traducido, y Ozora Camp siempre está para ayudar.',
+ r_no:'🔒 En el chat no se pueden enviar teléfonos, emails, enlaces ni redes sociales. El pago es solo con Ozora Camp.',
+ r_em:'🚑 Si hay una vida en peligro: llama primero al 112.',
+ foot:'Ozora Camp · ¡Buen viaje! 🙏',host_apt:'el anfitrión',host_mh:'el dueño de la autocaravana'}};
+const qs=new URLSearchParams(location.search);
+const KIND=qs.get('k')==='mh'?'mh':'apt';
+let L=qs.get('l');if(!T[L]){const n=(navigator.language||'').slice(0,2);L=T[n]?n:'en'}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tab=/android/i.test(navigator.userAgent)?'and':'ios';
+function render(){
+  const t=T[L],h=KIND==='mh'?t.host_mh:t.host_apt,x=s=>esc(s).replace(/\{h\}/g,esc(h));
+  document.documentElement.lang=L;document.documentElement.dir=t.dir;
+  document.getElementById('langs').innerHTML=['he','en','es'].map(k=>`<button class="${k===L?'on':''}" data-l="${k}">${k==='he'?'עב':k.toUpperCase()}</button>`).join('');
+  document.getElementById('h1').textContent=t.h1;document.getElementById('hp').textContent=t.hp;
+  const steps=a=>`<ol class="st">${a.map(s=>`<li><div><b>${x(s[0])}</b><span>${x(s[1])}</span></div></li>`).join('')}</ol>`;
+  document.getElementById('m').innerHTML=`
+  <section class="card"><div class="kick">${x(t.k1)}</div><h2>${x(t.h_what)}</h2><p class="lead">${x(t.lead_what)}</p>
+    <div class="grid">${t.f.filter(f=>!f[3]||f[3]===KIND).map(f=>`<div class="f"><div class="ic">${f[0]}</div><b>${x(f[1])}</b><span>${x(f[2])}</span></div>`).join('')}</div></section>
+  <section class="card"><div class="kick">${x(t.k2)}</div><h2>${x(t.h_open)}</h2>${steps(t.open)}</section>
+  <section class="card"><div class="kick">${x(t.k3)}</div><h2>${x(t.h_inst)}</h2><p class="lead">${x(t.lead_inst)}</p>
+    <div class="tabs"><button data-t="ios" class="${tab==='ios'?'on':''}">${x(t.tI)}</button><button data-t="and" class="${tab==='and'?'on':''}">${x(t.tA)}</button></div>
+    ${steps(t[tab])}</section>
+  <section class="card"><div class="kick">${x(t.k4)}</div><h2>${x(t.h_push)}</h2>${steps(t.push)}<div class="tip">${x(t.push_tip)}</div></section>
+  <section class="card"><div class="kick">${x(t.k5)}</div><h2>${x(t.h_rules)}</h2><div class="ok">${x(t.r_ok)}</div><div class="no">${x(t.r_no)}</div><div class="tip">${x(t.r_em)}</div></section>
+  <div class="foot">${x(t.foot)}</div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l){L=b.dataset.l;render()}if(b.dataset.t){tab=b.dataset.t;render()}});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="hu" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4E6B5C">
+<title>Ozora Camp – Partner kézikönyv</title>
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#22302B;--muted:#6E7B74;--line:#DDE3DC;--sand:#F6F7F3;--sage:#4E6B5C;--sage-bg:#E9EEE8;--bad:#B42318;--bad-bg:#FDECEA;--amber:#8A5D0B;--amber-bg:#FBF1DC;--ok:#2F6B47;--ok-bg:#E3F0E6;--r:18px;color-scheme:light}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden;overflow-x:clip}
+body{margin:0;background:var(--sand);color:var(--ink);font-family:Heebo,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:300;font-size:16px;line-height:1.55;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+b,strong{font-weight:500}
+.hero{position:relative;height:250px;color:#fff;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,30,26,.25),rgba(20,30,26,.7))}
+.hero .in{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 18px 18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-weight:500;letter-spacing:.14em;font-size:14px}
+.langs{display:flex;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:3px}
+.langs button{border:0;background:none;color:#fff;font:inherit;font-size:13px;font-weight:500;border-radius:99px;padding:4px 11px}
+.langs button.on{background:#fff;color:var(--ink)}
+h1{margin:0;font-size:28px;font-weight:700;line-height:1.2}
+.hero p{margin:6px 0 0;opacity:.92}
+main{max-width:640px;margin:0 auto;padding:16px 14px}
+.card{background:#fff;border-radius:var(--r);box-shadow:0 10px 30px rgba(34,48,43,.08);padding:16px;margin-bottom:14px}
+h2{margin:0 0 4px;font-size:20px;font-weight:700}
+.kick{font-size:12.5px;font-weight:500;color:var(--sage);letter-spacing:.06em;margin-bottom:2px}
+.lead{color:var(--muted);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f{background:var(--sand);border-radius:14px;padding:12px}
+.f .ic{font-size:24px;line-height:1}
+.f b{display:block;margin-top:6px}
+.f span{display:block;font-size:13.5px;color:var(--muted);line-height:1.45;margin-top:2px}
+ol.st{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.st li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+ol.st li:first-child{border-top:0}
+ol.st li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--sage);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+ol.st b{display:block}
+ol.st span{color:var(--muted);font-size:14.5px}
+.tabs{display:flex;gap:6px;background:var(--sage-bg);border-radius:14px;padding:4px;margin:4px 0 10px}
+.tabs button{flex:1;border:0;background:none;font:inherit;font-weight:500;border-radius:11px;padding:9px 6px;color:var(--ink)}
+.tabs button.on{background:#fff;box-shadow:0 2px 8px rgba(34,48,43,.1)}
+.tip{background:var(--amber-bg);color:var(--amber);border-radius:14px;padding:11px 13px;font-size:14.5px;margin-top:10px}
+.ok{background:var(--ok-bg);color:var(--ok);border-radius:14px;padding:11px 13px;font-size:14.5px;margin-top:10px}
+.no{background:var(--bad-bg);color:var(--bad);border-radius:14px;padding:11px 13px;font-size:14.5px;margin-top:10px}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header class="hero"><img src="assets/img/lake-sm.jpg" alt="">
+  <div class="in">
+    <div class="top"><div class="brand">OZORA CAMP</div></div>
+    <div><h1>Partner kézikönyv 📲</h1><p>Házigazdáknak és lakóautó-tulajdonosoknak.</p></div>
+  </div>
+</header>
+<main>
+<section class="card"><div class="kick">1 · Mit csinál az app?</div><h2>A vendég ír, te válaszolsz 🙂</h2>
+<p class="lead">Nem kell angolul vagy héberül tudnod. Te magyarul írsz, a vendég a saját nyelvén kapja meg – és fordítva.</p>
+<div class="grid">
+<div class="f"><div class="ic">💬</div><b>Vendégek</b><span>Beszélgetés minden vendégeddel. Csak a saját vendégeidet látod.</span></div>
+<div class="f"><div class="ic">🛎</div><b>Kérések</b><span>Törölköző, WC-papír, takaró… „Viszem” → „Kész”.</span></div>
+<div class="f"><div class="ic">🔧</div><b>Hibák</b><span>Nincs víz, áram, defekt, akkumulátor… Ha megoldottad: „Megoldva”.</span></div>
+<div class="f"><div class="ic">✉️</div><b>Aviel</b><span>Privát üzenetek Aviellel. A vendég ezt nem látja.</span></div>
+<div class="f"><div class="ic">🟢</div><b>Elérhető / nem</b><span>A vendég látja, mikor érsz rá.</span></div>
+<div class="f"><div class="ic">📦</div><b>Elfogyott valami</b><span>Aviel azonnal tudja.</span></div>
+</div>
+<div class="ok">✅ Minden értesítés a telefonodon jelenik meg, mint egy SMS. Csak egyszer kell beállítani (5 perc).</div></section>
+
+<section class="card"><div class="kick">2 · Telepítés</div><h2>Tedd ki az appot a kezdőképernyőre</h2>
+<p class="lead">Így kapsz értesítést, és egy koppintással megnyílik.</p>
+<div class="tabs"><button data-t="ios" class="on">🍎 iPhone</button><button data-t="and">🤖 Android</button></div>
+<ol class="st" id="ios">
+<li><div><b>🧭 Nyisd meg a Safarit</b><span>Írd be: vivi-aviel.github.io/ozora-camp/host.html – vagy olvasd be a QR-kódot a kamerával 📷.</span></div></li>
+<li><div><b>⬆️ Koppints a megosztás gombra</b><span>Négyzet felfelé mutató nyíllal, lent középen (újabb iPhone: előbb ⋯, aztán „Megosztás”).</span></div></li>
+<li><div><b>➕ „Főképernyőhöz adás”</b><span>Görgess lejjebb, ha nem látod rögtön.</span></div></li>
+<li><div><b>✅ Jobb fent: „Hozzáadás”</b><span>Megjelenik az új ikon: Ozora Vendégek.</span></div></li>
+<li><div><b>🏠 Mostantól mindig az ikonról nyisd meg</b><span>Ne a Safariból – az ikonról működik az értesítés.</span></div></li>
+</ol>
+<ol class="st hide" id="and">
+<li><div><b>🌐 Nyisd meg a Chrome-ot</b><span>Írd be: vivi-aviel.github.io/ozora-camp/host.html – vagy olvasd be a QR-kódot 📷.</span></div></li>
+<li><div><b>⋮ Koppints a három pöttyre</b><span>Jobb fent.</span></div></li>
+<li><div><b>📲 „Alkalmazás telepítése”</b><span>Vagy „Hozzáadás a kezdőképernyőhöz” → „Telepítés”.</span></div></li>
+<li><div><b>🏠 Mostantól az ikonról nyisd meg</b><span>Az ikon neve: Ozora Vendégek.</span></div></li>
+</ol></section>
+
+<section class="card"><div class="kick">3 · Belépés</div><h2>Telefonszám + PIN-kód 🔑</h2>
+<ol class="st">
+<li><div><b>📱 Írd be a telefonszámodat</b><span>Amit Avielnek megadtál. Mindegy: +36 vagy 06.</span></div></li>
+<li><div><b>🔢 Írd be a 4 jegyű PIN-kódot</b><span>Aviel küldi el neked. Ne add oda senkinek! 🤫</span></div></li>
+<li><div><b>👉 „Belépés”</b><span>Kész! Csak egyszer kell – a telefon megjegyzi.</span></div></li>
+</ol>
+<div class="tip">🔒 Elfelejtetted a PIN-kódot vagy új telefonod van? Szólj Avielnek, ő ad újat.</div></section>
+
+<section class="card"><div class="kick">4 · Értesítések</div><h2>Ez a legfontosabb! 🔔</h2>
+<ol class="st">
+<li><div><b>🔔 Nyisd meg az appot az ikonról</b><span>Fent megjelenik: „Kapcsold be az értesítéseket”.</span></div></li>
+<li><div><b>👉 „Bekapcsolás”, majd „Engedélyezés”</b><span>Mindig: Engedélyezés / Allow.</span></div></li>
+<li><div><b>🔊 Legyen hang</b><span>iPhone: Beállítások → Értesítések → Ozora Vendégek → Hangok: be. Android: Chrome értesítések: be, akkumulátor: korlátozás nélkül.</span></div></li>
+<li><div><b>🌙 „Ne zavarj” kikapcsolva</b><span>Különben a vészhelyzetet sem hallod.</span></div></li>
+</ol></section>
+
+<section class="card"><div class="kick">5 · Vészhelyzet</div><h2>Piros képernyő = azonnal! 🚨</h2>
+<ol class="st">
+<li><div><b>👀 Nyomd meg: „Láttam”</b><span>Amíg nem nyomod meg, percenként újra jelez (10-szer). 3 perc után Aviel is értesítést kap.</span></div></li>
+<li><div><b>💬 Írj a vendégnek és intézkedj</b><span>Életveszélyben a vendég a 112-t hívja – te is hívhatod.</span></div></li>
+</ol>
+<div class="tip">⏱ Sürgős hibára 30 percen belül válaszolj, sima üzenetre 2 órán belül (8:00–22:00) – különben Aviel értesítést kap.</div></section>
+
+<section class="card"><div class="kick">6 · Szabályok</div><h2>Csak az appon belül 🔒</h2>
+<div class="no">🚫 Nem lehet megosztani és nem lehet kérni: telefonszámot, e-mailt, linket, WhatsAppot, Facebookot, Instagramot… Az ilyen üzenet nem megy el, és Aviel értesítést kap.</div>
+<div class="ok">✅ Lehet: kulcsdoboz-kód (pl. 4521), időpont (pl. 15:00), dátum, és bármi a házról vagy a lakóautóról.</div>
+<div class="tip">💶 A vendég Aviellel fizet. Árakról ne beszélj a vendéggel – írd: „Kérlek, kérdezd Avielt.”</div></section>
+<div class="foot">Ozora Camp · Köszönjük! 🙏</div>
+</main>
+<script>
+document.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('ios').classList.toggle('hide',b.dataset.t!=='ios');document.getElementById('and').classList.toggle('hide',b.dataset.t!=='and')});
+if(/android/i.test(navigator.userAgent))document.querySelector('[data-t=and]').click();
+</script>
+</body>
+</html>
