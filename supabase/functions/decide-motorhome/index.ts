@@ -86,6 +86,7 @@ async function sendToGuest(row: any, approve: boolean, minDays = 0) {
   const r = row.data ?? {};
   const guestNote = String(row.owner_note ?? "").split("\n").find((l: string) => l.startsWith("GUEST: "))?.slice(7) ?? "";
   const q = new URLSearchParams({ r: row.ref, t: r.type, pd: r.pd, rd: r.rd, pl: r.pl, rl: r.rl, n: String(r.ppl), nm: r.name });
+  if (Number(r.days) > 0) q.set("dn", String(r.days));
   if (r.full) q.set("f", "1");
   const link = `${SITE}/rv-contract.html?${q}`;
   const he = r.lang === "he";

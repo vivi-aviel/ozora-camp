@@ -705,7 +705,7 @@ const uName=u=>(lang==='he'?u.name_he:u.name_en)||t(u.slug==='big'?'rvBigOpt':u.
 let rt='big',ppl=2;
 const types=()=>{document.getElementById('rvTypes').innerHTML=UNITS.map(u=>`<button type="button" data-rv="${u.slug}" aria-pressed="${rt===u.slug}">${esc(uName(u))}<small>${t('upTo',{n:u.capacity})}</small></button>`).join('')};
 const locs=()=>['rvPl','rvRl'].forEach(id=>{const el=document.getElementById(id),v=el.value||'camp';el.innerHTML=['camp','bud','air'].map(k=>`<option value="${k}">${t(k==='camp'?'locCamp':k==='bud'?'locBud':'locAir')}</option>`).join('');el.value=v});
-const days=()=>{const a=pd(F.elements.pd.value),b=pd(F.elements.rd.value);return a!=null&&b!=null&&b>a?Math.round((b-a)/864e5):0};
+const days=()=>{const a=pd(F.elements.pd.value),b=pd(F.elements.rd.value);return a!=null&&b!=null&&b>a?Math.round((b-a)/864e5)+1:0}; // pickup and return day both count
 const eur=n=>'€'+n.toLocaleString('en-US');
 const QC={};let qT=null;
 function quote(key,slug,d,pl,rl){clearTimeout(qT);qT=setTimeout(()=>{fetch(SUPABASE_URL+'/rest/v1/rpc/rental_quote',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY},body:JSON.stringify({p_slug:slug,p_days:d,p_pl:pl||'',p_rl:rl||'',p_full:false})}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.now!=null){QC[key]=j;calc()}}).catch(()=>{})},250)}

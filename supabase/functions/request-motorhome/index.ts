@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
     days: 0, tot: 0, now: 0, later: 0,
   };
   const u = await loadUnit(r.type);
-  const days = ISO.test(r.pd) && ISO.test(r.rd) ? Math.round((Date.parse(r.rd) - Date.parse(r.pd)) / 86400000) : 0;
+  const days = ISO.test(r.pd) && ISO.test(r.rd) ? Math.round((Date.parse(r.rd) - Date.parse(r.pd)) / 86400000) + 1 : 0; // pickup and return day both count
   const legs = u?.unit.price?.legs;
   if (!u || !u.unit.active || !r.name || !r.phone || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email) || days < 1 || days > 60 ||
       r.ppl < 1 || r.ppl > (u.unit.capacity || 1) || (legs && (legs[r.pl] == null || legs[r.rl] == null))) {

@@ -690,7 +690,7 @@ const RV={big:{max:6},small:{max:3}},DAY=360,NOW=260,LEG={camp:100,bud:200,air:2
 let rt='big',ppl=2;
 const types=()=>{document.getElementById('rvTypes').innerHTML=['big','small'].map(k=>`<button type="button" data-rv="${k}" aria-pressed="${rt===k}">${t(k==='big'?'rvBigOpt':'rvSmallOpt')}<small>${t('upTo',{n:RV[k].max})}</small></button>`).join('')};
 const locs=()=>['rvPl','rvRl'].forEach(id=>{const el=document.getElementById(id),v=el.value||'camp';el.innerHTML=['camp','bud','air'].map(k=>`<option value="${k}">${t(k==='camp'?'locCamp':k==='bud'?'locBud':'locAir')}</option>`).join('');el.value=v});
-const days=()=>{const a=pd(F.elements.pd.value),b=pd(F.elements.rd.value);return a!=null&&b!=null&&b>a?Math.round((b-a)/864e5):0};
+const days=()=>{const a=pd(F.elements.pd.value),b=pd(F.elements.rd.value);return a!=null&&b!=null&&b>a?Math.round((b-a)/864e5)+1:0}; // pickup and return day both count
 const eur=n=>'€'+n.toLocaleString('en-US');
 function calc(){const d=days();const q=document.getElementById('rvQuote');document.getElementById('rvOut').textContent=ppl;
  document.getElementById('rvMinus').disabled=ppl<=1;document.getElementById('rvPlus').disabled=ppl>=RV[rt].max;
