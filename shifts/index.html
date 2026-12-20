@@ -216,7 +216,7 @@ function up(){
    if(!p.en.length)h+='<p>לא נמצא השם אביאל בטבלה.</p>';
    h+=(taken(p.ws,p)?'<p><b>⚠ השבוע הזה תפוס. שנה שבוע עם החצים.</b></p>':`<button class="btn" onclick="sv(${i})">${p.sv?'שומר…':'אשר ושמור'}</button>`)+`<button onclick="rm(${i})">בטל</button>`}
   h+='</section>'});
- return h}
+ return h+`<details class="c" ${S.shifts.length||S.gigs.length?'':'open'}><summary>ייבוא גיבוי מהאפליקציה הישנה</summary><p><small>הדבק כאן את הגיבוי שהועתק מהאפליקציה הישנה או מהצ'אט</small></p><textarea id="imp" style="width:100%;min-height:90px"></textarea><button class="btn" onclick="impB()">ייבא</button></details>`}
 function wks(k){const m={};S.shifts.forEach(x=>{const w=iso(sunOf(pd(x.d)));m[w]=(m[w]||0)+1});S.files.forEach(f=>{if(!(f.w in m))m[f.w]=0});
  const L=Object.keys(m).filter(w=>w.startsWith(k)||iso(ad(pd(w),4)).startsWith(k)).sort();if(!L.length)return'';
  return `<div class="c"><b>שבועות שמורים</b>${L.map(w=>`<div class="r"><span>${dm(pd(w))} עד ${dm(ad(pd(w),4))}<br><small>${m[w]} קבוצות</small></span><button onclick="dwk('${w}')">${dw==w?'לחץ שוב למחיקה':'מחק שבוע'}</button></div>`).join('')}</div>`}
