@@ -3,6 +3,8 @@
 // Rooms/caravans at the camp: name, phone, dates, amount paid, camp rules.
 // Apartments: name, phone, dates, exact address, app link + QR, rules.
 // Motorhomes: name, phone, dates, places, amount paid, rules + the owner's special terms + the agreements signed.
+// Apartments and motorhomes: + the app section (SYNC Need 5, exact text), QR + button, the guide PDF attached,
+// and a Hungarian email to the owner (no guest price, email or phone; never a PIN).
 // Secret: GMAIL_APP_PASSWORD. Deploy with "Verify JWT" OFF.
 import nodemailer from "npm:nodemailer@6.9.16";
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -68,19 +70,96 @@ const TYPE: Record<string, Record<string, string>> = {
   en: { room2: "Room for 2", room3: "Room for 3", caravan: "Caravan at the camp" },
 };
 
+// ---- App section for closing emails (SYNC Need 5 – text copied exactly from the apps chat) ----
+const PDF = `${SITE}/assets/pdf/`;
+type GL = "he" | "en" | "es";
+const gLang = (x: unknown): GL => (x === "he" || x === "es" ? x : "en");      // hu / unknown → en
+const HOST: Record<"apt" | "mh", Record<GL, string>> = {
+  apt: { he: "בעל הדירה", en: "the host", es: "el anfitrión" },
+  mh: { he: "בעל הקרוואן", en: "the motorhome owner", es: "el dueño de la autocaravana" },
+};
+// Each block: [title, intro, translate, btnLabel, installTitle, iphone, android, notify, pdf, (login)]
+const GUEST_TXT: Record<GL, (h: string) => string[]> = {
+  he: (h) => ["📲 הורידו את האפליקציה של Ozora Camp",
+    `דרך האפליקציה אתם מחוברים ישירות ל${h}: מדברים איתו, מבקשים דברים, מדווחים על תקלה ומקבלים שירות בכל מה שתצטרכו – לאורך כל ההזמנה.`,
+    `🌍 **האפליקציה מתרגמת הכל אוטומטית.** רוב ההונגרים לא מדברים אנגלית – אתם כותבים בעברית, ${h} קורא בהונגרית, והתשובה שלו מגיעה אליכם בעברית.`,
+    "פתחו את האפליקציה", "התקנה (דקה אחת):",
+    "🍎 אייפון: פותחים בספארי ← כפתור השיתוף ⬆️ ← „הוספה למסך הבית\" ← „הוספה\"",
+    "🤖 אנדרואיד: פותחים בכרום ← ⋮ ← „התקנת אפליקציה\"",
+    `**🔔 הכי חשוב – להפעיל התראות!** פותחים את האפליקציה מהאייקון במסך הבית, לוחצים „הפעילו התראות" ← „אישור". בלי זה לא תדעו כש${h} עונה לכם. באייפון ההתראות עובדות רק כשפותחים מהאייקון.`,
+    "📎 מצורף מדריך מלא (PDF): מה יש באפליקציה ואיך משתמשים בה.", "המדריך גם באתר"],
+  en: (h) => ["📲 Download the Ozora Camp app",
+    `The app connects you directly with ${h}: chat, ask for things, report a problem and get help with anything you need – for your whole booking.`,
+    `🌍 **The app translates everything automatically.** Most Hungarians don't speak English – you write in English, ${h} reads it in Hungarian, and the reply reaches you in English.`,
+    "Open the app", "Install (one minute):",
+    "🍎 iPhone: open in Safari → Share ⬆️ → \"Add to Home Screen\" → \"Add\"",
+    "🤖 Android: open in Chrome → ⋮ → \"Install app\"",
+    `**🔔 Most important – turn on notifications!** Open the app from the home-screen icon, tap "Turn on notifications" → "Allow". Without it you won't know when ${h} replies. On iPhone, notifications only work when you open the app from the icon.`,
+    "📎 Full guide attached (PDF): what's in the app and how to use it.", "The guide online"],
+  es: (h) => ["📲 Descarga la app de Ozora Camp",
+    `La app te conecta directamente con ${h}: chatea, pide lo que necesites, avisa de un problema y recibe ayuda en todo – durante toda tu reserva.`,
+    `🌍 **La app lo traduce todo automáticamente.** La mayoría de los húngaros no habla inglés – tú escribes en español, ${h} lo lee en húngaro y su respuesta te llega en español.`,
+    "Abrir la app", "Instalar (un minuto):",
+    "🍎 iPhone: ábrela en Safari → Compartir ⬆️ → \"Añadir a pantalla de inicio\" → \"Añadir\"",
+    "🤖 Android: ábrela en Chrome → ⋮ → \"Instalar aplicación\"",
+    `**🔔 Lo más importante – ¡activa los avisos!** Abre la app desde el icono de la pantalla de inicio, pulsa "Activar avisos" → "Permitir". Sin esto no sabrás cuándo ${h} te responde. En iPhone, los avisos solo funcionan si abres la app desde el icono.`,
+    "📎 Guía completa adjunta (PDF): qué hay en la app y cómo usarla.", "La guía en la web"],
+};
+const OWNER_TXT_HU = ["📲 Az Ozora Camp app – csak így tudsz a vendégeiddel beszélni",
+  "A vendégeiddel kizárólag az appon keresztül tartod a kapcsolatot: üzenetek, kérések, hibák és vészhelyzet – minden egy helyen.",
+  "🌍 **Az app mindent automatikusan lefordít.** Nem kell angolul tudnod: te magyarul írsz, a vendég a saját nyelvén (angolul, héberül, spanyolul) kapja meg – az ő üzenetét pedig magyarul olvasod.",
+  "Az app megnyitása", "Telepítés (1 perc):",
+  "🍎 iPhone: nyisd meg Safariban → Megosztás ⬆️ → „Főképernyőhöz adás\" → „Hozzáadás\"",
+  "🤖 Android: nyisd meg Chrome-ban → ⋮ → „Alkalmazás telepítése\"",
+  "**🔔 A legfontosabb – kapcsold be az értesítéseket!** Nyisd meg az appot a kezdőképernyő ikonjáról, koppints: „Bekapcsolás\" → „Engedélyezés\". Enélkül nem tudod, ha a vendég ír, kér valamit vagy baj van. iPhone-on az értesítés csak az ikonról megnyitva működik. Vészhelyzetnél nyomd meg: „Láttam\".",
+  "📎 Csatolva: Partner kézikönyv (PDF) – mi van az appban és hogyan használd.", "Kézikönyv online",
+  "**Belépés:** telefonszám + 4 jegyű PIN-kód (Aviel küldi el neked)."];
+const bold = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+const plain = (s: string) => s.replace(/\*\*/g, "");
+// Builds the app section: title → intro → translation → QR + button → (login) → install → notifications → PDF line → guide link.
+function appSection(t: string[], rtl: boolean, link: string, guide: string): { html: string; text: string } {
+  const [title, intro, tr, btn, instT, ios, andr, notif, pdf, guideL, login] = t;
+  const qr = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(link)}`;
+  const p = (x: string, st = "") => `<p style="font-size:15px;line-height:1.55;margin:8px 0;${st}">${bold(x)}</p>`;
+  const html = `<div dir="${rtl ? "rtl" : "ltr"}" style="margin:22px 0 6px;padding:16px 18px;border:2px solid #0A0A0A;border-radius:16px;text-align:${rtl ? "right" : "left"}">
+<div style="font-size:19px;font-weight:bold;margin-bottom:6px">${esc(title)}</div>${p(intro)}${p(tr)}
+<div style="text-align:center;margin:14px 0"><img src="${qr}" width="180" height="180" alt="QR" style="border-radius:12px"><br><a href="${link}" style="display:inline-block;margin-top:10px;background:#0A0A0A;color:#fff;text-decoration:none;padding:13px 26px;border-radius:999px;font-weight:bold;font-size:16px">${esc(btn)}</a></div>
+${login ? p(login) : ""}<p style="font-size:15px;margin:12px 0 4px"><b>${esc(instT)}</b></p>${p(ios, "margin:4px 0")}${p(andr, "margin:4px 0")}
+<div style="background:#FFF4D6;border-radius:12px;padding:10px 14px;margin:12px 0">${p(notif, "margin:0")}</div>${p(pdf)}
+<p style="font-size:14px;margin:6px 0 0"><a href="${guide}" style="color:#0A0A0A;font-weight:bold">${esc(guideL)}</a></p></div>`;
+  const text = [title, plain(intro), plain(tr), `${btn}: ${link}`, ...(login ? [plain(login)] : []), "", instT, ios, andr, "", plain(notif), "", pdf, `${guideL}: ${guide}`].join("\n");
+  return { html, text };
+}
+const guestApp = (lang: GL, kind: "apt" | "mh", link: string) =>
+  appSection(GUEST_TXT[lang](HOST[kind][lang]), lang === "he", link, `${SITE}/help.html?l=${lang}${kind === "mh" ? "&k=mh" : ""}`);
+const ownerApp = () => appSection(OWNER_TXT_HU, false, `${SITE}/host.html`, `${SITE}/host-help.html`);
+const guestPdf = (lang: GL, kind: "apt" | "mh") => kind === "mh" ? `Ozora-Camp-app-guide-motorhome-${lang}.pdf` : `Ozora-Camp-app-guide-${lang}.pdf`;
+const OWNER_PDF = "Ozora-Camp-partner-kezikonyv-hu.pdf";
+async function pdf(name: string) {
+  try { const r = await fetch(PDF + name); if (!r.ok) throw new Error(String(r.status)); return [{ filename: name, content: new Uint8Array(await r.arrayBuffer()), contentType: "application/pdf" }]; }
+  catch (e) { console.error("pdf fetch failed", name, String(e)); return []; }
+}
+const isTest = (name: unknown) => String(name ?? "").trim().toUpperCase().startsWith("TEST");
+const first = (n: unknown) => String(n ?? "").trim().split(/\s+/)[0] ?? "";
+// Hungarian email to the owner when a booking of his is confirmed. No guest price, email or phone. Never a PIN.
+function ownerMail(title: string, intro: string, rows: [string, string][]) {
+  const app = ownerApp();
+  return build(false, title, "Szia!", intro, rows, [], ["Köszönöm! Aviel – Ozora Camp"], app);
+}
+
 // Keeps phone numbers, links and other non-Hebrew bits left-to-right inside Hebrew text.
 const ltr = (html: string) => html.replace(/(\+?\d[\d\s-]{6,}\d)/g, '<span dir="ltr" style="unicode-bidi:isolate">$1</span>');
 const cell = (v: string) => (/[\u0590-\u05FF]/.test(v) ? esc(v) : `<span dir="ltr" style="unicode-bidi:isolate">${esc(v)}</span>`);
 // Builds the email: rows of details, a list of rules, optional extra sections. Returns [html, text].
-function build(he: boolean, title: string, hello: string, intro: string, rows: [string, string][], sections: { h: string; items: string[] }[], foot: string[]) {
+function build(he: boolean, title: string, hello: string, intro: string, rows: [string, string][], sections: { h: string; items: string[] }[], foot: string[], after: { html: string; text: string } = { html: "", text: "" }) {
   const dir = he ? "rtl" : "ltr", al = he ? "right" : "left";
   const html = `<div dir="${dir}" style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#111;text-align:${al}">
 <div style="background:#0A0A0A;color:#fff;border-radius:16px;padding:18px 20px"><div style="font-size:13px;opacity:.7">Ozora Camp</div><div style="font-size:22px;font-weight:bold;margin-top:4px">${esc(title)}</div></div>
 <p style="font-size:15px;margin:18px 0 6px">${esc(hello)}</p><p style="font-size:15px;margin:0 0 14px">${esc(intro)}</p>
-<table style="width:100%;border-collapse:collapse;font-size:15px;background:#F4F4F0;border-radius:12px">${rows.map(([k, v], i) => `<tr><td style="padding:9px 14px;color:#555;${i ? "border-top:1px solid #e3e1da;" : ""}">${esc(k)}</td><td style="padding:9px 14px;font-weight:bold;${i ? "border-top:1px solid #e3e1da;" : ""}">${cell(v)}</td></tr>`).join("")}</table>
+<table style="width:100%;border-collapse:collapse;font-size:15px;background:#F4F4F0;border-radius:12px">${rows.map(([k, v], i) => `<tr><td style="padding:9px 14px;color:#555;${i ? "border-top:1px solid #e3e1da;" : ""}">${esc(k)}</td><td style="padding:9px 14px;font-weight:bold;${i ? "border-top:1px solid #e3e1da;" : ""}">${cell(v)}</td></tr>`).join("")}</table>${after.html}
 ${sections.map((s) => `<h3 style="font-size:16px;margin:20px 0 6px">${esc(s.h)}</h3><ul style="margin:0;padding-${he ? "right" : "left"}:20px;font-size:14px;line-height:1.6">${s.items.map((x) => `<li>${esc(x).replace(/(https?:\/\/\S+)/g, `<a href="$1" style="color:#0A0A0A;font-weight:bold">${he ? "לחצו כאן" : "open"}</a>`)}</li>`).join("")}</ul>`).join("")}
 <p style="font-size:14px;margin:20px 0 0;color:#333">${foot.map((x) => ltr(esc(x)).replace(/(https?:\/\/\S+)/g, `<a href="$1" style="color:#0A0A0A;font-weight:bold">${he ? "לחצו כאן" : "open"}</a>`)).join("<br>")}</p></div>`;
-  const text = [title, "", hello, intro, "", ...rows.map(([k, v]) => `${k}: ${v}`), ...sections.flatMap((s) => ["", s.h, ...s.items.map((x) => "- " + x)]), "", ...foot].join("\n");
+  const text = [title, "", hello, intro, "", ...rows.map(([k, v]) => `${k}: ${v}`), ...(after.text ? ["", after.text] : []), ...sections.flatMap((s) => ["", s.h, ...s.items.map((x) => "- " + x)]), "", ...foot].join("\n");
   return [html, text];
 }
 
@@ -98,6 +177,8 @@ Deno.serve(async (req) => {
   if (!/^[0-9a-f-]{36}$/.test(id) || !(amount >= 0)) return json({ error: "bad" }, 400);
   const now = new Date().toISOString();
   let to = "", subject = "", html = "", text = "", after: () => Promise<unknown>;
+  let att: any[] = [];
+  let owner: { to: string; subject: string; html: string; text: string; att: any[] } | null = null, ownerNote = "";
 
   if (kind === "rv") {
     const { data: c } = await db.from("rv_contracts").select("*").eq("id", id).maybeSingle();
@@ -105,13 +186,16 @@ Deno.serve(async (req) => {
     if (!c.email) { const { data: rq } = await db.from("rv_requests").select("data").eq("ref", c.ref).maybeSingle(); c.email = rq?.data?.email ?? null; }
     if (!c.email) return json({ error: "noemail" }, 400);
     const bk = c.booking?.booking ?? {}, he = (c.booking?.lang ?? "en") === "he", L = he ? "he" : "en";
+    const { data: rq } = await db.from("rv_requests").select("id,token,data").eq("ref", c.ref).maybeSingle();
+    const gl = gLang(c.booking?.lang ?? rq?.data?.lang);
+    const days = Number(c.booking?.days) || nights(bk.pd, bk.rd) + 1;   // pickup and return day both count
     const { data: u } = await db.from("rentals").select("name_he,name_en,price,terms_he,terms_en").eq("slug", bk.type).maybeSingle();
     const unit = (he ? u?.name_he : u?.name_en) ?? bk.type, dep = Number(u?.price?.deposit) || 0;
     const special = String((he ? u?.terms_he : u?.terms_en) || u?.terms_en || u?.terms_he || "").split("\n").map((x) => x.trim()).filter(Boolean);
     const signed = new Date(c.signed_at).toLocaleDateString(he ? "he-IL" : "en-GB");
     const rows: [string, string][] = he
-      ? [["שם", c.signer_name], ["טלפון", c.phone ?? ""], ["קרוואן", unit], ["איסוף", `${d(bk.pd)} · ${PLACE.he[bk.pl] ?? ""}`], ["החזרה", `${d(bk.rd)} · ${PLACE.he[bk.rl] ?? ""}`], ["ימים", String(nights(bk.pd, bk.rd))], ["אנשים", String(bk.ppl ?? "")], ["מספר הזמנה", "#" + c.ref], ["שולם", money(amount, "EUR")]]
-      : [["Name", c.signer_name], ["Phone", c.phone ?? ""], ["Motorhome", unit], ["Pickup", `${d(bk.pd)} · ${PLACE.en[bk.pl] ?? ""}`], ["Return", `${d(bk.rd)} · ${PLACE.en[bk.rl] ?? ""}`], ["Days", String(nights(bk.pd, bk.rd))], ["People", String(bk.ppl ?? "")], ["Booking no.", "#" + c.ref], ["Paid", money(amount, "EUR")]];
+      ? [["שם", c.signer_name], ["טלפון", c.phone ?? ""], ["קרוואן", unit], ["איסוף", `${d(bk.pd)} · ${PLACE.he[bk.pl] ?? ""}`], ["החזרה", `${d(bk.rd)} · ${PLACE.he[bk.rl] ?? ""}`], ["ימים", String(days)], ["אנשים", String(bk.ppl ?? "")], ["מספר הזמנה", "#" + c.ref], ["שולם", money(amount, "EUR")]]
+      : [["Name", c.signer_name], ["Phone", c.phone ?? ""], ["Motorhome", unit], ["Pickup", `${d(bk.pd)} · ${PLACE.en[bk.pl] ?? ""}`], ["Return", `${d(bk.rd)} · ${PLACE.en[bk.rl] ?? ""}`], ["Days", String(days)], ["People", String(bk.ppl ?? "")], ["Booking no.", "#" + c.ref], ["Paid", money(amount, "EUR")]];
     const sections = [
       { h: he ? "הכללים שעליהם התחייבת" : "The rules you agreed to", items: RV_RULES(dep)[L] },
       ...(special.length ? [{ h: he ? "תנאים מיוחדים של בעל הקרוואן" : "The owner's special terms", items: special }] : []),
@@ -124,8 +208,22 @@ Deno.serve(async (req) => {
       : [`At pickup you pay the owner only the deposit${dep ? ` (€${dep}, cash)` : ""}.`, "Before pickup we will send you the owner's phone number and agree on a time.", `Questions? WhatsApp: ${WA}`, "", "Have a great trip! Ozora Camp"];
     to = c.email;
     subject = he ? `אישור תשלום – ${unit} (#${c.ref})` : `Payment confirmation – ${unit} (#${c.ref})`;
+    const appLink = rq ? `${SITE}/apt.html?b=${rq.id}&k=${rq.token}` : "";
     [html, text] = build(he, he ? "אישור תשלום" : "Payment confirmation", he ? `שלום ${c.signer_name},` : `Hello ${c.signer_name},`,
-      he ? "קיבלנו את התשלום שלך וההזמנה סגורה. אלה הפרטים:" : "We received your payment and your booking is confirmed. Here are the details:", rows, sections, foot);
+      he ? "קיבלנו את התשלום שלך וההזמנה סגורה. אלה הפרטים:" : "We received your payment and your booking is confirmed. Here are the details:", rows, sections, foot,
+      appLink ? guestApp(gl, "mh", appLink) : undefined);
+    att = appLink ? await pdf(guestPdf(gl, "mh")) : [];
+    // Owner (Hungarian): no guest price, email or phone.
+    const { data: ru } = await db.from("rentals").select("name_hu,name_en,provider_id").eq("slug", bk.type).maybeSingle();
+    const { data: pv } = ru ? await db.from("providers").select("email").eq("id", ru.provider_id).maybeSingle() : { data: null };
+    const PH: Record<string, string> = { camp: "Ozora Camp (Simontornya)", bud: "Budapest", air: "Budapesti repülőtér" };
+    const oTo = isTest(c.signer_name) ? AVIEL : String(pv?.email ?? "").trim();
+    if (oTo) {
+      const [oh, ot] = ownerMail("Visszaigazolt foglalás", "A foglalás végleges, a vendég kifizette. A részletek:", [
+        ["Vendég", first(c.signer_name)], ["Lakóautó", ru?.name_hu || ru?.name_en || bk.type], ["Átvétel", `${d(bk.pd)} · ${PH[bk.pl] ?? ""}`], ["Visszaadás", `${d(bk.rd)} · ${PH[bk.rl] ?? ""}`],
+        ["Napok", String(days)], ["Személyek", String(bk.ppl ?? "")], ["Foglalási szám", "#" + c.ref]]);
+      owner = { to: oTo, subject: `${isTest(c.signer_name) ? "[TEST → owner] " : ""}Visszaigazolt foglalás #${c.ref} – ${d(bk.pd)}–${d(bk.rd)}`, html: oh, text: ot, att: await pdf(OWNER_PDF) };
+    } else ownerNote = "owner has no email";
     after = () => db.from("rv_contracts").update({ paid_at: c.paid_at ?? now, paid_amount: amount, confirm_sent_at: now }).eq("id", id);
   } else if (kind === "booking") {
     const { data: bk } = await db.from("bookings").select("*").eq("id", id).maybeSingle();
@@ -168,9 +266,6 @@ Deno.serve(async (req) => {
       ? [["שם", bk.guest_name], ["טלפון", bk.phone ?? ""], ["מקום לינה", unit], ["כתובת", addr], ["כניסה", `${d(bk.check_in)} (מ־${cin})`], ["יציאה", `${d(bk.check_out)} (עד ${cout})`], ["לילות", String(n)], ["אורחים", String(bk.guests)], ["מספר הזמנה", "#" + bk.ref], ["שולם", money(amount, cur)]]
       : [["Name", bk.guest_name], ["Phone", bk.phone ?? ""], ["Accommodation", unit], ["Address", addr], ["Check-in", `${d(bk.check_in)} (from ${cin})`], ["Check-out", `${d(bk.check_out)} (by ${cout})`], ["Nights", String(n)], ["Guests", String(bk.guests)], ["Booking no.", "#" + bk.ref], ["Paid", money(amount, cur)]];
     const sections = [
-      { h: he ? "האפליקציה של הדירה" : "Your accommodation app", items: he
-        ? [`כל הקשר עם המארח במהלך השהייה הוא דרך האפליקציה: הודעות בשפה שלך, דיווח על תקלה וכפתור חירום. להורדה: ${app}`]
-        : [`All contact with your host during the stay is through the app: messages in your language, reporting a problem and an emergency button. Open it here: ${app}`] },
       { h: he ? "הכללים שעליהם התחייבת" : "The rules you agreed to", items: APT_RULES(cin, cout, bk.guests)[L] },
     ];
     const foot = he
@@ -178,21 +273,41 @@ Deno.serve(async (req) => {
       : [`Google Maps: ${nav}`, `Waze: ${waze}`, `Questions? WhatsApp: ${WA}`, "", "See you soon! Ozora Camp"];
     to = bk.email;
     subject = he ? `אישור הזמנה – ${unit} (#${bk.ref})` : `Booking confirmation – ${unit} (#${bk.ref})`;
-    [html, text] = build(he, he ? "אישור הזמנה" : "Booking confirmation", he ? `שלום ${bk.guest_name},` : `Hello ${bk.guest_name},`,
-      he ? "קיבלנו את התשלום שלך וההזמנה סגורה. אלה הפרטים:" : "We received your payment and your booking is confirmed. Here are the details:", rows, sections, foot);
-    const qr = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(app)}`;
+    const gl = gLang(bk.lang);
     const navBtn = (href: string, label: string, bg: string) => `<a href="${href}" style="display:inline-block;margin:4px;background:${bg};color:#fff;text-decoration:none;padding:11px 18px;border-radius:999px;font-weight:bold;font-size:15px">${label}</a>`;
-    html = html.replace("</table>", `</table><div style="text-align:center;margin:14px 0 0"><div style="font-size:13px;color:#555;margin-bottom:4px">${he ? "ניווט לכתובת" : "Navigate to the address"}</div>${navBtn(nav, "📍 Google Maps", "#1A73E8")}${navBtn(waze, "🚗 Waze", "#05A8E6")}</div><div style="text-align:center;margin:18px 0 4px"><img src="${qr}" width="180" height="180" alt="QR" style="border-radius:12px"><div style="font-size:13px;color:#555;margin-top:6px">${he ? "סרקו להורדת האפליקציה" : "Scan to open the app"}</div><a href="${app}" style="display:inline-block;margin-top:10px;background:#0A0A0A;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:bold">${he ? "פתיחת האפליקציה" : "Open the app"}</a></div>`);
+    const navHtml = `<div style="text-align:center;margin:14px 0 0"><div style="font-size:13px;color:#555;margin-bottom:4px">${he ? "ניווט לכתובת" : "Navigate to the address"}</div>${navBtn(nav, "📍 Google Maps", "#1A73E8")}${navBtn(waze, "🚗 Waze", "#05A8E6")}</div>`;
+    const ga = guestApp(gl, "apt", app);
+    [html, text] = build(he, he ? "אישור הזמנה" : "Booking confirmation", he ? `שלום ${bk.guest_name},` : `Hello ${bk.guest_name},`,
+      he ? "קיבלנו את התשלום שלך וההזמנה סגורה. אלה הפרטים:" : "We received your payment and your booking is confirmed. Here are the details:", rows, sections, foot,
+      { html: navHtml + ga.html, text: ga.text });
+    att = await pdf(guestPdf(gl, "apt"));
+    // Owner (Hungarian): no guest price, email or phone.
+    const { data: ru } = await db.from("rentals").select("name_hu,name_en,provider_id").eq("slug", bk.rental_slug).maybeSingle();
+    const { data: pv } = ru ? await db.from("providers").select("email").eq("id", ru.provider_id).maybeSingle() : { data: null };
+    const oTo = isTest(bk.guest_name) ? AVIEL : String(pv?.email ?? "").trim();
+    if (oTo) {
+      const [oh, ot] = ownerMail("Visszaigazolt foglalás", "A foglalás végleges, a vendég kifizette. A részletek:", [
+        ["Vendég", first(bk.guest_name)], ["Szállás", ru?.name_hu || ru?.name_en || bk.rental_slug], ["Érkezés", `${d(bk.check_in)} (${cin}-tól)`], ["Távozás", `${d(bk.check_out)} (${cout}-ig)`],
+        ["Éjszakák", String(n)], ["Vendégek", String(bk.guests)], ["Foglalási szám", "#" + bk.ref]]);
+      owner = { to: oTo, subject: `${isTest(bk.guest_name) ? "[TEST → owner] " : ""}Visszaigazolt foglalás #${bk.ref} – ${d(bk.check_in)}–${d(bk.check_out)}`, html: oh, text: ot, att: await pdf(OWNER_PDF) };
+    } else ownerNote = "owner has no email";
     after = () => db.from("apt_bookings").update({ status: "confirmed", paid_at: bk.paid_at ?? now, paid_amount: amount, confirm_sent_at: now }).eq("id", id);
   } else return json({ error: "bad" }, 400);
 
   try {
-    await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to, subject, text, html });
-    await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: AVIEL, subject: `[copy] ${subject}`, text: `Sent to ${to}\n\n${text}`, html: `<p style="font-family:Arial">Sent to ${esc(to)}</p>${html}` });
+    await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to, subject, text, html, attachments: att });
+    await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: AVIEL, subject: `[copy] ${subject}`, text: `Sent to ${to}\n\n${text}`, html: `<p style="font-family:Arial">Sent to ${esc(to)}</p>${html}`, attachments: att });
   } catch (e) {
     console.error("mail failed", e);
     return json({ error: "mail" }, 500);
   }
   await after();
-  return json({ ok: true, to });
+  // Owner email after the guest email went out. A failure here does not undo the guest confirmation.
+  if (owner) {
+    try {
+      await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: owner.to, subject: owner.subject, text: owner.text, html: owner.html, attachments: owner.att });
+      if (owner.to !== AVIEL) await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: AVIEL, subject: `[copy owner] ${owner.subject}`, text: `Sent to ${owner.to}\n\n${owner.text}`, html: `<p style="font-family:Arial">Sent to ${esc(owner.to)}</p>${owner.html}`, attachments: owner.att });
+    } catch (e) { console.error("owner mail failed", e); ownerNote = "owner mail failed"; }
+  }
+  return json({ ok: true, to, owner: owner?.to ?? null, ownerNote });
 });
