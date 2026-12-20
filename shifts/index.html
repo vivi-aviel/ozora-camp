@@ -63,7 +63,8 @@ details.c summary{font-weight:600;cursor:pointer}
 <script>
 (function(){
 const MODELS=['gemini-2.5-flash','gemini-flash-latest','gemini-2.0-flash'];
-let mi=0;
+let mi=0,AUTO=null;
+async function pick(k){if(AUTO)return AUTO;try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':k}});if(!r.ok)return null;const j=await r.json(),L=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>String(m.name).replace(/^models\//,'')).filter(n=>!/image|tts|audio|live|embed|robotics|computer|thinking|learnlm|gemma|aqa/i.test(n)),st=n=>/preview|exp|latest/i.test(n)?1:0,ver=n=>{const m=n.match(/(\d+(?:\.\d+)?)/);return m?+m[1]:0},c=L.filter(n=>/flash/i.test(n)&&!/lite/i.test(n)).sort((a,b)=>st(a)-st(b)||ver(b)-ver(a));AUTO=c[0]||L.find(n=>/hydrogen|helium/i.test(n))||L[0]||null;return AUTO}catch(e){return null}}
 const shrink=async b=>{try{if(!/^image\//.test(b.type)||b.size<900000)return b;const m=await createImageBitmap(b),k=Math.min(1,2000/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.round(m.width*k);c.height=Math.round(m.height*k);c.getContext('2d').drawImage(m,0,0,c.width,c.height);const o=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));return o||b}catch(e){return b}};
 const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>no(r.error);r.readAsDataURL(b)});
 function key(){let k='';try{k=localStorage.getItem('gk')||''}catch(e){}if(!k){k=(window.prompt('מפתח Google (חינמי). מדביקים פעם אחת, והוא נשמר רק בטלפון הזה:')||'').trim();if(k){try{localStorage.setItem('gk',k)}catch(e){}}}return k}
@@ -71,14 +72,14 @@ window.chgK=function(){const k=(window.prompt('הדבק מפתח Google חדש:'
 const gem={async json(pr,o){const k=key();if(!k){const e=new Error('לא הוזן מפתח Google');e.code='no_key';throw e}
  const parts=[{text:pr}];for(const im of (o&&o.images)||[]){const sm=await shrink(im);parts.push({inline_data:{mime_type:sm.type||'image/jpeg',data:await b64(sm)}})};
  const body=JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:0,responseMimeType:'application/json'}});
- let last;
- for(let t=0;t<MODELS.length;t++){const m=MODELS[(mi+t)%MODELS.length];
+ let last;const au=await pick(k),ML=au?[au].concat(MODELS.filter(x=>x!==au)):MODELS;
+ for(let t=0;t<ML.length;t++){const m=ML[t];
   let r;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),75000);try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':k},body,signal:ac.signal})}catch(e){clearTimeout(tm);const x=new Error(ac.signal.aborted?'השירות של Google לא ענה תוך דקה ורבע. נסה שוב':'אין חיבור לשירות הקריאה של Google');x.code='network';throw x}clearTimeout(tm);
   if(r.status==404){last=new Error('model '+m+' not found');last.code='model';continue}
   if(r.status==429){const e=new Error('rate_limited');e.code='rate_limited';throw e}
   if(r.status==400||r.status==403){let j={};try{j=await r.json()}catch(e){}const msg=(j.error&&j.error.message)||('HTTP '+r.status);if(/API key|API_KEY|permission/i.test(msg)){try{localStorage.removeItem('gk')}catch(e){}}const e=new Error('Google: '+msg);e.code='bad_request';throw e}
   if(!r.ok){const e=new Error('HTTP '+r.status);e.code='http';throw e}
-  const j=await r.json();mi=(mi+t)%MODELS.length;
+  const j=await r.json();AUTO=m;
   const tx=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||'').join('').replace(/^```(?:json)?\s*|\s*```$/g,'').trim();
   try{return JSON.parse(tx)}catch(e){const x=new Error('התשובה לא בפורמט תקין');x.code='parse';throw x}}
  throw last||new Error('no model')}};
