@@ -38,7 +38,7 @@ html,body{overflow-x:hidden;overflow-x:clip}.brand{min-width:0;overflow:hidden;t
 /* Ozora Camp apartments – host (owner) app, Hungarian only.
    The host talks with his guests only here; messages are translated both ways. Contact details are blocked. */
 const {sb,esc,translateAll}=OC;
-const ISSUE={no_entry:['🔑','Nem tud bejutni / elveszett kulcs'],no_water:['🚱','Nincs víz'],no_power:['⚡','Nincs áram'],no_hot_water:['🚿','Nincs meleg víz'],leak:['💧','Szivárgás / beázás'],danger:['⚠️','Veszély'],other:['✏️','Egyéb hiba'],emergency:['🚨','VÉSZHELYZET']};
+const ISSUE={breakdown:['🛠','Műszaki hiba / nem indul'],flat_tire:['🛞','Defekt'],battery:['🔋','Akkumulátor'],gas:['🔥','Gáz'],accident:['💥','Baleset'],no_entry:['🔑','Nem tud bejutni / elveszett kulcs'],no_water:['🚱','Nincs víz'],no_power:['⚡','Nincs áram'],no_hot_water:['🚿','Nincs meleg víz'],leak:['💧','Szivárgás / beázás'],danger:['⚠️','Veszély'],other:['✏️','Egyéb hiba'],emergency:['🚨','VÉSZHELYZET']};
 const LANG={he:'🇮🇱 héber',en:'🇬🇧 angol',es:'🇪🇸 spanyol',hu:'🇭🇺 magyar',de:'🇩🇪 német'};
 const QUICK=['Szívesen! 🙂','Mindjárt megnézem.','10 percen belül ott vagyok.','Megoldottam, kérlek nézd meg.','A kulcs a kulcsdobozban van.','Isten hozott! Bármi kell, írj ide.','Jó pihenést!','Jó utat! Köszönöm, hogy nálunk voltatok.'];
 const q=new URLSearchParams(location.search);
@@ -55,7 +55,7 @@ async function rpc(fn,a){if(!sb)throw new Error('network');const {data,error}=aw
 const ftime=s=>new Date(s).toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});
 const fday=s=>new Date(s+'T12:00:00').toLocaleDateString('hu-HU',{month:'short',day:'numeric',weekday:'short'});
 function dayLabel(d){const n=new Date(),a=new Date(d).toDateString();if(a===n.toDateString())return 'Ma';if(a===new Date(n-864e5).toDateString())return 'Tegnap';return new Date(d).toLocaleDateString('hu-HU',{month:'long',day:'numeric',weekday:'long'})}
-const house=slug=>((D&&D.houses)||[]).find(h=>h.slug===slug)?.name||'';
+const house=slug=>{const h=((D&&D.houses)||[]).find(h=>h.slug===slug);return (h&&h.name)||(h&&h.kind==='motorhome'?'Lakóautó ('+({big:'nagy',small:'kicsi'}[slug]||slug)+')':slug||'')};
 const shown=m=>m.lang==='hu'?m.body:((m.tr&&m.tr.hu)||m.body);
 const today=()=>new Date().toISOString().slice(0,10);
 const stayState=s=>s.check_out<today()?'past':s.check_in>today()?'soon':'now';
@@ -142,7 +142,7 @@ const openReq=bid=>(D.requests||[]).filter(r=>['sent','in_progress'].includes(r.
 const fwhen=s=>new Date(s).toLocaleString('hu-HU',{weekday:'short',hour:'2-digit',minute:'2-digit'});
 function reqCard(r){
   const s=(D.stays||[]).find(x=>x.id===r.booking_id)||{};
-  if(r.kind==='checkout')return `<div class="card iss done"><div class="ih"><span>🧳</span><b>${esc(s.name||'')} elutazott</b></div><div class="stay-meta">${esc(house(s.slug))} · ${esc(dayLabel(r.at))} ${ftime(r.at)}</div>${r.status==='sent'?`<button class="btn b-ghost b-sm" data-rq="${r.id}" data-st="ready" style="margin-top:8px">✓ Rendben, láttam</button>`:''}</div>`;
+  if(r.kind==='checkout')return `<div class="card iss done"><div class="ih"><span>${s.kind==='motorhome'?'🚐':'🧳'}</span><b>${esc(s.name||'')} ${s.kind==='motorhome'?'visszahozta a lakóautót':'elutazott'}</b></div><div class="stay-meta">${esc(house(s.slug))} · ${esc(dayLabel(r.at))} ${ftime(r.at)}</div>${r.status==='sent'?`<button class="btn b-ghost b-sm" data-rq="${r.id}" data-st="ready" style="margin-top:8px">✓ Rendben, láttam</button>`:''}</div>`;
   const note=r.note?(r.lang==='hu'?r.note:((r.tr&&r.tr.hu)||r.note)):'';
   const st={sent:'<span class="tag st-sent">Új</span>',in_progress:'<span class="tag st-in_progress">Folyamatban</span>',ready:'<span class="tag st-ready">Kész ✓</span>',cancelled:'<span class="tag st-cancelled">Lemondva</span>'}[r.status];
   return `<div class="card iss ${r.status==='sent'?'urg':''} ${['ready','cancelled'].includes(r.status)?'done':''}"><div class="ih"><span>🛎</span><b>${(r.items||[]).map(i=>ITEM[i.key][0]+' '+esc(ITEM[i.key][1])+(i.qty>1?' × '+i.qty:'')).join(', ')}</b>${st}</div>

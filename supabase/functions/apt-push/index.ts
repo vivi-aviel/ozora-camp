@@ -20,6 +20,11 @@ const ISSUE: Record<string, Record<string, string>> = {
   danger: { hu: "Veszély", he: "סכנה", en: "Danger", es: "Peligro" },
   other: { hu: "Egyéb hiba", he: "תקלה אחרת", en: "Other problem", es: "Otro problema" },
   emergency: { hu: "VÉSZHELYZET", he: "חירום", en: "EMERGENCY", es: "EMERGENCIA" },
+  breakdown: { hu: "Műszaki hiba / nem indul", he: "תקלה ברכב", en: "Breakdown", es: "Avería" },
+  flat_tire: { hu: "Defekt", he: "פנצ׳ר", en: "Flat tyre", es: "Pinchazo" },
+  battery: { hu: "Akkumulátor", he: "מצבר", en: "Battery", es: "Batería" },
+  gas: { hu: "Gáz", he: "גז", en: "Gas", es: "Gas" },
+  accident: { hu: "Baleset", he: "תאונה", en: "Accident", es: "Accidente" },
 };
 const FIXED: Record<string, string> = { he: "בעל הבית סימן שהתקלה טופלה ✓", en: "The host marked the problem as fixed ✓", es: "El anfitrión marcó el problema como resuelto ✓", hu: "A házigazda megoldottnak jelölte ✓" };
 const L = (o: Record<string, string>, lang: string) => o[lang] || o.en;
@@ -49,10 +54,11 @@ async function subs(role: string, col?: string, val?: string) {
   return data ?? [];
 }
 async function booking(id: string) {
-  const { data } = await sb.from("apt_bookings").select("id, guest_name, lang, rental_slug").eq("id", id).maybeSingle();
+  const { data } = await sb.from("sp_stays").select("id, kind, guest_name, lang, rental_slug").eq("id", id).maybeSingle();
   if (!data) return null;
   const { data: r } = await sb.from("rentals").select("name_hu, name_he, name_en").eq("slug", data.rental_slug).maybeSingle();
-  return { ...data, house_hu: r?.name_hu || r?.name_en || "", house_he: r?.name_he || r?.name_en || "", house_en: r?.name_en || r?.name_hu || "" };
+  const mh = data.kind === "motorhome";
+  return { ...data, house_hu: r?.name_hu || r?.name_en || (mh ? "Lakóautó" : ""), house_he: r?.name_he || r?.name_en || (mh ? "קרוואן" : ""), house_en: r?.name_en || r?.name_hu || (mh ? "Motorhome" : "") };
 }
 async function hostName(id: string) {
   const { data } = await sb.from("providers").select("name").eq("id", id).maybeSingle();
@@ -102,7 +108,7 @@ Deno.serve(async (req) => {
   } else if (table === "apt_requests" && op === "INSERT") {
     const b = await booking(r.booking_id);
     if (r.kind === "checkout") {
-      await send(await subs("host", "provider_id", r.provider_id), () => ({ title: `🧳 Elutazott · ${b?.house_hu ?? ""}`, body: `${b?.guest_name ?? ""} elhagyta a házat.`, tag: "aco" + r.id, url: "./host.html" }));
+      await send(await subs("host", "provider_id", r.provider_id), () => ({ title: b?.kind === "motorhome" ? `🚐 Visszahozta · ${b?.house_hu ?? ""}` : `🧳 Elutazott · ${b?.house_hu ?? ""}`, body: b?.kind === "motorhome" ? `${b?.guest_name ?? ""} visszahozta a lakóautót.` : `${b?.guest_name ?? ""} elhagyta a házat.`, tag: "aco" + r.id, url: "./host.html" }));
     } else {
       const note = r.note ? " · " + (r.lang === "hu" ? r.note : (r.note_tr?.hu || r.note)) : "";
       await send(await subs("host", "provider_id", r.provider_id), () => ({ title: `🛎 Kérés · ${b?.house_hu ?? ""}${r.scheduled_for ? " · " + whenHu(r.scheduled_for) : ""}`, body: `${b?.guest_name ?? ""}: ${itemsOf(r.items, "hu")}${note}`, tag: "arq" + r.id, url: "./host.html" }));
