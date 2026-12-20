@@ -49,6 +49,9 @@ ol.st span{color:var(--muted);font-size:14.5px}
 .no{background:var(--bad-bg);color:var(--bad);border-radius:14px;padding:11px 13px;font-size:14.5px;margin-top:10px}
 .foot{text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
 .hide{display:none}
+.pl{display:none;margin:12px 0 2px;font-size:16px;font-weight:700}
+@page{size:A4;margin:10mm}
+@media print{body{background:#fff;padding:0}.hero{height:190px;border-radius:18px;-webkit-print-color-adjust:exact;print-color-adjust:exact}main{max-width:none;padding:12px 0 0}.card{box-shadow:none;border:1px solid var(--line);break-inside:avoid}.langs,.tabs{display:none!important}.hide{display:block!important}.pl{display:block}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -111,6 +114,7 @@ es:{dir:'ltr',h1:'Guía de la app 📲',hp:'Todo lo que necesitas saber – en u
  foot:'Ozora Camp · ¡Buen viaje! 🙏',host_apt:'el anfitrión',host_mh:'el dueño de la autocaravana'}};
 const qs=new URLSearchParams(location.search);
 const KIND=qs.get('k')==='mh'?'mh':'apt';
+const PRINT=qs.has('print');
 let L=qs.get('l');if(!T[L]){const n=(navigator.language||'').slice(0,2);L=T[n]?n:'en'}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tab=/android/i.test(navigator.userAgent)?'and':'ios';
@@ -126,7 +130,7 @@ function render(){
   <section class="card"><div class="kick">${x(t.k2)}</div><h2>${x(t.h_open)}</h2>${steps(t.open)}</section>
   <section class="card"><div class="kick">${x(t.k3)}</div><h2>${x(t.h_inst)}</h2><p class="lead">${x(t.lead_inst)}</p>
     <div class="tabs"><button data-t="ios" class="${tab==='ios'?'on':''}">${x(t.tI)}</button><button data-t="and" class="${tab==='and'?'on':''}">${x(t.tA)}</button></div>
-    ${steps(t[tab])}</section>
+    ${PRINT?`<h3 class="pl">${x(t.tI)}</h3>${steps(t.ios)}<h3 class="pl">${x(t.tA)}</h3>${steps(t.and)}`:steps(t[tab])}</section>
   <section class="card"><div class="kick">${x(t.k4)}</div><h2>${x(t.h_push)}</h2>${steps(t.push)}<div class="tip">${x(t.push_tip)}</div></section>
   <section class="card"><div class="kick">${x(t.k5)}</div><h2>${x(t.h_rules)}</h2><div class="ok">${x(t.r_ok)}</div><div class="no">${x(t.r_no)}</div><div class="tip">${x(t.r_em)}</div></section>
   <div class="foot">${x(t.foot)}</div>`;

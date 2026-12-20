@@ -49,6 +49,9 @@ ol.st span{color:var(--muted);font-size:14.5px}
 .no{background:var(--bad-bg);color:var(--bad);border-radius:14px;padding:11px 13px;font-size:14.5px;margin-top:10px}
 .foot{text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
 .hide{display:none}
+.pl{display:none;margin:12px 0 2px;font-size:16px;font-weight:700}
+@page{size:A4;margin:10mm}
+@media print{body{background:#fff;padding:0}.hero{height:190px;border-radius:18px;-webkit-print-color-adjust:exact;print-color-adjust:exact}main{max-width:none;padding:12px 0 0}.card{box-shadow:none;border:1px solid var(--line);break-inside:avoid}.langs,.tabs{display:none!important}.hide{display:block!important}.pl{display:block}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -74,14 +77,14 @@ ol.st span{color:var(--muted);font-size:14.5px}
 <section class="card"><div class="kick">2 · Telepítés</div><h2>Tedd ki az appot a kezdőképernyőre</h2>
 <p class="lead">Így kapsz értesítést, és egy koppintással megnyílik.</p>
 <div class="tabs"><button data-t="ios" class="on">🍎 iPhone</button><button data-t="and">🤖 Android</button></div>
-<ol class="st" id="ios">
+<h3 class="pl">🍎 iPhone</h3><ol class="st" id="ios">
 <li><div><b>🧭 Nyisd meg a Safarit</b><span>Írd be: vivi-aviel.github.io/ozora-camp/host.html – vagy olvasd be a QR-kódot a kamerával 📷.</span></div></li>
 <li><div><b>⬆️ Koppints a megosztás gombra</b><span>Négyzet felfelé mutató nyíllal, lent középen (újabb iPhone: előbb ⋯, aztán „Megosztás”).</span></div></li>
 <li><div><b>➕ „Főképernyőhöz adás”</b><span>Görgess lejjebb, ha nem látod rögtön.</span></div></li>
 <li><div><b>✅ Jobb fent: „Hozzáadás”</b><span>Megjelenik az új ikon: Ozora Vendégek.</span></div></li>
 <li><div><b>🏠 Mostantól mindig az ikonról nyisd meg</b><span>Ne a Safariból – az ikonról működik az értesítés.</span></div></li>
 </ol>
-<ol class="st hide" id="and">
+<h3 class="pl">🤖 Android</h3><ol class="st hide" id="and">
 <li><div><b>🌐 Nyisd meg a Chrome-ot</b><span>Írd be: vivi-aviel.github.io/ozora-camp/host.html – vagy olvasd be a QR-kódot 📷.</span></div></li>
 <li><div><b>⋮ Koppints a három pöttyre</b><span>Jobb fent.</span></div></li>
 <li><div><b>📲 „Alkalmazás telepítése”</b><span>Vagy „Hozzáadás a kezdőképernyőhöz” → „Telepítés”.</span></div></li>

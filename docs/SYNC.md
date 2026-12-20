@@ -83,6 +83,11 @@ Separate from the rooms app; Katalin has nothing to do with it.
   - Owner guide (Hungarian): `https://vivi-aviel.github.io/ozora-camp/host-help.html`
   - Guest closing email (apartment AND motorhome), in the guest's language: all booking details + big button and QR to the app + link "How to install the app" → guest guide. Apartment app link: `apt.html?b={apt_bookings.id}&k={apt_bookings.app_token}` (already there). Motorhome app link: `apt.html?b={rv_requests.id}&k={rv_requests.token}` (Need 3). Guest language hu/unknown → en.
   - Owner email (Hungarian) when a booking of his is confirmed: guest first name, dates (motorhome: pick-up/return place), number of guests, booking ref, NO guest price/email/phone, button to `https://vivi-aviel.github.io/ozora-camp/host.html` + link to the owner guide. Owner login = phone + 4-digit PIN that Aviel sets in admin/apts.html (never put the PIN in an email).
+- 2026-12-20: **Need 4 update – Aviel wants the guides as PDF attachments in the closing emails.** Ready-made PDFs (fetch the file and attach it; base URL `https://vivi-aviel.github.io/ozora-camp/assets/pdf/`):
+  - Apartment guest: `Ozora-Camp-app-guide-{he|en|es}.pdf` (hu/unknown → en)
+  - Motorhome guest: `Ozora-Camp-app-guide-motorhome-{he|en|es}.pdf` (hu/unknown → en)
+  - Owner (any kind), Hungarian: `Ozora-Camp-partner-kezikonyv-hu.pdf`
+  Keep the link to help.html / host-help.html in the email too. File names won't change; the apps chat regenerates the content when the app changes.
 
 ## Site chat – owns these (apps chat: do not touch)
 camp.html, motorhomes.html, rv-*, host-agreement.html, owner-agreement.html, privacy.html, admin/index.html (except the one menu line above),
