@@ -408,6 +408,7 @@ const PHONE='972526821668';
 const sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 const FALLBACK={big:{slug:'big',capacity:6,name_he:'קרוואן גדול (עד 6 אנשים)',name_en:'Large motorhome (up to 6 people)',owner_name:'Vidák József, Hungary',price:{day:360,clean:150,gas:50,fee:50,legs:{camp:100,bud:200,air:200},deposit:1500}},small:{slug:'small',capacity:3,name_he:'קרוואן קומפקטי – Citroën Jumper (עד 3 אנשים)',name_en:'Compact motorhome – Citroën Jumper (up to 3 people)',owner_name:'Vidák József, Hungary',price:{day:360,clean:150,gas:50,fee:50,legs:{camp:100,bud:200,air:200},deposit:1500}}};
 let U=null,valid=false,P=null;
+const REDONE={'4SJD2SNQ':8}; // bookings whose day count was corrected – old links (old day count) no longer open
 const T={he:{invalid:'הקישור לחוזה לא תקין. בקשו קישור חדש בוואטסאפ.',title:'חוזה השכרת קרוואן',ref:'הזמנה מס׳',bookT:'פרטי ההזמנה',priceT:'מחיר ותשלום',
 rv:'קרוואן',big:'קרוואן גדול (עד 6 אנשים)',small:'קרוואן קומפקטי – Citroën Jumper (עד 3 אנשים)',pick:'איסוף',ret:'החזרה',days:'ימים',daysL:'מספר ימים',ppl:'מספר אנשים',renter:'שם המזמין',
 camp:'המתחם של Ozora Camp (סימונטורניה)',bud:'בודפשט',air:'שדה התעופה של בודפשט',
@@ -431,7 +432,7 @@ const B={ref:q.get('r')||'',type:q.get('t'),pd:q.get('pd'),rd:q.get('rd'),pl:q.g
 const pd=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return null;const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
 const days=(()=>{const dn=+q.get('dn');return Number.isInteger(dn)&&dn>0&&dn<61?dn:(pd(B.rd)-pd(B.pd))/864e5})();
 function compute(){const pr=U&&U.price;if(!pr)return;const legs=pr.legs||{};
- valid=/^[A-Za-z0-9]{4,16}$/.test(B.ref)&&days>0&&days<60&&(pr.legs?legs[B.pl]!=null&&legs[B.rl]!=null:true)&&B.ppl>0&&B.ppl<=(U.capacity||1);
+ valid=/^[A-Za-z0-9]{4,16}$/.test(B.ref)&&days>0&&days<60&&(pr.legs?legs[B.pl]!=null&&legs[B.rl]!=null:true)&&B.ppl>0&&B.ppl<=(U.capacity||1)&&!(B.ref in REDONE&&days!==REDONE[B.ref]);
  if(!valid)return;const rent=days*pr.day,del=pr.legs?legs[B.pl]+legs[B.rl]:0,tot=rent+(pr.clean||0)+(pr.gas||0)+(pr.fee||0)+del;P={rent,del,tot,now:tot,later:0}}
 const eur=n=>'<span class="num">€'+n.toLocaleString('en-US')+'</span>';
 const eurT=n=>'€'+Number(n).toLocaleString('en-US');
