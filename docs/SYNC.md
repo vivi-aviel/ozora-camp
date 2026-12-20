@@ -88,6 +88,54 @@ Separate from the rooms app; Katalin has nothing to do with it.
   - Motorhome guest: `Ozora-Camp-app-guide-motorhome-{he|en|es}.pdf` (hu/unknown → en)
   - Owner (any kind), Hungarian: `Ozora-Camp-partner-kezikonyv-hu.pdf`
   Keep the link to help.html / host-help.html in the email too. File names won't change; the apps chat regenerates the content when the app changes.
+- 2026-12-20: **Need 5 – exact app section for the closing emails (Aviel approved the idea; wording by the apps chat).**
+  Order in every closing email: 1) all booking details as today → 2) the app section below → 3) QR + button → 4) install steps → 5) 🔔 notifications (most important) → 6) attached PDF (see Need 4 update).
+  `{host}` = apartment: he "בעל הדירה" / en "the host" / es "el anfitrión"; motorhome: he "בעל הקרוואן" / en "the motorhome owner" / es "el dueño de la autocaravana".
+
+  **Guest – Hebrew**
+  > **📲 הורידו את האפליקציה של Ozora Camp**
+  > דרך האפליקציה אתם מחוברים ישירות ל{host}: מדברים איתו, מבקשים דברים, מדווחים על תקלה ומקבלים שירות בכל מה שתצטרכו – לאורך כל ההזמנה.
+  > 🌍 **האפליקציה מתרגמת הכל אוטומטית.** רוב ההונגרים לא מדברים אנגלית – אתם כותבים בעברית, {host} קורא בהונגרית, והתשובה שלו מגיעה אליכם בעברית.
+  > [QR] [כפתור: פתחו את האפליקציה]
+  > **התקנה (דקה אחת):**
+  > 🍎 אייפון: פותחים בספארי ← כפתור השיתוף ⬆️ ← „הוספה למסך הבית" ← „הוספה"
+  > 🤖 אנדרואיד: פותחים בכרום ← ⋮ ← „התקנת אפליקציה"
+  > **🔔 הכי חשוב – להפעיל התראות!** פותחים את האפליקציה מהאייקון במסך הבית, לוחצים „הפעילו התראות" ← „אישור". בלי זה לא תדעו כש{host} עונה לכם. באייפון ההתראות עובדות רק כשפותחים מהאייקון.
+  > 📎 מצורף מדריך מלא (PDF): מה יש באפליקציה ואיך משתמשים בה.
+
+  **Guest – English**
+  > **📲 Download the Ozora Camp app**
+  > The app connects you directly with {host}: chat, ask for things, report a problem and get help with anything you need – for your whole booking.
+  > 🌍 **The app translates everything automatically.** Most Hungarians don't speak English – you write in English, {host} reads it in Hungarian, and the reply reaches you in English.
+  > [QR] [Button: Open the app]
+  > **Install (one minute):**
+  > 🍎 iPhone: open in Safari → Share ⬆️ → "Add to Home Screen" → "Add"
+  > 🤖 Android: open in Chrome → ⋮ → "Install app"
+  > **🔔 Most important – turn on notifications!** Open the app from the home-screen icon, tap "Turn on notifications" → "Allow". Without it you won't know when {host} replies. On iPhone, notifications only work when you open the app from the icon.
+  > 📎 Full guide attached (PDF): what's in the app and how to use it.
+
+  **Guest – Spanish**
+  > **📲 Descarga la app de Ozora Camp**
+  > La app te conecta directamente con {host}: chatea, pide lo que necesites, avisa de un problema y recibe ayuda en todo – durante toda tu reserva.
+  > 🌍 **La app lo traduce todo automáticamente.** La mayoría de los húngaros no habla inglés – tú escribes en español, {host} lo lee en húngaro y su respuesta te llega en español.
+  > [QR] [Botón: Abrir la app]
+  > **Instalar (un minuto):**
+  > 🍎 iPhone: ábrela en Safari → Compartir ⬆️ → "Añadir a pantalla de inicio" → "Añadir"
+  > 🤖 Android: ábrela en Chrome → ⋮ → "Instalar aplicación"
+  > **🔔 Lo más importante – ¡activa los avisos!** Abre la app desde el icono de la pantalla de inicio, pulsa "Activar avisos" → "Permitir". Sin esto no sabrás cuándo {host} te responde. En iPhone, los avisos solo funcionan si abres la app desde el icono.
+  > 📎 Guía completa adjunta (PDF): qué hay en la app y cómo usarla.
+
+  **Owner – Hungarian** (button → `https://vivi-aviel.github.io/ozora-camp/host.html`, attach `Ozora-Camp-partner-kezikonyv-hu.pdf`)
+  > **📲 Az Ozora Camp app – csak így tudsz a vendégeiddel beszélni**
+  > A vendégeiddel kizárólag az appon keresztül tartod a kapcsolatot: üzenetek, kérések, hibák és vészhelyzet – minden egy helyen.
+  > 🌍 **Az app mindent automatikusan lefordít.** Nem kell angolul tudnod: te magyarul írsz, a vendég a saját nyelvén (angolul, héberül, spanyolul) kapja meg – az ő üzenetét pedig magyarul olvasod.
+  > [QR] [Gomb: Az app megnyitása]
+  > **Belépés:** telefonszám + 4 jegyű PIN-kód (Aviel küldi el neked).
+  > **Telepítés (1 perc):**
+  > 🍎 iPhone: nyisd meg Safariban → Megosztás ⬆️ → „Főképernyőhöz adás" → „Hozzáadás"
+  > 🤖 Android: nyisd meg Chrome-ban → ⋮ → „Alkalmazás telepítése"
+  > **🔔 A legfontosabb – kapcsold be az értesítéseket!** Nyisd meg az appot a kezdőképernyő ikonjáról, koppints: „Bekapcsolás" → „Engedélyezés". Enélkül nem tudod, ha a vendég ír, kér valamit vagy baj van. iPhone-on az értesítés csak az ikonról megnyitva működik. Vészhelyzetnél nyomd meg: „Láttam".
+  > 📎 Csatolva: Partner kézikönyv (PDF) – mi van az appban és hogyan használd.
 
 ## Site chat – owns these (apps chat: do not touch)
 camp.html, motorhomes.html, rv-*, host-agreement.html, owner-agreement.html, privacy.html, admin/index.html (except the one menu line above),
