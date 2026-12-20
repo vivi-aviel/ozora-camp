@@ -140,7 +140,47 @@ async function pdf(name: string) {
   catch (e) { console.error("pdf fetch failed", name, String(e)); return []; }
 }
 const isTest = (name: unknown) => String(name ?? "").trim().toUpperCase().startsWith("TEST");
-const first = (n: unknown) => String(n ?? "").trim().split(/\s+/)[0] ?? "";
+// Owners read Latin letters only: Hebrew names are written in English letters (נאור → Naor).
+// First DeepL (secret DEEPL_API_KEY, same as decide-motorhome), else a simple letter-by-letter fallback.
+const HEB: Record<string, string> = { "ג": "g", "ד": "d", "ה": "h", "ז": "z", "ח": "ch", "ט": "t", "ך": "ch", "ל": "l", "מ": "m", "ם": "m",
+  "נ": "n", "ן": "n", "ס": "s", "ף": "f", "צ": "tz", "ץ": "tz", "ק": "k", "ר": "r", "ש": "sh", "ת": "t" };
+function heLatin(w: string): string {
+  const c = [...w.replace(/[\u0591-\u05C7'"׳״]/g, "")];
+  const V = new Set(["א", "ע", "ו", "י"]);
+  let o = "";
+  c.forEach((ch, i) => {
+    const st = i === 0, nx = c[i + 1], pv = c[i - 1], last = i === c.length - 1;
+    let x = "";
+    if (ch === "ו") x = st ? "v" : nx === "ו" ? "" : pv === "ו" ? "v" : "o";
+    else if (ch === "י") x = st ? "y" : nx === "י" ? "" : "i";
+    else if (ch === "א" || ch === "ע") x = (st && (nx === "ו" || nx === "י")) ? "" : pv === "י" && !last ? "e" : pv && V.has(pv) ? "" : "a";
+    else if (ch === "ה" && last) x = "a";
+    else if (ch === "ב") x = st ? "b" : "v";
+    else if (ch === "כ") x = st ? "k" : "ch";
+    else if (ch === "פ") x = st ? "p" : "f";
+    else x = HEB[ch] ?? ch;
+    // two consonants in a row: Hebrew leaves out the vowel – add an "a" (דנה → Dana)
+    if (o && x && !/[aeiouy]$/.test(o) && /^[^aeiouy]/.test(x) && !V.has(ch) && !(ch === "ה" && last) && pv && !V.has(pv)) o += "a";
+    o += x;
+  });
+  return o.charAt(0).toUpperCase() + o.slice(1);
+}
+async function first(n: unknown): Promise<string> {
+  const w = String(n ?? "").trim().split(/\s+/)[0] ?? "";
+  if (!/[\u0590-\u05FF]/.test(w)) return w;
+  const raw = Deno.env.get("DEEPL_API_KEY") ?? "";
+  const key = (raw.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(:fx)?/i) ?? [raw.trim()])[0];
+  if (key) {
+    try {
+      const r = await fetch(`${key.endsWith(":fx") ? "https://api-free.deepl.com" : "https://api.deepl.com"}/v2/translate`, {
+        method: "POST", headers: { "Authorization": `DeepL-Auth-Key ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ text: [w], source_lang: "HE", target_lang: "EN-GB", context: "This is a person's first name." }) });
+      const t = r.ok ? String((await r.json())?.translations?.[0]?.text ?? "").trim() : "";
+      if (t && /^[A-Za-z][A-Za-z' -]{0,30}$/.test(t)) return t;
+    } catch (e) { console.error("name translate failed", String(e).slice(0, 100)); }
+  }
+  return heLatin(w);
+}
 // Hungarian email to the owner when a booking of his is confirmed. No guest price, email or phone. Never a PIN.
 function ownerMail(title: string, intro: string, rows: [string, string][]) {
   const app = ownerApp();
@@ -220,7 +260,7 @@ Deno.serve(async (req) => {
     const oTo = isTest(c.signer_name) ? AVIEL : String(pv?.email ?? "").trim();
     if (oTo) {
       const [oh, ot] = ownerMail("Visszaigazolt foglalás", "A foglalás végleges, a vendég kifizette. A részletek:", [
-        ["Vendég", first(c.signer_name)], ["Lakóautó", ru?.name_hu || ru?.name_en || bk.type], ["Átvétel", `${d(bk.pd)} · ${PH[bk.pl] ?? ""}`], ["Visszaadás", `${d(bk.rd)} · ${PH[bk.rl] ?? ""}`],
+        ["Vendég", await first(c.signer_name)], ["Lakóautó", ru?.name_hu || ru?.name_en || bk.type], ["Átvétel", `${d(bk.pd)} · ${PH[bk.pl] ?? ""}`], ["Visszaadás", `${d(bk.rd)} · ${PH[bk.rl] ?? ""}`],
         ["Napok", String(days)], ["Személyek", String(bk.ppl ?? "")], ["Foglalási szám", "#" + c.ref]]);
       owner = { to: oTo, subject: `${isTest(c.signer_name) ? "[TEST → owner] " : ""}Visszaigazolt foglalás #${c.ref} – ${d(bk.pd)}–${d(bk.rd)}`, html: oh, text: ot, att: await pdf(OWNER_PDF) };
     } else ownerNote = "owner has no email";
@@ -287,7 +327,7 @@ Deno.serve(async (req) => {
     const oTo = isTest(bk.guest_name) ? AVIEL : String(pv?.email ?? "").trim();
     if (oTo) {
       const [oh, ot] = ownerMail("Visszaigazolt foglalás", "A foglalás végleges, a vendég kifizette. A részletek:", [
-        ["Vendég", first(bk.guest_name)], ["Szállás", ru?.name_hu || ru?.name_en || bk.rental_slug], ["Érkezés", `${d(bk.check_in)} (${cin}-tól)`], ["Távozás", `${d(bk.check_out)} (${cout}-ig)`],
+        ["Vendég", await first(bk.guest_name)], ["Szállás", ru?.name_hu || ru?.name_en || bk.rental_slug], ["Érkezés", `${d(bk.check_in)} (${cin}-tól)`], ["Távozás", `${d(bk.check_out)} (${cout}-ig)`],
         ["Éjszakák", String(n)], ["Vendégek", String(bk.guests)], ["Foglalási szám", "#" + bk.ref]]);
       owner = { to: oTo, subject: `${isTest(bk.guest_name) ? "[TEST → owner] " : ""}Visszaigazolt foglalás #${bk.ref} – ${d(bk.check_in)}–${d(bk.check_out)}`, html: oh, text: ot, att: await pdf(OWNER_PDF) };
     } else ownerNote = "owner has no email";
