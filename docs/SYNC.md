@@ -161,3 +161,18 @@ SQL notes: supabase/apartments.sql and the other non rooms_/apt_ files.
   - Owner email (Hungarian) to providers.email on every closing: guest first name, dates (motorhome: pick-up/return place, days), guests, ref – no guest price/email/phone, never a PIN → owner app section (Need 5) → QR + button to host.html → Partner kézikönyv PDF attached + link to host-help.html. TEST… names go to Aviel. Owner without email → admin shows "owner has no email – send on WhatsApp". Copies to Aviel.
 - 2026-12-21: apt_bookings had lost SELECT/INSERT/UPDATE/DELETE for the `authenticated` role (admin saw no apartment requests). Restored with `grant select, insert, update, delete on public.apt_bookings to authenticated` – RLS is_admin() still protects it. Apps chat: please don't revoke these.
 - Need 2 (door QR) – not on the site side yet. Plan: show it in admin unit edit for printing, read from apt_doors (read only).
+- 2026-12-21: **Daily jobs (site chat, new edge function `daily-jobs`, cron `ozora-daily-jobs` 06:05 UTC daily)**, reads sp_stays (read only):
+  - 7 days before arrival → guest reminder (he/en/es): dates/times, address + Maps/Waze (apartments), pick-up/return place + documents + cash deposit (motorhomes), "bring HUF cash for extras", app button + 🔔.
+  - Check-out day → email to Aviel with today's departures (collect the 25% extras commission; motorhome: vehicle + deposit back).
+  - Day after check-out → "How was it?" email → new page `review.html?b={stay id}&k={app_token}` (stars, text, ✅ 2028 waiting list). New tables `reviews`, `mail_log` (site chat). RPCs review_info / submit_review check id + app_token.
+  - Each email goes once (mail_log). TEST… names → Aviel only. `{k, test:"<TEST ref>"}` runs all steps for one TEST booking.
+- 2026-12-21: closing emails (guest + owner) now attach `Ozora-Camp.ics` (calendar event, first to last day).
+
+### Site chat → Needs for the apps chat (2026-12-21, Aviel approved)
+- **Need A – "house ready" check the day before arrival.** On check_in − 1 day the owner gets a task in host.html (push + Hungarian):
+  "Holnap érkeznek vendégek – minden kész?" with ticks: ☐ takarítás kész ☐ meleg víz 24/7 működik ☐ klíma működik ☐ ágynemű/törölköző ☐ kulcs/bejutás rendben.
+  All ticked → Aviel sees ✅ in admin/apts.html. Not all ticked by 18:00 Budapest → alert to Aviel (push + email). Motorhomes: ☐ tank tele ☐ gáz ☐ takarítás ☐ papírok az autóban.
+  Hot water 24/7 is mandatory in every contract – a "no" there is an urgent issue.
+- **Need B – handover photos.** Motorhome pick-up and return (and apartment check-in, optional): the owner takes 4–8 photos in host.html (outside 4 sides, interior, fuel gauge/km), the guest sees them in apt.html and taps "✅ I confirm this is the state". Store with time; keep until 30 days after check-out. This protects everyone in a damage/deposit dispute.
+- **Need C – emergency card in apt.html** (he/en/es, owner side hu): 112, nearest hospital + pharmacy + ATM + supermarket for the stay's area (rentals.info.area lat/lng → per-village list kept by Aviel), Aviel's WhatsApp, the owner's chat. Works offline (cache it in the service worker).
+- **Need D – extras commission numbers.** From apt_requests (status done, kind = paid extras) give per booking: total extras in HUF and 25% commission, shown to Aviel in admin/apts.html and on the check-out day. Expose a read-only view (e.g. `apt_extras_due(booking_id, total_huf, commission_huf)`) so the site's daily-jobs email can list the amount per departure. Owner sees only "commission due to Ozora Camp: X Ft, by check-out day".

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4E6B5C">
+<meta name="robots" content="noindex">
+<title>Ozora Camp – How was your stay?</title>
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#22302B;--muted:#6E7B74;--line:#DDE3DC;--sand:#F6F7F3;--sage:#4E6B5C;--sage-bg:#E9EEE8;--bad:#B42318;--r:18px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sand);color:var(--ink);font-family:Heebo,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:300;font-size:16px;line-height:1.55}
+b,strong{font-weight:500}
+.hero{position:relative;height:220px;color:#fff;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,30,26,.25),rgba(20,30,26,.7))}
+.hero .in{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 18px 18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-weight:500;letter-spacing:.14em;font-size:14px}
+.langs{display:flex;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:3px}
+.langs button{border:0;background:none;color:#fff;font:inherit;font-size:13px;font-weight:500;border-radius:99px;padding:4px 11px;cursor:pointer}
+.langs button.on{background:#fff;color:var(--ink)}
+h1{margin:0;font-size:26px;font-weight:700;line-height:1.2}
+.hero p{margin:6px 0 0;opacity:.92}
+main{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+.card{background:#fff;border-radius:var(--r);box-shadow:0 10px 30px rgba(34,48,43,.08);padding:18px;margin-bottom:14px}
+.stars{display:flex;gap:6px;justify-content:center;margin:8px 0 4px;direction:ltr}
+.stars button{border:0;background:none;font-size:40px;line-height:1;cursor:pointer;color:#CBD3CC;padding:4px;min-width:48px;min-height:48px}
+.stars button.on{color:#E0A100}
+.slab{text-align:center;color:var(--muted);font-size:14px;min-height:20px}
+label{display:block;font-weight:500;margin:14px 0 6px}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;resize:vertical}
+.chk{display:flex;gap:10px;align-items:flex-start;background:var(--sage-bg);border-radius:12px;padding:12px;margin-top:14px;cursor:pointer;font-weight:400}
+.chk input{width:22px;height:22px;margin-top:2px;flex:none}
+.btn{display:block;width:100%;border:0;background:var(--sage);color:#fff;font:inherit;font-weight:500;font-size:17px;border-radius:12px;padding:14px;margin-top:16px;cursor:pointer;min-height:48px}
+.btn:disabled{opacity:.5}
+.err{color:var(--bad);font-size:14px;margin-top:8px;min-height:18px}
+.done{text-align:center}
+.done .big{font-size:46px}
+.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="hero"><img src="assets/img/lake-sm.jpg" alt="">
+  <div class="in">
+    <div class="top"><span class="brand">OZORA CAMP</span><div class="langs" id="langs"><button data-l="he">עב</button><button data-l="en">EN</button><button data-l="es">ES</button></div></div>
+    <div><h1 id="h1"></h1><p id="sub"></p></div>
+  </div>
+</header>
+<main id="main"><div class="card muted" id="msg">…</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB_URL='https://agihjbqthsdcnandfxmm.supabase.co',SB_KEY='sb_publishable_ACfHU3z5UXEioXVqwsK4DQ_XGJyfDTx';
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
+const q=new URLSearchParams(location.search),B=q.get('b')||'',K=q.get('k')||'';
+const T={
+ he:{h1:'איך היה?',sub:'נשמח לשמוע על השהות שלכם',hi:n=>`שלום ${n}, תודה שבחרתם ב-Ozora Camp!`,rate:'כמה כוכבים?',s:['','גרוע','לא משהו','בסדר','טוב מאוד','מושלם!'],txt:'מה אהבתם? מה אפשר לשפר?',ph:'כמה מילים…',wait:'שמרו לי מקום לפסטיבל 2028 – תעדכנו אותי ראשון כשההזמנות נפתחות',send:'שליחה',need:'בחרו מספר כוכבים',err:'משהו השתבש, נסו שוב',thx:'תודה רבה!',thx2:'קיבלנו את התגובה שלכם.',thxW:'שמרנו אתכם ברשימה ל-2028 – נעדכן אתכם ראשונים.',bad:'הקישור לא תקין או שפג תוקפו.',again:'כבר שלחתם תגובה – אפשר לעדכן אותה.'},
+ en:{h1:'How was it?',sub:"We'd love to hear about your stay",hi:n=>`Hi ${n}, thank you for choosing Ozora Camp!`,rate:'How many stars?',s:['','Bad','Not great','OK','Very good','Perfect!'],txt:'What did you like? What can we improve?',ph:'A few words…',wait:'Save me a spot for the 2028 festival – tell me first when booking opens',send:'Send',need:'Please choose a number of stars',err:'Something went wrong, please try again',thx:'Thank you!',thx2:'We got your review.',thxW:"You're on the 2028 list – we'll tell you first.",bad:'This link is not valid or has expired.',again:'You already sent a review – you can update it.'},
+ es:{h1:'¿Qué tal?',sub:'Nos encantaría saber cómo fue tu estancia',hi:n=>`Hola ${n}, ¡gracias por elegir Ozora Camp!`,rate:'¿Cuántas estrellas?',s:['','Mal','No muy bien','Bien','Muy bien','¡Perfecto!'],txt:'¿Qué te gustó? ¿Qué podemos mejorar?',ph:'Unas palabras…',wait:'Guárdame un sitio para el festival 2028 – avísame primero cuando abran las reservas',send:'Enviar',need:'Elige un número de estrellas',err:'Algo salió mal, inténtalo de nuevo',thx:'¡Muchas gracias!',thx2:'Recibimos tu opinión.',thxW:'Estás en la lista de 2028 – te avisaremos primero.',bad:'El enlace no es válido o ha caducado.',again:'Ya enviaste una opinión – puedes actualizarla.'}};
+let L='he',info=null,stars=0,sent=false,wait=false;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function setLang(l){L=T[l]?l:'en';document.documentElement.lang=L;document.documentElement.dir=L==='he'?'rtl':'ltr';
+  document.querySelectorAll('#langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));draw()}
+function draw(){const t=T[L];document.getElementById('h1').textContent=t.h1;document.getElementById('sub').textContent=t.sub;
+  const m=document.getElementById('main');
+  if(info===false){m.innerHTML=`<div class="card muted">${esc(t.bad)}</div>`;return}
+  if(!info){m.innerHTML='<div class="card muted">…</div>';return}
+  if(sent){m.innerHTML=`<div class="card done"><div class="big">💚</div><h2>${esc(t.thx)}</h2><p>${esc(t.thx2)}</p>${wait?`<p><b>${esc(t.thxW)}</b></p>`:''}</div>`;return}
+  const tx=document.getElementById('tx')?.value||'';
+  m.innerHTML=`<div class="card"><p>${esc(t.hi(info.name||''))}</p>${info.done?`<p class="muted">${esc(t.again)}</p>`:''}
+  <label>${esc(t.rate)}</label><div class="stars" id="st">${[1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" class="${i<=stars?'on':''}" aria-label="${i}">★</button>`).join('')}</div><div class="slab">${esc(t.s[stars]||'')}</div>
+  <label for="tx">${esc(t.txt)}</label><textarea id="tx" maxlength="2000" placeholder="${esc(t.ph)}">${esc(tx)}</textarea>
+  <label class="chk"><input type="checkbox" id="wt" ${wait?'checked':''}><span>${esc(t.wait)}</span></label>
+  <button class="btn" id="go">${esc(t.send)}</button><div class="err" id="er"></div></div>`;
+  document.querySelectorAll('#st button').forEach(b=>b.onclick=()=>{stars=+b.dataset.s;draw()});
+  document.getElementById('wt').onchange=e=>{wait=e.target.checked};
+  document.getElementById('go').onclick=async e=>{const er=document.getElementById('er');if(!stars){er.textContent=t.need;return}
+    e.target.disabled=true;const {data,error}=await sb.rpc('submit_review',{p_b:B,p_k:K,p_stars:stars,p_text:document.getElementById('tx').value.trim(),p_wait:wait});
+    if(error||!data){e.target.disabled=false;er.textContent=t.err;return}sent=true;draw()}}
+document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+(async()=>{const qs=q.get('l');
+  if(!/^[0-9a-f-]{36}$/.test(B)||K.length<20){info=false;setLang(qs||'he');return}
+  const {data,error}=await sb.rpc('review_info',{p_b:B,p_k:K});info=error||!data?false:data;
+  setLang(qs||(info&&info.lang)||'he')})();
+</script>
+</body>
+</html>
