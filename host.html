@@ -295,9 +295,19 @@ async function sendMsg(s,txt){
     await load()}
   catch(e){pending=pending.filter(x=>x!==tmp);render();toast(isOffline(e)?'Nincs internet – nem ment el.':'Hiba történt, próbáld újra.',true)}
 }
+/* emergency card (Need C) – the same places the guest sees */
+const PLACES={iregszemcse:{hosp:[['Siófoki Kórház – Rendelőintézet','8600 Siófok, Semmelweis u. 1.'],['Balassa János Kórház','7100 Szekszárd, Béri Balogh Ádám u. 5–7.']],pharm:[['Viktória Gyógyszertár','7095 Iregszemcse, Rákóczi u. 4. · H–P 8:00–16:30']],atm:[['OTP ATM (0–24)','7095 Iregszemcse, Bartók Béla út 1.'],['MBH ATM','7095 Iregszemcse, Kossuth Lajos tér 10.']],shop:[['Ezerjó Coop Szupermarket','7095 Iregszemcse, Kossuth tér 5–6.']]}};
+function sosCardHu(){
+  const areas=[...new Set(((D&&D.houses)||[]).map(h=>Object.keys(PLACES).find(k=>String(h.slug||'').startsWith(k))).filter(Boolean))];const mh=((D&&D.houses)||[]).some(h=>h.kind==='motorhome');
+  const r=(ic,a,b)=>`<div class="stay-meta" style="padding:6px 0;border-top:1px solid var(--line,#DDE3DC)"><b style="color:var(--ink,#22302B)">${ic} ${esc(a)}</b><br>${esc(b)}</div>`;
+  return `<details class="card" style="margin-top:12px"><summary><b>🆘 Vészhelyzeti kártya</b> <span class="small muted">– ezt látja a vendég is</span></summary>
+    ${r('🚑','112','Életveszély – mentő, rendőrség, tűzoltóság')}${r('🩺','1830','Orvosi ügyelet (nem életveszély)')}${mh?r('🚗','188','Magyar Autóklub – műszaki segély az úton'):''}
+    ${areas.map(a=>{const A=PLACES[a];return A.hosp.map(p=>r('🏥',p[0],p[1])).join('')+A.pharm.map(p=>r('💊',p[0],p[1])).join('')+A.atm.map(p=>r('🏧',p[0],p[1])).join('')+A.shop.map(p=>r('🛒',p[0],p[1])).join('')}).join('')}
+    ${r('🟢','Aviel – Ozora Camp','WhatsApp: +972 52-682-1668')}</details>`;
+}
 function vIssues(el){
   const all=(D.issues||[]).slice().reverse();const open=all.filter(i=>i.status==='open'),done=all.filter(i=>i.status!=='open').slice(0,15);
-  el.innerHTML=`${open.length?open.map(i=>issueCard(i,true)).join(''):'<div class="card empty">Nincs nyitott hiba. 👍</div>'}${done.length?'<h3 style="margin:8px 4px 0">Megoldva</h3>'+done.map(i=>issueCard(i,true)).join(''):''}`;
+  el.innerHTML=`${open.length?open.map(i=>issueCard(i,true)).join(''):'<div class="card empty">Nincs nyitott hiba. 👍</div>'}${done.length?'<h3 style="margin:8px 4px 0">Megoldva</h3>'+done.map(i=>issueCard(i,true)).join(''):''}${sosCardHu()}`;
   bindIssues(el);
 }
 function vAviel(el){
