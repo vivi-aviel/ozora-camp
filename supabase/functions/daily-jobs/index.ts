@@ -158,13 +158,20 @@ Deno.serve(async (req) => {
     const owner = (s: any) => P.get((U.get(s.rental_slug) as any)?.provider_id) ?? "-";
     const icon = (s: any) => s.kind === "motorhome" ? "🚐" : "🏠";
     const aRows: [string, string][] = (arr ?? []).map((s: any) => [`#${s.ref}`, `${icon(s)} ${unitName(s, "he")} · ${s.guest_name} · בעלים: ${owner(s)} · ${ready(s)}`]);
-    const dRows: [string, string][] = deps.map((s: any) => [`#${s.ref}`, `${icon(s)} ${unitName(s, "he")} · ${s.guest_name} · בעלים: ${owner(s)}`]);
+    // commission on extras per departure (view apt_extras_due, apps chat Need D)
+    const dIds = deps.map((s: any) => s.id);
+    const { data: dues } = dIds.length ? await db.from("apt_extras_due").select("booking_id,total_huf,commission_huf,n_extras").in("booking_id", dIds) : { data: [] as any[] };
+    const DUE = new Map((dues ?? []).map((x: any) => [x.booking_id, x]));
+    const ft = (n: number) => Number(n || 0).toLocaleString("en-US").replace(/,/g, " ") + " Ft";
+    const due = (s: any) => { const x: any = DUE.get(s.id); return x && x.commission_huf > 0 ? `💰 עמלה לגבות: ${ft(x.commission_huf)} (${x.n_extras} תוספות, סה״כ ${ft(x.total_huf)})` : "אין תוספות – אין עמלה"; };
+    const dueSum = deps.reduce((a: number, s: any) => a + (Number((DUE.get(s.id) as any)?.commission_huf) || 0), 0);
+    const dRows: [string, string][] = deps.map((s: any) => [`#${s.ref}`, `${icon(s)} ${unitName(s, "he")} · ${s.guest_name} · בעלים: ${owner(s)} · ${due(s)}`]);
     const h3 = (x: string) => `<h3 style="font-size:17px;margin:20px 0 4px">${esc(x)}</h3>`;
     const body = (aRows.length ? h3(`הגעות היום (${aRows.length})`) + table(aRows) : "")
-      + (dRows.length ? h3(`עזיבות היום (${dRows.length})`) + table(dRows) + p("היום בעלי הבית צריכים להעביר לך את העמלה (25%) על התוספות שהוזמנו באפליקציה – ארוחות והסעות. בקרוואן: לוודא שהרכב הוחזר ושהפיקדון הוחזר ללקוח.") : "")
+      + (dRows.length ? h3(`עזיבות היום (${dRows.length})`) + table(dRows) + p(`${dueSum ? `<b>סה״כ עמלה לגבות היום: ${ft(dueSum)}</b><br>` : ""}היום בעלי הבית צריכים להעביר לך את העמלה (25%) על התוספות שהוזמנו באפליקציה – ארוחות והסעות. בקרוואן: לוודא שהרכב הוחזר ושהפיקדון הוחזר ללקוח.`) : "")
       + btn(`${SITE}/admin/apts.html`, "פתח את הצ׳אטים");
     const bad = aRows.some(([, v]) => /🚨|❌|⚠️|⏳/.test(v));
-    await send(AVIEL, `${bad ? "⚠️ " : ""}היום – ${aRows.length} הגעות, ${dRows.length} עזיבות (${d(today)})`, page("he", `היום – ${d(today)}`, body),
+    await send(AVIEL, `${bad ? "⚠️ " : ""}היום – ${aRows.length} הגעות, ${dRows.length} עזיבות${dueSum ? ` · עמלה ${ft(dueSum)}` : ""} (${d(today)})`, page("he", `היום – ${d(today)}`, body),
       [...(aRows.length ? ["הגעות היום:", ...aRows.map(([k, v]) => `${k} ${v}`)] : []), ...(dRows.length ? ["", "עזיבות היום (לגבות עמלה 25% על תוספות):", ...dRows.map(([k, v]) => `${k} ${v}`)] : [])].join("\n"));
     out.push(`today a${aRows.length} d${dRows.length}`);
   }
