@@ -108,3 +108,20 @@ begin
        from public.apt_issues i where i.provider_id = v_p and i.created_at > now() - interval '60 days'), '[]'::jsonb));
 end $function$
 ;
+
+-- Need E (2026-12-21): a motorhome counts as "confirmed" only when it is PAID (rv_contracts.paid_at).
+-- Approved but unpaid stays "approved" (several customers can be approved for the same dates; only the payer is real).
+create or replace view public.sp_stays as
+ SELECT b.id, 'apartment'::text AS kind, b.ref, b.rental_slug, r.provider_id, b.guest_name, b.lang, b.phone, b.check_in, b.check_out, b.guests, b.status, b.app_token, '{}'::jsonb AS extra
+   FROM apt_bookings b JOIN rentals r ON r.slug = b.rental_slug
+UNION ALL
+ SELECT q.id, 'motorhome'::text AS kind, q.ref, q.data ->> 'type'::text AS rental_slug, r.provider_id, q.data ->> 'name'::text AS guest_name,
+    COALESCE(q.data ->> 'lang'::text, 'en'::text) AS lang, q.data ->> 'phone'::text AS phone,
+    _sp_date(q.data ->> 'pd'::text) AS check_in, _sp_date(q.data ->> 'rd'::text) AS check_out, _sp_int(q.data ->> 'ppl'::text) AS guests,
+    CASE WHEN q.status = 'approved' AND EXISTS (SELECT 1 FROM rv_contracts c WHERE c.ref = q.ref AND c.paid_at IS NOT NULL) THEN 'confirmed'::text
+         ELSE q.status END AS status,
+    q.token AS app_token,
+    jsonb_build_object('pickup', q.data ->> 'pl'::text, 'return', q.data ->> 'rl'::text, 'days', q.data ->> 'days'::text) AS extra
+   FROM rv_requests q JOIN rentals r ON r.slug = (q.data ->> 'type'::text);
+revoke all on public.sp_stays from anon, authenticated;
+grant select on public.sp_stays to service_role;
