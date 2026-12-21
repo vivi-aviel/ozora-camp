@@ -23,6 +23,10 @@ html,body{overflow-x:hidden;overflow-x:clip}.brand{min-width:0;overflow:hidden;t
 .linkbox{direction:ltr;font-size:12.5px;background:var(--sand);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere;margin:6px 0}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:4px}
 .m.adm{background:#E3ECF7}
+.hoa{margin:0 0 8px;background:var(--sand,#F6F7F3);border-radius:12px;padding:8px 10px}
+.hoa summary{cursor:pointer;font-weight:500}
+.hoa-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.hoa-g img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
 </style>
 </head>
 <body class="adm">
@@ -87,11 +91,12 @@ async function load(){
     sb.from('apt_info').select('*'),
     sb.from('apt_doors').select('*'),
     sb.from('apt_host_pins').select('provider_id,updated_at'),
-    sb.from('apt_requests').select('*').gte('created_at',since).order('created_at')]);
+    sb.from('apt_requests').select('*').gte('created_at',since).order('created_at'),
+    sb.from('apt_ready').select('*').gte('check_in',new Date(Date.now()-3*864e5).toISOString().slice(0,10))]);
   const err=r.find(x=>x.error);if(err){toast('שגיאה בטעינה',true);console.error(err.error);return}
-  const [b,rt,pv,m,i,bl,ac,ps,inf,dr,pn,rq]=r.map(x=>x.data||[]);
+  const [b,rt,pv,m,i,bl,ac,ps,inf,dr,pn,rq,rd]=r.map(x=>x.data||[]);
   const miss=rt.filter(x=>!dr.some(d=>d.rental_slug===x.slug));if(miss.length){await sb.from('apt_doors').insert(miss.map(x=>({rental_slug:x.slug})));return load()}
-  D={bookings:b,rentals:rt,providers:pv.filter(p=>rt.some(x=>x.provider_id===p.id)),messages:m,issues:i,blocked:bl,access:ac,subs:ps,info:inf,doors:dr,pins:pn,requests:rq};
+  D={bookings:b,rentals:rt,providers:pv.filter(p=>rt.some(x=>x.provider_id===p.id)),messages:m,issues:i,blocked:bl,access:ac,subs:ps,info:inf,doors:dr,pins:pn,requests:rq,ready:rd};
   render();
 }
 const rental=slug=>D.rentals.find(r=>r.slug===slug)||{};
@@ -99,6 +104,17 @@ const rname=slug=>{const r=rental(slug);return r.name_he||r.name_hu||(r.kind==='
 const provOf=b=>rental(b.rental_slug).provider_id;
 const provName=id=>(D.providers.find(p=>p.id===id)||{}).name||'';
 const unreadAdmin=(f)=>D.messages.filter(m=>m.sender!=='admin'&&!m.seen_admin_at&&f(m)).length;
+const READYH={cleaning:'ניקיון',hot_water:'מים חמים 24/7',ac:'מזגן',linen:'מצעים ומגבות',key:'מפתח / כניסה',tank:'מיכל דלק מלא',gas:'גז',papers:'מסמכים ברכב'};
+const READYK=k=>k==='motorhome'?['tank','gas','cleaning','papers']:['cleaning','hot_water','ac','linen','key'];
+function readyInfo(bid){const r=(D.ready||[]).find(x=>x.booking_id===bid);if(!r)return null;const keys=READYK(r.kind),c=r.checks||{};
+  const no=keys.filter(k=>c[k]===false),miss=keys.filter(k=>c[k]!==true&&c[k]!==false);
+  if(r.done_at)return {ic:'✅',cls:'st-ready',t:'מוכן לקראת ההגעה'};
+  if(no.length)return {ic:no.includes('hot_water')?'🚨':'❌',cls:'st-cancelled',t:'לא תקין: '+no.map(k=>READYH[k]).join(', ')+(miss.length?' · חסר: '+miss.map(k=>READYH[k]).join(', '):'')};
+  return {ic:'⏳',cls:'st-in_progress',t:'ממתין לאישור: '+miss.map(k=>READYH[k]).join(', ')}}
+const HOA={},HOS={pickup:'איסוף קרוואן',return:'החזרת קרוואן',checkin:'כניסה לדירה'};
+async function hoLoadA(bid){HOA[bid]=HOA[bid]||'loading';try{const {data,error}=await sb.functions.invoke('apt-files',{body:{action:'list',role:'admin',booking:bid}});HOA[bid]=error?[]:(data.handovers||[]);if(view==='chats'&&cur===bid)render()}catch(e){HOA[bid]=[]}}
+function hoAdmin(bid){if(!HOA[bid]){hoLoadA(bid);return ''}if(HOA[bid]==='loading')return '';
+  return HOA[bid].filter(h=>(h.photos||[]).length).map(h=>`<details class="hoa"><summary>📸 ${esc(HOS[h.stage]||h.stage)} · ${h.photos.length} תמונות · ${h.guest_ok_at?'✅ האורח אישר '+esc(ago(h.guest_ok_at)):h.sent_at?'⏳ נשלח לאורח, עוד לא אישר':'עוד לא נשלח לאורח'}</summary><div class="hoa-g">${h.photos.map(p=>`<a href="${esc(p.url||'')}" target="_blank" rel="noopener"><img src="${esc(p.url||'')}" alt="" loading="lazy"></a>`).join('')}</div></details>`).join('')}
 const openIss=f=>D.issues.filter(i=>i.status==='open'&&(!f||f(i)));
 
 /* ---------- render ---------- */
@@ -143,7 +159,7 @@ function vChats(el){
   if(!cur||!bs.find(b=>b.id===cur))cur=bs[0].id;
   const list=bs.map(b=>{const last=D.messages.filter(m=>m.booking_id===b.id&&m.channel==='main').pop();const u=unreadAdmin(m=>m.booking_id===b.id&&m.channel==='guest_admin');const oi=openIss(i=>i.booking_id===b.id).length;
     const waiting=last&&last.sender==='guest';
-    return `<button class="chatrow ${b.id===cur?'on':''}" data-cs="${b.id}"><span class="rn">${esc((b.guest_name||'?')[0])}</span><span style="flex:1;text-align:start;min-width:0"><b style="font-weight:500">${esc(b.guest_name)}</b><br><span class="meta2">${esc(rname(b.rental_slug)||b.rental_slug)} · ${esc(fday(b.check_in))}</span>${last?`<br><span class="meta2">${waiting?'⏳ ':''}${esc(he(last.body,last.lang,last.tr).slice(0,44))}</span>`:''}</span>${oi?'<span class="tag st-cancelled">🔧 '+oi+'</span>':''}${u?` <span class="cnt">${u}</span>`:''}</button>`}).join('');
+    return `<button class="chatrow ${b.id===cur?'on':''}" data-cs="${b.id}"><span class="rn">${esc((b.guest_name||'?')[0])}</span><span style="flex:1;text-align:start;min-width:0"><b style="font-weight:500">${esc(b.guest_name)}</b><br><span class="meta2">${esc(rname(b.rental_slug)||b.rental_slug)} · ${esc(fday(b.check_in))}</span>${last?`<br><span class="meta2">${waiting?'⏳ ':''}${esc(he(last.body,last.lang,last.tr).slice(0,44))}</span>`:''}</span>${(()=>{const ri=readyInfo(b.id);return ri?`<span class="tag ${ri.cls}" title="${esc(ri.t)}">${ri.ic}</span>`:''})()}${oi?'<span class="tag st-cancelled">🔧 '+oi+'</span>':''}${u?` <span class="cnt">${u}</span>`:''}</button>`}).join('');
   const b=bs.find(x=>x.id===cur);const pid=provOf(b);const hn=provName(pid);
   let items;
   if(ch==='main'){items=D.messages.filter(m=>m.booking_id===b.id&&m.channel==='main').map(m=>({...m,who:b.guest_name,hostName:hn}));for(const i of D.issues.filter(i=>i.booking_id===b.id))items.push({kind:'i',created_at:i.created_at,i});for(const r of (D.requests||[]).filter(r=>r.booking_id===b.id))items.push({kind:'r',created_at:r.created_at,r})}
@@ -155,6 +171,8 @@ function vChats(el){
     ${openIss(i=>i.booking_id===b.id).map(issueCard).join('')}${(D.requests||[]).filter(r=>r.booking_id===b.id&&['sent','in_progress'].includes(r.status)).map(reqCardA).join('')}
     <div class="card"><h2 style="margin-bottom:2px">${esc(b.guest_name)}</h2>
       <div class="meta2" style="margin-bottom:8px">${esc(rname(b.rental_slug)||'')} · ${esc(fday(b.check_in))} – ${esc(fday(b.check_out))} · ${b.guests} אורחים · ${esc(LANG[b.lang]||b.lang)} · בעל הבית: ${esc(hn)} · ${D.subs.some(s=>s.role==='guest'&&s.booking_id===b.id)?'<span class="dot" style="background:#2E9E5B"></span>לאורח יש התראות':'<span class="dot" style="background:#C9A227"></span>לאורח אין התראות'}</div>
+      ${(()=>{const ri=readyInfo(b.id);return ri?`<div class="tag ${ri.cls}" style="display:inline-block;margin-bottom:8px;white-space:normal">${ri.ic} ${esc(ri.t)}</div>`:''})()}
+      ${hoAdmin(b.id)}
       <div class="ctabs"><button data-ch="main" ${ch==='main'?'aria-current="page"':''}>אורח ↔ ${esc(hn||'בעל הבית')}</button><button data-ch="guest_admin" ${ch==='guest_admin'?'aria-current="page"':''}>פרטי עם האורח${unreadAdmin(m=>m.booking_id===b.id&&m.channel==='guest_admin')?' •':''}</button><button data-copy="${esc(gl)}">🔗 קישור האורח</button></div>
       <p class="small muted" style="margin:0 0 6px">${ch==='main'?'מה שתכתוב כאן יגיע לשניהם, כל אחד בשפה שלו, בשם Ozora Camp.':'רק האורח רואה. בעל הבית לא רואה.'}</p>
       <div class="msgs" id="msgs">${msgsHtml(items,ch)||'<div class="empty">עוד אין הודעות.</div>'}</div>

@@ -21,6 +21,20 @@ html,body{overflow-x:hidden;overflow-x:clip}.brand{min-width:0;overflow:hidden;t
 #banners{max-width:1200px;margin:12px auto 0;padding:0 16px;display:grid;gap:8px}
 .banner .btn{flex:none}
 .stay-meta{font-size:13.5px;color:var(--muted)}
+.ready{border:2px solid #E2B04A}
+.rk{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line,#DDE3DC)}
+.rk .rl small{display:block;color:#B42318;font-weight:500;font-size:12px}
+.rb{border:1.5px solid var(--line,#DDE3DC);background:#fff;border-radius:12px;padding:9px 11px;font:inherit;font-weight:500;min-height:42px}
+.rb.y[aria-pressed="true"]{background:#E3F0E6;border-color:#2F6B47;color:#2F6B47}
+.rb.n[aria-pressed="true"]{background:#FDECEA;border-color:#B42318;color:#B42318}
+.ok-line{margin-top:8px;background:#E3F0E6;color:#2F6B47;border-radius:12px;padding:9px 12px;font-weight:500}
+.ho-wrap .ho{border:1.5px dashed var(--line,#DDE3DC)}
+.ho-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.ho-ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#eee}
+.ho-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ho-x{position:absolute;top:3px;inset-inline-end:3px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:17px;line-height:1}
+.ho-add{aspect-ratio:1;border:1.5px dashed #9AA9A0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#4E6B5C;cursor:pointer}
+.ho-add span{font-size:24px}
 </style>
 </head>
 <body>
@@ -135,7 +149,7 @@ function render(){
   $('h1').textContent={guests:'Vendégek',requests:'Kérések',issues:'Hibák',aviel:'Üzenet Avielnek'}[view];
   const now=(D.stays||[]).filter(s=>stayState(s)==='now').length;$('sub').textContent=`${now} vendég most a házban · ${(D.stays||[]).filter(s=>stayState(s)==='soon').length} érkezik`;
   ({guests:vGuests,requests:vRequests,issues:vIssues,aviel:vAviel})[view]($('app'));
-  $('app').insertAdjacentHTML('afterbegin',emAlerts()+statusBar());bindTop($('app'));
+  $('app').insertAdjacentHTML('afterbegin',emAlerts()+readyCards()+statusBar());bindTop($('app'));
 }
 const ITEM={towels:['🧺','Törölköző'],toilet_paper:['🧻','WC-papír'],blanket:['🛏','Plusz takaró'],pillow:['💤','Plusz párna'],other:['✏️','Egyéb']};
 const openReq=bid=>(D.requests||[]).filter(r=>['sent','in_progress'].includes(r.status)&&(!bid||r.booking_id===bid));
@@ -163,6 +177,17 @@ function emAlerts(){
   return (D.issues||[]).filter(i=>i.key==='emergency'&&i.status==='open'&&!i.seen).map(i=>{const s=(D.stays||[]).find(x=>x.id===i.booking_id)||{};
     return `<div class="alert"><b style="font-size:19px">🚨 VÉSZHELYZET · ${esc(house(s.slug))}</b><div>${esc(s.name||'')} · ${ftime(i.at)}${i.note?' · '+esc(i.lang==='hu'?i.note:((i.tr&&i.tr.hu)||i.note)):''}</div><div class="bt"><button class="btn" data-ack="${i.id}">👀 Láttam</button><button class="btn" data-chat="${i.booking_id}">💬 Írok</button></div></div>`}).join('');
 }
+const READY={cleaning:['🧹','Takarítás kész'],hot_water:['🚿','Meleg víz 24/7 működik'],ac:['❄️','Klíma működik'],linen:['🛏','Ágynemű és törölköző'],key:['🔑','Kulcs / bejutás rendben'],tank:['⛽','Tank tele'],gas:['🔥','Gáz'],papers:['📄','Papírok az autóban']};
+function readyCards(){
+  return (D.ready||[]).filter(r=>!r.done_at||readyOpen===r.booking_id).map(r=>{const s=(D.stays||[]).find(x=>x.id===r.booking_id)||{};const mh=r.kind==='motorhome';
+    const day=new Date(r.check_in+'T12:00:00').toLocaleDateString('hu-HU',{month:'long',day:'numeric',weekday:'long'});
+    return `<div class="card ready"><b style="font-size:18px">${mh?'🚐 Holnap átvétel':'🧹 Holnap érkeznek vendégek'} – minden kész?</b>
+      <div class="stay-meta">${esc(house(s.slug))} · ${esc(s.name||'')} · ${esc(day)}</div>
+      ${r.keys.map(k=>{const v=r.checks&&r.checks[k];return `<div class="rk ${v===true?'yes':v===false?'no':''}"><span class="rl">${READY[k][0]} ${esc(READY[k][1])}${k==='hot_water'?'<small>Kötelező!</small>':''}</span>
+        <button class="rb y" data-rd="${r.booking_id}" data-rk="${k}" data-rv="1" aria-pressed="${v===true}">✓ Igen</button><button class="rb n" data-rd="${r.booking_id}" data-rk="${k}" data-rv="0" aria-pressed="${v===false}">✕ Nem</button></div>`}).join('')}
+      ${r.done_at?'<div class="ok-line">✅ Minden kész – köszönjük! Aviel látja.</div>':'<div class="small muted" style="margin-top:6px">Ha valami nem működik, nyomd: „Nem” – Aviel azonnal értesítést kap. 18:00-ig pipáld ki.</div>'}</div>`}).join('');
+}
+let readyOpen=null;
 function statusBar(){
   const st=D.status||{available:true};const on=st.available!==false;
   return `<div class="status ${on?'on':'off'}"><span style="flex:1">${on?'🟢 Elérhető vagyok':'🟠 Nem vagyok elérhető'+(st.back_at?' · vissza: '+esc(fwhen(st.back_at)):'')}</span><button class="btn b-ghost b-sm" id="stBtn">${on?'Nem vagyok elérhető':'Újra elérhető vagyok'}</button></div>
@@ -170,6 +195,11 @@ function statusBar(){
 }
 const SUPPLY={toilet_paper:'WC-papír',towels:'Törölköző',sheets:'Ágynemű',soap:'Szappan / sampon',cleaning:'Tisztítószer',trash:'Szemeteszsák',gas:'Gáz',coffee:'Kávé',bulbs:'Izzó',batteries:'Elem'};
 function bindTop(el){
+  el.querySelectorAll('[data-rd]').forEach(b=>b.onclick=async()=>{const v=b.dataset.rv==='1';b.disabled=true;readyOpen=b.dataset.rd;
+    try{const r=await rpc('apt_host_ready',{p_p:pid,p_k:key,p_booking:b.dataset.rd,p_key:b.dataset.rk,p_val:v});
+      if(!v)toast(b.dataset.rk==='hot_water'?'⚠️ Aviel azonnal értesítést kapott a meleg vízről.':'Aviel értesítést kapott.');else if(r&&r.done_at)toast('✅ Minden kész – köszönjük!');
+      await load();setTimeout(()=>{if(readyOpen===b.dataset.rd){readyOpen=null;render()}},4000)}
+    catch(e){b.disabled=false;toast(isOffline(e)?'Nincs internet.':'Hiba történt, próbáld újra.',true)}});
   el.querySelectorAll('[data-ack]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('apt_host_ack',{p_p:pid,p_k:key,p_issue:b.dataset.ack});toast('Rendben – a vendég látja, hogy láttad.');await load()}catch(e){b.disabled=false;toast('Hiba történt, próbáld újra.',true)}});
   el.querySelectorAll('.alert [data-chat]').forEach(b=>b.onclick=()=>{cur=b.dataset.chat;view='guests';render();scrollTo({top:0})});
   const sb2=$('stBtn');if(sb2)sb2.onclick=()=>{const on=!(D.status&&D.status.available===false);
@@ -221,6 +251,7 @@ function vGuests(el){
   el.innerHTML=`<div class="chatgrid"><div class="card chatlist">${list}</div><div>
     ${openIss(s.id).map(i=>issueCard(i,false)).join('')}${openReq(s.id).map(reqCard).join('')}
     <div class="card"><h2 style="margin-bottom:2px">${esc(s.name)}</h2><div class="stay-meta" style="margin-bottom:8px">${esc(house(s.slug))} · ${esc(fday(s.check_in))} – ${esc(fday(s.check_out))} · ${nights} éj · ${s.guests} fő · ${esc(LANG[s.lang]||s.lang)}</div>
+    ${hoHtml(s)}
     <div class="rules">🔒 Csak itt beszéltek. Telefonszámot, e-mailt, linket vagy közösségi oldalt megosztani vagy kérni nem lehet. Minden üzenet automatikusan le van fordítva.</div>
     <div class="msgs" id="msgs">${msgsHtml(items)||'<div class="empty">Még nincs üzenet.</div>'}</div>
     <div class="qreq">${QUICK.map((x,i)=>`<button class="chip" data-q="${i}">${esc(x)}</button>`).join('')}</div>
@@ -229,8 +260,31 @@ function vGuests(el){
   el.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{cur=b.dataset.cs;render()});
   el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>sendMsg(s,QUICK[+b.dataset.q]));
   $('cf').addEventListener('submit',e=>{e.preventDefault();const i=e.target.msg,txt=i.value.trim();if(!txt)return;i.value='';i.focus();sendMsg(s,txt)});
-  bindIssues(el);bindReqs(el);
+  bindIssues(el);bindReqs(el);bindHo(el,s);
   if(unread(s.id)||openIss(s.id).some(i=>!i.seen&&i.key!=='emergency')||openReq(s.id).some(r=>!r.seen)){rpc('apt_host_seen',{p_p:pid,p_k:key,p_booking:s.id}).then(()=>{for(const m of D.messages)if(m.booking_id===s.id)m.read=true;for(const i of D.issues)if(i.booking_id===s.id&&i.key!=='emergency')i.seen=i.seen||new Date().toISOString();for(const r of D.requests||[])if(r.booking_id===s.id)r.seen=r.seen||new Date().toISOString()}).catch(()=>{})}
+}
+/* ---------- handover photos (Need B) ---------- */
+const HO={},HO_ST={pickup:'🚐 Átvétel',return:'🚐 Visszaadás',checkin:'🏠 Érkezés'};let hoBusy=false;
+async function fx(body){const {data,error}=await OC.sb.functions.invoke('apt-files',{body});if(error)throw error;return data}
+async function hoLoad(bid){try{const d=await fx({action:'list',role:'host',p:pid,k:key,booking:bid});HO[bid]=d.handovers||[];if(cur===bid&&view==='guests')render()}catch(e){HO[bid]=HO[bid]||[]}}
+function hoHtml(s){
+  if(!HO[s.id]){hoLoad(s.id);return '<div class="card ho"><b>📸 Állapotfotók</b><div class="small muted">Betöltés…</div></div>'}
+  const mh=s.kind==='motorhome',stages=mh?['pickup','return']:['checkin'];
+  return `<div class="ho-wrap">${stages.map(st=>{const h=HO[s.id].find(x=>x.stage===st)||{photos:[]};const n=h.photos.length;
+    const stat=h.guest_ok_at?`<div class="ok-line">✅ A vendég jóváhagyta · ${esc(dayLabel(h.guest_ok_at))} ${ftime(h.guest_ok_at)}</div>`:h.sent_at?'<div class="small" style="color:#8A5D0B;margin-top:6px">⏳ Elküldve – a vendég még nem hagyta jóvá.</div>':'';
+    return `<div class="card ho"><b>📸 ${HO_ST[st]} – állapotfotók</b><div class="small muted">${mh?'4–8 fotó: kívülről mind a 4 oldal, belül, üzemanyag-mérő és km-óra.':'Fotók a lakásról az érkezés előtt (nem kötelező).'} Így senkivel nincs vita később.</div>
+      <div class="ho-grid">${h.photos.map(p=>`<div class="ho-ph"><img src="${esc(p.url||'')}" alt="" loading="lazy" data-big="${esc(p.url||'')}"><button class="ho-x" data-hdel="${esc(p.path)}" data-hst="${st}" aria-label="Törlés">×</button></div>`).join('')}
+        ${n<12?`<label class="ho-add"><input type="file" accept="image/*" multiple hidden data-hadd="${st}"><span>📷</span><small>Fotó</small></label>`:''}</div>
+      ${n&&!h.guest_ok_at?`<button class="btn b-sage" style="width:100%;margin-top:10px" data-hsend="${st}">📤 Küldés a vendégnek jóváhagyásra (${n})</button>`:''}${stat}</div>`}).join('')}</div>`;
+}
+function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const M=1280,r=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.72))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+function bindHo(el,s){
+  el.querySelectorAll('[data-hadd]').forEach(inp=>inp.onchange=async()=>{if(hoBusy)return;hoBusy=true;const files=[...inp.files].slice(0,12);let ok=0;
+    for(const f of files){toast(`📤 Feltöltés… ${ok+1}/${files.length}`);try{const data=await shrink(f);const r=await fx({action:'upload',p:pid,k:key,booking:s.id,stage:inp.dataset.hadd,data});const i=HO[s.id].findIndex(x=>x.stage===inp.dataset.hadd);if(i>=0)HO[s.id][i]=r.handover;else HO[s.id].push(r.handover);ok++}catch(e){toast('A fotót nem sikerült feltölteni.',true)}}
+    hoBusy=false;if(ok)toast(`✓ ${ok} fotó feltöltve`);render()});
+  el.querySelectorAll('[data-hdel]').forEach(b=>b.onclick=async()=>{if(!confirm('Törlöd ezt a fotót?'))return;try{const r=await fx({action:'delete',p:pid,k:key,booking:s.id,stage:b.dataset.hst,path:b.dataset.hdel});const i=HO[s.id].findIndex(x=>x.stage===b.dataset.hst);if(i>=0)HO[s.id][i]=r.handover;render()}catch(e){toast('Hiba történt, próbáld újra.',true)}});
+  el.querySelectorAll('[data-hsend]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('apt_host_handover_send',{p_p:pid,p_k:key,p_booking:s.id,p_stage:b.dataset.hsend});toast('📤 Elküldve – a vendég értesítést kap.');await hoLoad(s.id)}catch(e){b.disabled=false;toast(isOffline(e)?'Nincs internet.':'Hiba történt, próbáld újra.',true)}});
+  el.querySelectorAll('[data-big]').forEach(im=>im.onclick=()=>modal('📸',`<img src="${esc(im.dataset.big)}" alt="" style="width:100%;border-radius:12px">`));
 }
 async function sendMsg(s,txt){
   const tmp={kind:'m',booking_id:s?s.id:null,channel:s?'main':'host_admin',sender:'host',body:txt,lang:'hu',at:new Date().toISOString(),pending:true};

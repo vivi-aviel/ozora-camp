@@ -44,6 +44,14 @@ const YOURS: Record<string, string> = { he: "הבקשה שלכם: {s}", en: "You
 const itemsOf = (items: any[], lang: string) => (items || []).map((i: any) => `${ITEM[i.key]?.[lang] || ITEM[i.key]?.en || i.key}${i.qty > 1 ? " × " + i.qty : ""}`).join(", ");
 const whenHu = (iso: string) => new Date(iso).toLocaleString("hu-HU", { timeZone: "Europe/Budapest", weekday: "short", hour: "2-digit", minute: "2-digit" });
 const SUP_HE: Record<string, string> = { toilet_paper: "נייר טואלט", towels: "מגבות", sheets: "מצעים", soap: "סבון / שמפו", cleaning: "חומרי ניקוי", trash: "שקיות זבל", gas: "גז", coffee: "קפה", bulbs: "נורות", batteries: "סוללות" };
+const READY_HE: Record<string, string> = { cleaning: "ניקיון", hot_water: "מים חמים 24/7", ac: "מזגן", linen: "מצעים ומגבות", key: "מפתח / כניסה", tank: "מיכל דלק מלא", gas: "גז", papers: "מסמכים ברכב" };
+const HO_STAGE: Record<string, Record<string, string>> = {
+  pickup: { he: "איסוף הקרוואן", en: "motorhome pick-up", es: "recogida de la autocaravana", hu: "átvétel" },
+  return: { he: "החזרת הקרוואן", en: "motorhome return", es: "devolución de la autocaravana", hu: "visszaadás" },
+  checkin: { he: "הכניסה לדירה", en: "check-in", es: "la llegada", hu: "érkezés" },
+};
+const HO_T: Record<string, string> = { he: "📸 תמונות מצב · {s}", en: "📸 Condition photos · {s}", es: "📸 Fotos del estado · {s}", hu: "📸 Állapotfotók · {s}" };
+const HO_B: Record<string, string> = { he: "בדקו את התמונות ואשרו שזה המצב.", en: "Please check the photos and confirm this is the state.", es: "Revisa las fotos y confirma que este es el estado.", hu: "Nézd meg a fotókat és erősítsd meg." };
 const short = (e: string) => (e || "").slice(0, 60) + "…";
 
 async function subs(role: string, col?: string, val?: string) {
@@ -131,6 +139,11 @@ Deno.serve(async (req) => {
     if (r.kind === "pre_soon") await send(await subs("host", "provider_id", p.provider_id), () => ({ title: `⏰ 1 óra múlva · ${b?.house_hu ?? ""}`, body: `${b?.guest_name ?? ""}: ${itemsOf(p.items, "hu")} · ${whenHu(p.scheduled_for)}`, tag: "aps" + p.id, url: "./host.html" }));
     if (r.kind === "nudge") await send(await subs("host", "provider_id", p.provider_id), () => ({ title: `🔔 Emlékeztető · ${b?.house_hu ?? ""}`, body: `${b?.guest_name ?? ""}: ${itemsOf(p.items, "hu")} – kérlek, nézd meg`, urgent: true, tag: "anu" + p.id, url: "./host.html" }));
     if (r.kind === "supply") { const hn = await hostName(p.provider_id); await send(await subs("admin"), () => ({ title: `📦 ${hn}: נגמר במלאי`, body: [(p.items || []).map((k: string) => SUP_HE[k] || k).join(", "), p.note_he || p.note].filter(Boolean).join(" · "), tag: "asu" + r.id, url: "./admin/apts.html" })); }
+    if (r.kind === "ready_ask") await send(await subs("host", "provider_id", p.provider_id), () => ({ title: `🧹 Holnap érkeznek vendégek · ${b?.house_hu ?? ""}`, body: p.kind === "motorhome" ? "Minden kész a lakóautóban? Pipáld ki az appban." : "Minden kész? Pipáld ki az appban.", urgent: true, tag: "ary" + p.booking_id, url: "./host.html" }));
+    if (r.kind === "ready_no") { const hn = await hostName(p.provider_id); await send(await subs("admin"), () => ({ title: `${p.urgent ? "🚨" : "⚠️"} ${READY_HE[p.key] ?? p.key}: לא · ${b?.house_he ?? ""}`, body: `${hn} סימן שזה לא תקין לפני ההגעה של ${b?.guest_name ?? ""}${p.urgent ? " – מים חמים 24/7 חובה!" : ""}`, urgent: !!p.urgent, tag: "arn" + p.booking_id + p.key, url: "./admin/apts.html" })); }
+    if (r.kind === "ready_late") { const hn = await hostName(p.provider_id); const miss = (p.keys || []).filter((k: string) => p.checks?.[k] !== true).map((k: string) => READY_HE[k] ?? k).join(", "); await send(await subs("admin"), () => ({ title: `⏱ ${hn} לא אישר שהכל מוכן · ${b?.house_he ?? ""}`, body: `מחר מגיעים ${b?.guest_name ?? ""}. חסר: ${miss}`, urgent: true, tag: "arl" + p.booking_id, url: "./admin/apts.html" })); }
+    if (r.kind === "handover_sent") await send(await subs("guest", "booking_id", p.booking_id), (lang) => ({ title: L(HO_T, lang).replace("{s}", L(HO_STAGE[p.stage] || HO_STAGE.checkin, lang)), body: L(HO_B, lang), urgent: true, tag: "aho" + p.booking_id + p.stage, url: "./apt.html" }));
+    if (r.kind === "handover_ok") await send(await subs("host", "provider_id", p.provider_id), () => ({ title: `✅ A vendég elfogadta a fotókat · ${b?.house_hu ?? ""}`, body: `${b?.guest_name ?? ""} · ${HO_STAGE[p.stage]?.hu ?? ""}`, tag: "ahk" + p.booking_id + p.stage, url: "./host.html" }));
     if (r.kind === "msg_late") await send(await subs("admin"), () => ({ title: `⏱ בעל הבית לא ענה שעתיים · ${b?.house_he ?? ""}`, body: `${b?.guest_name ?? ""}: ${text(p, "he")}`, tag: "aml" + p.id, url: "./admin/apts.html" }));
   }
   return new Response("ok");
