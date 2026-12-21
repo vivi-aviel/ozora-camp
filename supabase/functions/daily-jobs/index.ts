@@ -1,6 +1,7 @@
 // Daily jobs (pg_cron calls this every morning, 08:00 Hungary). Each email goes once (table mail_log).
 //  1. 7 days before arrival: reminder to the guest (apartments + paid motorhomes) – dates, address/pick-up, cash, app + notifications.
-//  2. Departure day: one email to Aviel with today's departures – collect the owners' 25% commission on extras.
+//  2. Every morning with arrivals or departures: one email to Aviel – arrivals + "house ready" status (view apt_ready_status, apps chat),
+//     and departures – collect the owners' 25% commission on extras.
 //  3. Day after departure: "How was it?" email to the guest → review.html (stars, text, 2028 waiting list).
 //  4. New reviews: email to Aviel.
 // Guests whose name starts with TEST: their emails go to Aviel. Deploy with "Verify JWT" OFF (checked by the token below).
@@ -134,13 +135,38 @@ Deno.serve(async (req) => {
     out.push(`remind7 ${s.ref}`);
   }
 
-  // 2. departures today → Aviel (commission on extras)
+  // 2. morning email to Aviel: today's arrivals (+ "house ready" check from the apps chat, view apt_ready_status) and departures (commission)
+  let qc = db.from("sp_stays").select("*").eq("status", "confirmed");
+  qc = TEST ? qc.eq("ref", String(b.test)) : qc.eq("check_in", today);
+  const { data: arr } = await qc.limit(200);
   const deps = (leaving ?? []).filter((s: any) => s.check_out === today);
-  if (deps.length && (await once("departures", today))) {
-    const rows: [string, string][] = deps.map((s: any) => [`#${s.ref}`, `${s.kind === "motorhome" ? "🚐" : "🏠"} ${unitName(s, "he")} · ${s.guest_name} · בעלים: ${P.get((U.get(s.rental_slug) as any)?.provider_id) ?? "-"}`]);
-    const html = page("he", `עזיבות היום – ${d(today)}`, `${table(rows)}${p("היום בעלי הבית צריכים להעביר לך את העמלה (25%) על התוספות שהוזמנו באפליקציה – ארוחות, הסעות וכו׳. בקרוואן: לוודא שהרכב הוחזר ושהפיקדון הוחזר ללקוח.")}${btn(`${SITE}/admin/apts.html`, "פתח את הצ׳אטים")}`);
-    await send(AVIEL, `עזיבות היום (${deps.length}) – עמלה על תוספות`, html, rows.map(([k, v]) => `${k} ${v}`).join("\n"));
-    out.push(`departures ${deps.length}`);
+  if ((arr?.length || deps.length) && (await once("today", today))) {
+    const ids = (arr ?? []).map((s: any) => s.id);
+    const { data: rs } = ids.length ? await db.from("apt_ready_status").select("*").in("booking_id", ids) : { data: [] as any[] };
+    const R = new Map((rs ?? []).map((r: any) => [r.booking_id, r]));
+    const LBL: Record<string, string> = { cleaning: "ניקיון", hot_water: "מים חמים 24/7", ac: "מזגן", linen: "מצעים ומגבות", key: "מפתח/כניסה", tank: "מיכל דלק מלא", gas: "גז", papers: "מסמכים ברכב" };
+    const ready = (s: any) => {
+      const r: any = R.get(s.id);
+      if (!r) return "⚠️ לא נעשתה בדיקת \"הבית מוכן\"";
+      const no = (r.keys ?? []).filter((k: string) => r.checks?.[k] === false).map((k: string) => LBL[k] ?? k);
+      if (r.hot_water_no) { const other = no.filter((x: string) => x !== LBL.hot_water); return `🚨 אין מים חמים!${other.length ? " גם: " + other.join(", ") : ""}`; }
+      if (r.has_no) return `❌ לא תקין: ${no.join(", ")}`;
+      if (r.done_at) return "✅ הבית מוכן";
+      const miss = (r.keys ?? []).filter((k: string) => r.checks?.[k] !== true).map((k: string) => LBL[k] ?? k);
+      return `⏳ הבעלים לא אישר${miss.length ? ": " + miss.join(", ") : ""}`;
+    };
+    const owner = (s: any) => P.get((U.get(s.rental_slug) as any)?.provider_id) ?? "-";
+    const icon = (s: any) => s.kind === "motorhome" ? "🚐" : "🏠";
+    const aRows: [string, string][] = (arr ?? []).map((s: any) => [`#${s.ref}`, `${icon(s)} ${unitName(s, "he")} · ${s.guest_name} · בעלים: ${owner(s)} · ${ready(s)}`]);
+    const dRows: [string, string][] = deps.map((s: any) => [`#${s.ref}`, `${icon(s)} ${unitName(s, "he")} · ${s.guest_name} · בעלים: ${owner(s)}`]);
+    const h3 = (x: string) => `<h3 style="font-size:17px;margin:20px 0 4px">${esc(x)}</h3>`;
+    const body = (aRows.length ? h3(`הגעות היום (${aRows.length})`) + table(aRows) : "")
+      + (dRows.length ? h3(`עזיבות היום (${dRows.length})`) + table(dRows) + p("היום בעלי הבית צריכים להעביר לך את העמלה (25%) על התוספות שהוזמנו באפליקציה – ארוחות והסעות. בקרוואן: לוודא שהרכב הוחזר ושהפיקדון הוחזר ללקוח.") : "")
+      + btn(`${SITE}/admin/apts.html`, "פתח את הצ׳אטים");
+    const bad = aRows.some(([, v]) => /🚨|❌|⚠️|⏳/.test(v));
+    await send(AVIEL, `${bad ? "⚠️ " : ""}היום – ${aRows.length} הגעות, ${dRows.length} עזיבות (${d(today)})`, page("he", `היום – ${d(today)}`, body),
+      [...(aRows.length ? ["הגעות היום:", ...aRows.map(([k, v]) => `${k} ${v}`)] : []), ...(dRows.length ? ["", "עזיבות היום (לגבות עמלה 25% על תוספות):", ...dRows.map(([k, v]) => `${k} ${v}`)] : [])].join("\n"));
+    out.push(`today a${aRows.length} d${dRows.length}`);
   }
 
   // 3. day after departure → review request
