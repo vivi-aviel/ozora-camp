@@ -52,6 +52,13 @@ const HO_STAGE: Record<string, Record<string, string>> = {
 };
 const HO_T: Record<string, string> = { he: "📸 תמונות מצב · {s}", en: "📸 Condition photos · {s}", es: "📸 Fotos del estado · {s}", hu: "📸 Állapotfotók · {s}" };
 const HO_B: Record<string, string> = { he: "בדקו את התמונות ואשרו שזה המצב.", en: "Please check the photos and confirm this is the state.", es: "Revisa las fotos y confirma que este es el estado.", hu: "Nézd meg a fotókat és erősítsd meg." };
+const EXK: Record<string, Record<string, string>> = {
+  food: { he: "🍽 הזמנת אוכל", en: "🍽 Food order", es: "🍽 Pedido de comida", hu: "🍽 Ételrendelés" },
+  transport: { he: "🚕 הסעה", en: "🚕 Transport", es: "🚕 Transporte", hu: "🚕 Fuvar" },
+};
+const EXQ: Record<string, string> = { he: "פתחו את האפליקציה לאשר או לסרב.", en: "Open the app to accept or decline.", es: "Abre la app para aceptar o rechazar.", hu: "Nyisd meg az appot." };
+const EXD: Record<string, string> = { he: "בוצע. לתשלום לבעל השירות: {p}", en: "Done. To pay the host: {p}", es: "Hecho. A pagar al anfitrión: {p}", hu: "Kész: {p}" };
+const EXC: Record<string, string> = { he: "בעל השירות ביטל את הבקשה. אפשר לכתוב לו בצ׳אט.", en: "The host cancelled this request. You can write to them in the chat.", es: "El anfitrión canceló esta petición. Puedes escribirle en el chat.", hu: "Lemondva." };
 const short = (e: string) => (e || "").slice(0, 60) + "…";
 
 async function subs(role: string, col?: string, val?: string) {
@@ -129,6 +136,26 @@ Deno.serve(async (req) => {
     const b = r.booking_id ? await booking(r.booking_id) : null;
     const who = r.sender === "host" ? `בעל הבית (${await hostName(r.provider_id)})` : `האורח ${b?.guest_name ?? ""}`;
     await send(await subs("admin"), () => ({ title: `🚫 ניסיון לשתף פרטי קשר · ${b?.house_he ?? ""}`, body: `${who}: ${r.body}`, tag: "ab" + r.id, url: "./admin/apts.html" }));
+  } else if (table === "apt_extras") {
+    const b = await booking(r.booking_id);
+    const kHu = r.kind === "food" ? "🍽 Ételrendelés" : "🚕 Fuvar";
+    const ft = (n: number) => `${(n || 0).toLocaleString("hu-HU")} Ft`;
+    if (op === "INSERT") {
+      const note = r.lang === "hu" ? r.note : (r.note_tr?.hu || r.note);
+      await send(await subs("host", "provider_id", r.provider_id), () => ({ title: `${kHu} · ${b?.house_hu ?? ""}${r.wanted_at ? " · " + whenHu(r.wanted_at) : ""}`, body: `${b?.guest_name ?? ""}: ${note} – írd be az árat`, urgent: true, tag: "aex" + r.id, url: "./host.html" }));
+    } else if (r.status === "quoted") {
+      await send(await subs("guest", "booking_id", r.booking_id), (lang) => ({ title: `${L(EXK[r.kind], lang)}: ${ft(r.price_huf)}`, body: (r.host_note ? (r.host_note_tr?.[lang] || r.host_note) + " · " : "") + L(EXQ, lang), urgent: true, tag: "aeq" + r.id, url: "./apt.html" }));
+    } else if (r.status === "accepted") {
+      await send(await subs("host", "provider_id", r.provider_id), () => ({ title: `✅ ${b?.guest_name ?? ""} elfogadta: ${ft(r.price_huf)}`, body: `${kHu} · ${b?.house_hu ?? ""}`, urgent: true, tag: "aea" + r.id, url: "./host.html" }));
+    } else if (r.status === "declined") {
+      await send(await subs("host", "provider_id", r.provider_id), () => ({ title: `✕ ${b?.guest_name ?? ""} nem kérte`, body: `${kHu} · ${ft(r.price_huf)}`, tag: "aed" + r.id, url: "./host.html" }));
+    } else if (r.status === "done") {
+      await send(await subs("guest", "booking_id", r.booking_id), (lang) => ({ title: `${L(EXK[r.kind], lang)} ✓`, body: L(EXD, lang).replace("{p}", ft(r.price_huf)), tag: "aeo" + r.id, url: "./apt.html" }));
+    } else if (r.status === "cancelled" && r.cancelled_by === "host") {
+      await send(await subs("guest", "booking_id", r.booking_id), (lang) => ({ title: `${L(EXK[r.kind], lang)}`, body: L(EXC, lang), tag: "aec" + r.id, url: "./apt.html" }));
+    } else if (r.status === "cancelled" && r.cancelled_by === "guest") {
+      await send(await subs("host", "provider_id", r.provider_id), () => ({ title: `✕ Lemondva · ${kHu}`, body: `${b?.guest_name ?? ""} · ${b?.house_hu ?? ""}`, tag: "aec" + r.id, url: "./host.html" }));
+    }
   } else if (table === "apt_events" && op === "INSERT") {
     const p = r.payload || {};
     const b = p.booking_id ? await booking(p.booking_id) : null;

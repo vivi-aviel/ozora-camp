@@ -116,6 +116,7 @@ async function load(){
       if(iNew>iOld){toast('🔧 Új hibabejelentés!');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}else if(nNew>nOld){toast('💬 Új üzenet');try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}}}
     try{Object.assign(d,await rpc('apt_host_extra',{p_p:pid,p_k:key})||{})}catch(x){}
     if(D&&D.requests&&d.requests&&d.requests.length>D.requests.length){toast('🛎 Új kérés!');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+    if(D&&D.extras&&d.extras&&d.extras.length>D.extras.length){toast('🍽 Új rendelés – írd be az árat!');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
     D=d;bad=false;try{localStorage.setItem(K_S,JSON.stringify(d))}catch(e){}
     if(OC.pushOK()&&Notification.permission==='granted')OC.enablePush(pushSave).catch(()=>{});
   }catch(e){if(/not found/i.test(String(e&&e.message))){bad=true;D=null;try{localStorage.removeItem(K_S)}catch(x){}}}
@@ -141,7 +142,7 @@ function render(){
     return}
   if(!D){$('app').innerHTML='<div class="sk" style="height:90px"></div><div class="sk" style="height:220px"></div>';return}
   $('brand').textContent='Ozora Camp · '+(D.host&&D.host.name||'');
-  const oi=openIss().length,ua=unread(null),ug=(D.stays||[]).reduce((n,s)=>n+unread(s.id),0),orq=openReq().length;
+  const oi=openIss().length,ua=unread(null),ug=(D.stays||[]).reduce((n,s)=>n+unread(s.id),0),orq=openReq().length+(D.extras||[]).filter(x=>['asked','accepted'].includes(x.status)).length;
   try{const n=oi+ua+ug+orq;if('setAppBadge' in navigator)n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}
   $('nav').hidden=false;
   $('nav').innerHTML=[['guests','Vendégek',ug],['requests','Kérések',orq],['issues','Hibák',oi],['aviel','Aviel',ua]].map(([k,l,n])=>`<button data-v="${k}" ${view===k?'aria-current="page"':''}>${l}${n?` <span class="cnt">${n}</span>`:''}</button>`).join('');
@@ -152,6 +153,34 @@ function render(){
   $('app').insertAdjacentHTML('afterbegin',emAlerts()+readyCards()+statusBar());bindTop($('app'));
 }
 const ITEM={towels:['🧺','Törölköző'],toilet_paper:['🧻','WC-papír'],blanket:['🛏','Plusz takaró'],pillow:['💤','Plusz párna'],other:['✏️','Egyéb']};
+/* ---------- paid extras (Need D) ---------- */
+const ftHuf=n=>(n||0).toLocaleString('hu-HU')+' Ft';
+const EXK={food:'🍽 Ételrendelés',transport:'🚕 Fuvar'};
+const dueOf=bid=>(D.extras||[]).filter(x=>x.status==='done'&&(!bid||x.booking_id===bid)).reduce((n,x)=>n+(x.price_huf||0),0);
+function commissionCard(){const rows=(D.stays||[]).filter(s=>dueOf(s.id)>0);if(!rows.length)return '';
+  return `<div class="card" style="border:1.5px solid #4E6B5C"><b>💶 Jutalék az Ozora Campnak (25%)</b>${rows.map(s=>`<div class="stay-meta" style="padding:6px 0;border-top:1px solid var(--line,#DDE3DC)">${esc(s.name)} · ${esc(house(s.slug))}<br><b style="color:var(--ink,#22302B)">${ftHuf(Math.round(dueOf(s.id)*.25))}</b> – a távozás napjáig (${esc(fday(s.check_out))}) · extrák összesen: ${ftHuf(dueOf(s.id))}</div>`).join('')}</div>`}
+function exCardH(x){
+  const s=(D.stays||[]).find(y=>y.id===x.booking_id)||{};const note=x.lang==='hu'?x.note:((x.tr&&x.tr.hu)||x.note);
+  const tag={asked:'<span class="tag st-sent">Új – írd be az árat</span>',quoted:'<span class="tag st-in_progress">Ár elküldve</span>',accepted:'<span class="tag st-ready">Elfogadta ✓</span>',done:'<span class="tag st-ready">Kész ✓</span>',declined:'<span class="tag st-cancelled">Nem kérte</span>',cancelled:'<span class="tag st-cancelled">Lemondva</span>'}[x.status];
+  const priceForm=`<div class="two" style="margin-top:10px;align-items:end"><label class="field" style="margin:0">Ár (Ft)<input class="in" type="number" inputmode="numeric" min="1" step="100" data-xp="${x.id}" value="${x.price_huf||''}" placeholder="pl. 8000"></label><button class="btn b-sage b-sm" data-xq="${x.id}">${x.status==='quoted'?'Új ár küldése':'Ár küldése'}</button></div><input class="in" data-xn="${x.id}" maxlength="300" placeholder="Megjegyzés a vendégnek (nem kötelező)" style="margin-top:6px">`;
+  return `<div class="card iss ${x.status==='asked'||x.status==='accepted'?'urg':''} ${['done','declined','cancelled'].includes(x.status)?'done':''}"><div class="ih"><span>${x.kind==='food'?'🍽':'🚕'}</span><b>${x.kind==='food'?'Ételrendelés':'Fuvar'}</b>${tag}</div>
+    <div class="stay-meta">${esc(s.name||'')} · ${esc(house(s.slug))} · ${esc(dayLabel(x.at))} ${ftime(x.at)}</div>
+    ${x.wanted_at?`<div class="order"><span class="when">⏰ ${esc(fwhen(x.wanted_at))}</span></div>`:''}
+    <div style="margin-top:6px">${esc(note)}</div>${note!==x.note?`<div class="small muted" dir="auto">Eredeti: ${esc(x.note)}</div>`:''}
+    ${x.price_huf&&x.status!=='asked'?`<div style="margin-top:6px;font-weight:700">${ftHuf(x.price_huf)}${x.status==='done'?' · jutalék: '+ftHuf(Math.round(x.price_huf*.25)):''}</div>`:''}
+    ${['asked','quoted'].includes(x.status)?priceForm:''}
+    ${x.status==='accepted'?`<button class="btn b-sage" data-xd="${x.id}" style="width:100%;margin-top:10px">✓ Kész – átadtam / elvittem</button>`:''}
+    ${['asked','quoted','accepted'].includes(x.status)?`<button class="btn b-ghost b-sm" data-xx="${x.id}" style="margin-top:8px">Nem tudom vállalni</button>`:''}</div>`;
+}
+function bindExH(el){
+  el.querySelectorAll('[data-xq]').forEach(b=>b.onclick=async()=>{const id=b.dataset.xq,x=(D.extras||[]).find(y=>y.id===id)||{};const price=parseInt(el.querySelector(`[data-xp="${id}"]`).value,10),note=el.querySelector(`[data-xn="${id}"]`).value.trim();
+    if(!(price>0)){toast('Írd be az árat forintban.',true);return}b.disabled=true;
+    const tr=note?await translateAll(note,'hu',[x.lang||'en','en','he']):{};
+    try{const r=await rpc('apt_host_extra_quote',{p_p:pid,p_k:key,p_id:id,p_price:price,p_note:note||null,p_tr:tr});if(r==='blocked'){b.disabled=false;toast('Telefonszámot, e-mailt vagy linket nem lehet küldeni.',true);return}toast('💶 Ár elküldve – a vendég értesítést kap.');await load()}
+    catch(e){b.disabled=false;toast(isOffline(e)?'Nincs internet.':'Hiba történt, próbáld újra.',true)}});
+  el.querySelectorAll('[data-xd]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('apt_host_extra_done',{p_p:pid,p_k:key,p_id:b.dataset.xd});toast('✓ Kész – köszönjük!');await load()}catch(e){b.disabled=false;toast('Hiba történt, próbáld újra.',true)}});
+  el.querySelectorAll('[data-xx]').forEach(b=>b.onclick=async()=>{if(!confirm('Biztosan nem tudod vállalni? A vendég értesítést kap.'))return;b.disabled=true;try{await rpc('apt_host_extra_cancel',{p_p:pid,p_k:key,p_id:b.dataset.xx});await load()}catch(e){b.disabled=false;toast('Hiba történt, próbáld újra.',true)}});
+}
 const openReq=bid=>(D.requests||[]).filter(r=>['sent','in_progress'].includes(r.status)&&(!bid||r.booking_id===bid));
 const fwhen=s=>new Date(s).toLocaleString('hu-HU',{weekday:'short',hour:'2-digit',minute:'2-digit'});
 function reqCard(r){
@@ -167,8 +196,9 @@ function reqCard(r){
 }
 function vRequests(el){
   const all=(D.requests||[]).slice().reverse();const open=all.filter(r=>['sent','in_progress'].includes(r.status)),done=all.filter(r=>!['sent','in_progress'].includes(r.status)).slice(0,15);
-  el.innerHTML=`${open.length?open.map(reqCard).join(''):'<div class="card empty">Nincs nyitott kérés. 👍</div>'}${done.length?'<h3 style="margin:8px 4px 0">Korábbiak</h3>'+done.map(reqCard).join(''):''}`;
-  bindReqs(el);
+  const xo=(D.extras||[]).filter(x=>['asked','quoted','accepted'].includes(x.status)).reverse(),xd=(D.extras||[]).filter(x=>!['asked','quoted','accepted'].includes(x.status)).reverse().slice(0,10);
+  el.innerHTML=`${commissionCard()}${xo.map(exCardH).join('')}${open.length?open.map(reqCard).join(''):(xo.length?'':'<div class="card empty">Nincs nyitott kérés. 👍</div>')}${done.length||xd.length?'<h3 style="margin:8px 4px 0">Korábbiak</h3>'+xd.map(exCardH).join('')+done.map(reqCard).join(''):''}`;
+  bindReqs(el);bindExH(el);
 }
 function bindReqs(el){
   el.querySelectorAll('[data-rq]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('apt_host_request',{p_p:pid,p_k:key,p_id:b.dataset.rq,p_status:b.dataset.st});toast(b.dataset.st==='ready'?'Kész ✓ – a vendég értesítést kap.':'A vendég látja, hogy úton vagy.');await load()}catch(e){b.disabled=false;toast(isOffline(e)?'Nincs internet.':'Hiba történt, próbáld újra.',true)}});
@@ -252,6 +282,7 @@ function vGuests(el){
     ${openIss(s.id).map(i=>issueCard(i,false)).join('')}${openReq(s.id).map(reqCard).join('')}
     <div class="card"><h2 style="margin-bottom:2px">${esc(s.name)}</h2><div class="stay-meta" style="margin-bottom:8px">${esc(house(s.slug))} · ${esc(fday(s.check_in))} – ${esc(fday(s.check_out))} · ${nights} éj · ${s.guests} fő · ${esc(LANG[s.lang]||s.lang)}</div>
     ${hoHtml(s)}
+    ${dueOf(s.id)?`<div class="banner" style="margin-bottom:8px">💶 Jutalék az Ozora Campnak: <b>${ftHuf(Math.round(dueOf(s.id)*.25))}</b> – a távozás napjáig</div>`:''}
     <div class="rules">🔒 Csak itt beszéltek. Telefonszámot, e-mailt, linket vagy közösségi oldalt megosztani vagy kérni nem lehet. Minden üzenet automatikusan le van fordítva.</div>
     <div class="msgs" id="msgs">${msgsHtml(items)||'<div class="empty">Még nincs üzenet.</div>'}</div>
     <div class="qreq">${QUICK.map((x,i)=>`<button class="chip" data-q="${i}">${esc(x)}</button>`).join('')}</div>

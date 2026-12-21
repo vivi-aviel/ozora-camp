@@ -92,11 +92,12 @@ async function load(){
     sb.from('apt_doors').select('*'),
     sb.from('apt_host_pins').select('provider_id,updated_at'),
     sb.from('apt_requests').select('*').gte('created_at',since).order('created_at'),
-    sb.from('apt_ready').select('*').gte('check_in',new Date(Date.now()-3*864e5).toISOString().slice(0,10))]);
+    sb.from('apt_ready').select('*').gte('check_in',new Date(Date.now()-3*864e5).toISOString().slice(0,10)),
+    sb.from('apt_extras').select('*').gte('created_at',since).order('created_at')]);
   const err=r.find(x=>x.error);if(err){toast('שגיאה בטעינה',true);console.error(err.error);return}
-  const [b,rt,pv,m,i,bl,ac,ps,inf,dr,pn,rq,rd]=r.map(x=>x.data||[]);
+  const [b,rt,pv,m,i,bl,ac,ps,inf,dr,pn,rq,rd,ex]=r.map(x=>x.data||[]);
   const miss=rt.filter(x=>!dr.some(d=>d.rental_slug===x.slug));if(miss.length){await sb.from('apt_doors').insert(miss.map(x=>({rental_slug:x.slug})));return load()}
-  D={bookings:b,rentals:rt,providers:pv.filter(p=>rt.some(x=>x.provider_id===p.id)),messages:m,issues:i,blocked:bl,access:ac,subs:ps,info:inf,doors:dr,pins:pn,requests:rq,ready:rd};
+  D={bookings:b,rentals:rt,providers:pv.filter(p=>rt.some(x=>x.provider_id===p.id)),messages:m,issues:i,blocked:bl,access:ac,subs:ps,info:inf,doors:dr,pins:pn,requests:rq,ready:rd,extras:ex};
   render();
 }
 const rental=slug=>D.rentals.find(r=>r.slug===slug)||{};
@@ -115,6 +116,10 @@ const HOA={},HOS={pickup:'איסוף קרוואן',return:'החזרת קרווא
 async function hoLoadA(bid){HOA[bid]=HOA[bid]||'loading';try{const {data,error}=await sb.functions.invoke('apt-files',{body:{action:'list',role:'admin',booking:bid}});HOA[bid]=error?[]:(data.handovers||[]);if(view==='chats'&&cur===bid)render()}catch(e){HOA[bid]=[]}}
 function hoAdmin(bid){if(!HOA[bid]){hoLoadA(bid);return ''}if(HOA[bid]==='loading')return '';
   return HOA[bid].filter(h=>(h.photos||[]).length).map(h=>`<details class="hoa"><summary>📸 ${esc(HOS[h.stage]||h.stage)} · ${h.photos.length} תמונות · ${h.guest_ok_at?'✅ האורח אישר '+esc(ago(h.guest_ok_at)):h.sent_at?'⏳ נשלח לאורח, עוד לא אישר':'עוד לא נשלח לאורח'}</summary><div class="hoa-g">${h.photos.map(p=>`<a href="${esc(p.url||'')}" target="_blank" rel="noopener"><img src="${esc(p.url||'')}" alt="" loading="lazy"></a>`).join('')}</div></details>`).join('')}
+const EXH={food:'🍽 אוכל',transport:'🚕 הסעה'},EXS={asked:'ממתין למחיר מבעל הבית',quoted:'מחיר נשלח, ממתין לאורח',accepted:'האורח אישר',done:'בוצע ✓',declined:'האורח סירב',cancelled:'בוטל'};
+const ftH=n=>(n||0).toLocaleString('he-IL')+' Ft';
+function exAdmin(bid){const xs=(D.extras||[]).filter(x=>x.booking_id===bid);if(!xs.length)return '';const tot=xs.filter(x=>x.status==='done').reduce((n,x)=>n+(x.price_huf||0),0);
+  return `<details class="hoa" ${xs.some(x=>['asked','quoted','accepted'].includes(x.status))?'open':''}><summary>💶 תוספות בתשלום · סה״כ בוצע ${ftH(tot)} · עמלה 25%: <b>${ftH(Math.round(tot*.25))}</b></summary>${xs.map(x=>`<div class="meta2" style="padding:6px 0;border-top:1px solid var(--line,#DDE3DC)"><b>${EXH[x.kind]}</b> · ${esc(EXS[x.status]||x.status)}${x.price_huf?' · '+ftH(x.price_huf):''}<br>${esc(he(x.note,x.lang,x.note_tr))}</div>`).join('')}</details>`}
 const openIss=f=>D.issues.filter(i=>i.status==='open'&&(!f||f(i)));
 
 /* ---------- render ---------- */
@@ -172,7 +177,7 @@ function vChats(el){
     <div class="card"><h2 style="margin-bottom:2px">${esc(b.guest_name)}</h2>
       <div class="meta2" style="margin-bottom:8px">${esc(rname(b.rental_slug)||'')} · ${esc(fday(b.check_in))} – ${esc(fday(b.check_out))} · ${b.guests} אורחים · ${esc(LANG[b.lang]||b.lang)} · בעל הבית: ${esc(hn)} · ${D.subs.some(s=>s.role==='guest'&&s.booking_id===b.id)?'<span class="dot" style="background:#2E9E5B"></span>לאורח יש התראות':'<span class="dot" style="background:#C9A227"></span>לאורח אין התראות'}</div>
       ${(()=>{const ri=readyInfo(b.id);return ri?`<div class="tag ${ri.cls}" style="display:inline-block;margin-bottom:8px;white-space:normal">${ri.ic} ${esc(ri.t)}</div>`:''})()}
-      ${hoAdmin(b.id)}
+      ${hoAdmin(b.id)}${exAdmin(b.id)}
       <div class="ctabs"><button data-ch="main" ${ch==='main'?'aria-current="page"':''}>אורח ↔ ${esc(hn||'בעל הבית')}</button><button data-ch="guest_admin" ${ch==='guest_admin'?'aria-current="page"':''}>פרטי עם האורח${unreadAdmin(m=>m.booking_id===b.id&&m.channel==='guest_admin')?' •':''}</button><button data-copy="${esc(gl)}">🔗 קישור האורח</button></div>
       <p class="small muted" style="margin:0 0 6px">${ch==='main'?'מה שתכתוב כאן יגיע לשניהם, כל אחד בשפה שלו, בשם Ozora Camp.':'רק האורח רואה. בעל הבית לא רואה.'}</p>
       <div class="msgs" id="msgs">${msgsHtml(items,ch)||'<div class="empty">עוד אין הודעות.</div>'}</div>
