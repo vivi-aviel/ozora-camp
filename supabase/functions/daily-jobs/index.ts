@@ -4,6 +4,7 @@
 //     and departures – collect the owners' 25% commission on extras.
 //  3. Day after departure: "How was it?" email to the guest → review.html (stars, text, 2028 waiting list).
 //  4. New reviews: email to Aviel.
+//  5. Daily backup of all tables → the ozora.camp1 Gmail inbox ({k, only:"backup"} runs just this).
 // Guests whose name starts with TEST: their emails go to Aviel. Deploy with "Verify JWT" OFF (checked by the token below).
 import nodemailer from "npm:nodemailer@6.9.16";
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -78,6 +79,25 @@ const RV: Record<GL, Record<string, string>> = {
   es: { subj: "¿Qué tal? 💚", hi: "Hola", body: "¡Gracias por alojarte con nosotros! Nos encantaría saber qué tal fue – lleva medio minuto y nos ayuda a mejorar.", b: "Valorar la estancia", wait: "¿Quieres volver en 2028? Marca la casilla en la página y te guardamos un sitio – serás el primero en saberlo cuando abran las reservas.", bye: "¡Gracias! Ozora Camp" },
 };
 
+// 5. Daily backup of all tables → the ozora.camp1 Gmail inbox (a copy outside Supabase; the free plan has no backups).
+//    backup_dump() = every public table as JSON (service_role only; owner login codes left out). Sent as a .json.gz attachment.
+async function backup(today: string): Promise<string> {
+  try {
+    const { data: dump, error } = await db.rpc("backup_dump");
+    if (error || !dump) throw new Error(error?.message ?? "empty");
+    const gz = new Uint8Array(await new Response(new Blob([JSON.stringify(dump)]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+    const n = Object.values((dump as any).tables ?? {}).reduce((a: number, r: any) => a + (Array.isArray(r) ? r.length : 0), 0);
+    await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: GMAIL_USER, subject: `Backup Ozora Camp ${today}`,
+      text: `Daily automatic backup – ${today}\n${n} rows, all tables. Keep these emails; to restore, send the file to the site chat.`,
+      attachments: [{ filename: `ozora-camp-backup-${today}.json.gz`, content: gz, contentType: "application/gzip" }] });
+    return `backup ${n} rows ${gz.length} bytes`;
+  } catch (e) {
+    console.error("backup failed", e);
+    await mailer.sendMail({ from: `Ozora Camp <${GMAIL_USER}>`, to: AVIEL, subject: "⚠️ הגיבוי היומי נכשל", text: "הגיבוי האוטומטי של היום לא נשמר. תכתוב לצ׳אט של האתר.\n\n" + String(e).slice(0, 200) });
+    return "backup FAILED";
+  }
+}
+
 Deno.serve(async (req) => {
   let b: any = {};
   try { b = await req.json(); } catch { /* */ }
@@ -85,6 +105,7 @@ Deno.serve(async (req) => {
   const out: string[] = [];
   let today = day(0), in7 = day(7), yday = day(-1);
   TEST = false;
+  if (b.only === "backup") return new Response(JSON.stringify({ ok: true, done: [await backup(today)] }), { headers: { "Content-Type": "application/json" } });   // manual check
   if (b.test) {
     const { data: t } = await db.from("sp_stays").select("check_in,check_out,guest_name").eq("ref", String(b.test)).maybeSingle();
     if (!t || !isTest(t.guest_name)) return new Response("test needs a TEST booking", { status: 400 });
@@ -198,5 +219,7 @@ Deno.serve(async (req) => {
     await send(AVIEL, `ביקורת חדשה ${stars} – ${r.guest_name}${r.waitlist_2028 ? " · רוצה 2028" : ""}`, html, `${r.guest_name} #${r.ref} ${stars}\n${r.text ?? ""}\n2028: ${r.waitlist_2028 ? "yes" : "no"}`);
     out.push(`review_seen ${r.ref}`);
   }
+  // 5. daily backup (see backup() above)
+  if (!TEST && (await once("backup", today))) out.push(await backup(today));
   return new Response(JSON.stringify({ ok: true, today, done: out }), { headers: { "Content-Type": "application/json" } });
 });
