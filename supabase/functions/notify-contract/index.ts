@@ -26,6 +26,47 @@ const PLACE: Record<Lang, Record<string, string>> = {
   en: { camp: "Ozora Camp (Simontornya)", bud: "Budapest", air: "Budapest Airport" },
   he: { camp: "המתחם של Ozora Camp (סימונטורניה)", bud: "בודפשט", air: "שדה התעופה של בודפשט" },
 };
+// Owners read Latin letters only: Hebrew names are written in English letters (נאור → Naor).
+// First DeepL (secret DEEPL_API_KEY, same as decide-motorhome), else a simple letter-by-letter fallback.
+const HEB: Record<string, string> = { "ג": "g", "ד": "d", "ה": "h", "ז": "z", "ח": "ch", "ט": "t", "ך": "ch", "ל": "l", "מ": "m", "ם": "m",
+  "נ": "n", "ן": "n", "ס": "s", "ף": "f", "צ": "tz", "ץ": "tz", "ק": "k", "ר": "r", "ש": "sh", "ת": "t" };
+function heLatin(w: string): string {
+  const c = [...w.replace(/[\u0591-\u05C7'"׳״]/g, "")];
+  const V = new Set(["א", "ע", "ו", "י"]);
+  let o = "";
+  c.forEach((ch, i) => {
+    const st = i === 0, nx = c[i + 1], pv = c[i - 1], last = i === c.length - 1;
+    let x = "";
+    if (ch === "ו") x = st ? "v" : nx === "ו" ? "" : pv === "ו" ? "v" : "o";
+    else if (ch === "י") x = st ? "y" : nx === "י" ? "" : "i";
+    else if (ch === "א" || ch === "ע") x = (st && (nx === "ו" || nx === "י")) ? "" : pv === "י" && !last ? "e" : pv && V.has(pv) ? "" : "a";
+    else if (ch === "ה" && last) x = "a";
+    else if (ch === "ב") x = st ? "b" : "v";
+    else if (ch === "כ") x = st ? "k" : "ch";
+    else if (ch === "פ") x = st ? "p" : "f";
+    else x = HEB[ch] ?? ch;
+    // two consonants in a row: Hebrew leaves out the vowel – add an "a" (דנה → Dana)
+    if (o && x && !/[aeiouy]$/.test(o) && /^[^aeiouy]/.test(x) && !V.has(ch) && !(ch === "ה" && last) && pv && !V.has(pv)) o += "a";
+    o += x;
+  });
+  return o.charAt(0).toUpperCase() + o.slice(1);
+}
+async function first(n: unknown): Promise<string> {
+  const w = String(n ?? "").trim().split(/\s+/)[0] ?? "";
+  if (!/[\u0590-\u05FF]/.test(w)) return w;
+  const raw = Deno.env.get("DEEPL_API_KEY") ?? "";
+  const key = (raw.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(:fx)?/i) ?? [raw.trim()])[0];
+  if (key) {
+    try {
+      const r = await fetch(`${key.endsWith(":fx") ? "https://api-free.deepl.com" : "https://api.deepl.com"}/v2/translate`, {
+        method: "POST", headers: { "Authorization": `DeepL-Auth-Key ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ text: [w], source_lang: "HE", target_lang: "EN-GB", context: "This is a person's first name." }) });
+      const t = r.ok ? String((await r.json())?.translations?.[0]?.text ?? "").trim() : "";
+      if (t && /^[A-Za-z][A-Za-z' -]{0,30}$/.test(t)) return t;
+    } catch (e) { console.error("name translate failed", String(e).slice(0, 100)); }
+  }
+  return heLatin(w);
+}
 async function loadUnit(slug: string) {
   if (!/^[a-z0-9-]{1,40}$/.test(slug)) return null;
   const { data: unit, error } = await db.from("rentals").select("*").eq("slug", slug).maybeSingle();
@@ -90,14 +131,14 @@ Deno.serve(async (req) => {
   if (Date.now() - Date.parse(record.signed_at) > 15 * 60 * 1000) return new Response("too old", { status: 409 });
   const data = record.booking ?? {};
   const b = data.booking ?? {};
-  const days = Number(data.days) || Math.round((Date.parse(b.rd) - Date.parse(b.pd)) / 86400000) || 0;
+  const days = Number(data.days) || (Math.round((Date.parse(b.rd) - Date.parse(b.pd)) / 86400000) + 1) || 0;   // pickup and return day both count
   const u = await loadUnit(String(b.type ?? ""));
   if (!u) { console.error("unit not found", b.type); return new Response("unit not found", { status: 404 }); }
   const P = prices(u, days, b.pl, b.rl, b.f === "1");
   const ol = u.lang;
   const [oSubj, oText] = OWNER_TXT[ol]({
     ref: record.ref, unit: u.unitName(ol), pd: b.pd, rd: b.rd, pl: PLACE[ol][b.pl] ?? "-", rl: PLACE[ol][b.rl] ?? "-", days: String(days), ppl: String(b.ppl ?? ""),
-    name: record.signer_name, d2: record.driver2 ?? "-", oday: String(u.owner.day ?? 0), orent: String(P.oRent), ofixed: String(P.oFixed), odel: String(P.oDel),
+    name: await first(record.signer_name), d2: record.driver2 ?? "-", oday: String(u.owner.day ?? 0), orent: String(P.oRent), ofixed: String(P.oFixed), odel: String(P.oDel),
     otot: String(P.oTot), later: String(P.later), fromA: P.fromAviel === 0 ? "" : FROM_A[ol](P.fromAviel), dep: String(P.deposit),
   });
   const en = [

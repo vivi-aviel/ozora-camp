@@ -38,6 +38,47 @@ const OWNER_TXT: Record<string, (n: string, a: string, b: string, link: string) 
   he: (n, a, b, link) => [`תזכורת: בקשת הזמנה ${a} – ${b}`, `היי,\n\nעוד לא אישרת אם היחידה פנויה בתאריכים ${a} – ${b} (לקוח: ${n}).\nאפשר לענות כאן:\n${link}\n\nתודה! אביאל – Ozora Camp`],
 };
 
+// Owners read Latin letters only: Hebrew names are written in English letters (נאור → Naor).
+// First DeepL (secret DEEPL_API_KEY, same as decide-motorhome), else a simple letter-by-letter fallback.
+const HEB: Record<string, string> = { "ג": "g", "ד": "d", "ה": "h", "ז": "z", "ח": "ch", "ט": "t", "ך": "ch", "ל": "l", "מ": "m", "ם": "m",
+  "נ": "n", "ן": "n", "ס": "s", "ף": "f", "צ": "tz", "ץ": "tz", "ק": "k", "ר": "r", "ש": "sh", "ת": "t" };
+function heLatin(w: string): string {
+  const c = [...w.replace(/[\u0591-\u05C7'"׳״]/g, "")];
+  const V = new Set(["א", "ע", "ו", "י"]);
+  let o = "";
+  c.forEach((ch, i) => {
+    const st = i === 0, nx = c[i + 1], pv = c[i - 1], last = i === c.length - 1;
+    let x = "";
+    if (ch === "ו") x = st ? "v" : nx === "ו" ? "" : pv === "ו" ? "v" : "o";
+    else if (ch === "י") x = st ? "y" : nx === "י" ? "" : "i";
+    else if (ch === "א" || ch === "ע") x = (st && (nx === "ו" || nx === "י")) ? "" : pv === "י" && !last ? "e" : pv && V.has(pv) ? "" : "a";
+    else if (ch === "ה" && last) x = "a";
+    else if (ch === "ב") x = st ? "b" : "v";
+    else if (ch === "כ") x = st ? "k" : "ch";
+    else if (ch === "פ") x = st ? "p" : "f";
+    else x = HEB[ch] ?? ch;
+    // two consonants in a row: Hebrew leaves out the vowel – add an "a" (דנה → Dana)
+    if (o && x && !/[aeiouy]$/.test(o) && /^[^aeiouy]/.test(x) && !V.has(ch) && !(ch === "ה" && last) && pv && !V.has(pv)) o += "a";
+    o += x;
+  });
+  return o.charAt(0).toUpperCase() + o.slice(1);
+}
+async function first(n: unknown): Promise<string> {
+  const w = String(n ?? "").trim().split(/\s+/)[0] ?? "";
+  if (!/[\u0590-\u05FF]/.test(w)) return w;
+  const raw = Deno.env.get("DEEPL_API_KEY") ?? "";
+  const key = (raw.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(:fx)?/i) ?? [raw.trim()])[0];
+  if (key) {
+    try {
+      const r = await fetch(`${key.endsWith(":fx") ? "https://api-free.deepl.com" : "https://api.deepl.com"}/v2/translate`, {
+        method: "POST", headers: { "Authorization": `DeepL-Auth-Key ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ text: [w], source_lang: "HE", target_lang: "EN-GB", context: "This is a person's first name." }) });
+      const t = r.ok ? String((await r.json())?.translations?.[0]?.text ?? "").trim() : "";
+      if (t && /^[A-Za-z][A-Za-z' -]{0,30}$/.test(t)) return t;
+    } catch (e) { console.error("name translate failed", String(e).slice(0, 100)); }
+  }
+  return heLatin(w);
+}
 Deno.serve(async () => {
   const now = Date.now(), done: string[] = [];
 
@@ -50,7 +91,7 @@ Deno.serve(async () => {
     const { data: prov } = unit ? await db.from("providers").select("email,lang,name").eq("id", unit.provider_id).maybeSingle() : { data: null };
     const link = `${SITE}/rv-decide.html?id=${r.id}&k=${r.token}`;
     if (prov) {
-      const [subj, text] = (OWNER_TXT[prov.lang] ?? OWNER_TXT.en)(x.name, d(x.pd), d(x.rd), link);
+      const [subj, text] = (OWNER_TXT[prov.lang] ?? OWNER_TXT.en)(await first(x.name), d(x.pd), d(x.rd), link);
       try { await send(isTest(x.name) ? "avielabulafia@gmail.com" : prov.email, subj, text); } catch (e) { console.error("owner reminder mail", e); continue; }
     }
     await pushAviel("הבעלים עוד לא ענה (24 שעות)", `${x.name} · ${d(x.pd)}–${d(x.rd)} · נשלחה לו תזכורת`, "ro" + r.id);
@@ -66,6 +107,7 @@ Deno.serve(async () => {
     if (count) { await db.from("rv_requests").update({ reminded_customer_at: new Date().toISOString() }).eq("id", r.id); continue; }
     const x = r.data ?? {}, he = x.lang === "he";
     const q = new URLSearchParams({ r: r.ref, t: x.type, pd: x.pd, rd: x.rd, pl: x.pl, rl: x.rl, n: String(x.ppl), nm: x.name });
+    if (Number(x.days) > 0) q.set("dn", String(x.days));   // inclusive day count, same as the first contract link
     if (x.full) q.set("f", "1");
     const link = `${SITE}/rv-contract.html?${q}`;
     const subj = he ? `תזכורת: חתימה על ההסכמים (#${r.ref})` : `Reminder: please sign your agreement (#${r.ref})`;
