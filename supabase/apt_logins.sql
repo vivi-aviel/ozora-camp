@@ -105,3 +105,30 @@ grant execute on function public.apt_admin_set_pin(uuid,text) to authenticated;
 
 -- every apartment gets a door code now (new apartments get one when Aviel opens the apartments page)
 insert into public.apt_doors (rental_slug) select slug from public.rentals where kind = 'apartment' on conflict do nothing;
+
+-- 2026-12-23: Aviel chooses the owner's login code himself: 4–20 letters/digits, not case-sensitive
+-- (stored and compared in lower case, spaces trimmed). Phone login unchanged (last 9 digits).
+create or replace function public.apt_admin_set_pin(p_provider uuid, p_pin text) returns void
+language plpgsql security definer set search_path to 'public' as $function$
+declare v text := lower(trim(coalesce(p_pin,'')));
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  if v !~ '^[a-z0-9]{4,20}$' then raise exception 'code 4-20 letters/digits'; end if;
+  insert into public.apt_host_pins (provider_id, pin_hash, updated_at) values (p_provider, extensions.crypt(v, extensions.gen_salt('bf')), now())
+    on conflict (provider_id) do update set pin_hash = excluded.pin_hash, updated_at = now();
+  update public.apt_host_access set revoked = true where provider_id = p_provider and label = 'login';
+end $function$;
+
+create or replace function public.apt_host_login(p_phone text, p_pin text) returns jsonb
+language plpgsql security definer set search_path to 'public' as $function$
+declare v_d text := right(public._apt_digits(p_phone), 9); v_p uuid; v_tok text; v_c text := lower(trim(coalesce(p_pin,'')));
+begin
+  if length(v_d) < 7 then return jsonb_build_object('error', 'bad login'); end if;
+  if public._apt_too_many('host:' || v_d) then return jsonb_build_object('error', 'too many'); end if;
+  select p.id into v_p from public.providers p join public.apt_host_pins h on h.provider_id = p.id
+   where right(public._apt_digits(p.phone), 9) = v_d and h.pin_hash = extensions.crypt(v_c, h.pin_hash)
+     and exists (select 1 from public.rentals r where r.provider_id = p.id) limit 1;
+  if v_p is null then insert into public.apt_login_fails (k) values ('host:' || v_d); return jsonb_build_object('error', 'bad login'); end if;
+  insert into public.apt_host_access (provider_id, label) values (v_p, 'login') returning token into v_tok;
+  return jsonb_build_object('p', v_p, 'k', v_tok);
+end $function$;

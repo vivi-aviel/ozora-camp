@@ -136,6 +136,7 @@ Separate from the rooms app; Katalin has nothing to do with it.
   > 🤖 Android: nyisd meg Chrome-ban → ⋮ → „Alkalmazás telepítése"
   > **🔔 A legfontosabb – kapcsold be az értesítéseket!** Nyisd meg az appot a kezdőképernyő ikonjáról, koppints: „Bekapcsolás" → „Engedélyezés". Enélkül nem tudod, ha a vendég ír, kér valamit vagy baj van. iPhone-on az értesítés csak az ikonról megnyitva működik. Vészhelyzetnél nyomd meg: „Láttam".
   > 📎 Csatolva: Partner kézikönyv (PDF) – mi van az appban és hogyan használd.
+- 2026-12-23 (apps chat): **Owner login code is now chosen by Aviel.** admin/apts.html → "קביעת קוד" lets him type the code (4–20 English letters/digits, not case-sensitive); host.html login field accepts letters and digits (up to 20). Phone login unchanged (last 9 digits). Owner guide (host-help.html + Ozora-Camp-partner-kezikonyv-hu.pdf) updated. **Site chat:** in the Hungarian owner email text (Need 5) please change "telefonszám + 4 jegyű PIN-kód" to "telefonszám + belépési kód (Aviel küldi el neked)".
 
 ## Site chat – owns these (apps chat: do not touch)
 camp.html, motorhomes.html, rv-*, host-agreement.html, owner-agreement.html, privacy.html, admin/index.html (except the one menu line above),
