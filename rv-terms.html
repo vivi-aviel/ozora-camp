@@ -346,7 +346,7 @@ p{margin:6px 0}
 <script>
 (function(){const set=l=>{document.getElementById('he').hidden=l!=='he';document.getElementById('en').hidden=l!=='en';document.documentElement.lang=l;document.documentElement.dir=l==='he'?'rtl':'ltr';document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));try{localStorage.setItem('lang',l)}catch(e){}};
 document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>set(b.dataset.l)));
-let l='he';try{l=localStorage.getItem('lang')||(/^he/.test(navigator.language)?'he':'en')}catch(e){}set(l==='en'?'en':'he');})();
+let l='he';try{l=new URLSearchParams(location.search).get('l')||localStorage.getItem('lang')||(/^he/.test(navigator.language)?'he':'en')}catch(e){}set(l==='en'?'en':'he');})();
 </script>
 </body>
 </html>
