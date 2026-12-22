@@ -4,7 +4,7 @@
 // Apartments: name, phone, dates, exact address, app link + QR, rules.
 // Motorhomes: name, phone, dates, places, amount paid, rules + the owner's special terms + the agreements signed.
 // Apartments and motorhomes: + the app section (SYNC Need 5, exact text), QR + button, the guide PDF attached,
-// and a Hungarian email to the owner (no guest price, email or phone; never a PIN).
+// and a Hungarian email to the owner (no guest price, email or phone). Login: phone + the code Aviel types in the payment form (optional).
 // Secret: GMAIL_APP_PASSWORD. Deploy with "Verify JWT" OFF.
 import nodemailer from "npm:nodemailer@6.9.16";
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -132,7 +132,9 @@ ${login ? p(login) : ""}<p style="font-size:15px;margin:12px 0 4px"><b>${esc(ins
 }
 const guestApp = (lang: GL, kind: "apt" | "mh", link: string) =>
   appSection(GUEST_TXT[lang](HOST[kind][lang]), lang === "he", link, `${SITE}/help.html?l=${lang}${kind === "mh" ? "&k=mh" : ""}`);
-const ownerApp = () => appSection(OWNER_TXT_HU, false, `${SITE}/host.html`, `${SITE}/host-help.html`);
+// Login line: with the phone (username) and the code Aviel typed in the payment form (the code is not stored anywhere).
+const ownerApp = (phone = "", code = "") => appSection(code ? [...OWNER_TXT_HU.slice(0, -1),
+  `**Belépés:** felhasználónév (telefonszám): ${String(phone).replace(/\D/g, "").slice(-9)} · belépési kód: ${code}`] : OWNER_TXT_HU, false, `${SITE}/host.html`, `${SITE}/host-help.html`);
 const guestPdf = (lang: GL, kind: "apt" | "mh") => kind === "mh" ? `Ozora-Camp-app-guide-motorhome-${lang}.pdf` : `Ozora-Camp-app-guide-${lang}.pdf`;
 const OWNER_PDF = "Ozora-Camp-partner-kezikonyv-hu.pdf";
 async function pdf(name: string) {
@@ -207,8 +209,8 @@ async function first(n: unknown): Promise<string> {
   return heLatin(w);
 }
 // Hungarian email to the owner when a booking of his is confirmed. No guest price, email or phone. Never a PIN.
-function ownerMail(title: string, intro: string, rows: [string, string][]) {
-  const app = ownerApp();
+function ownerMail(title: string, intro: string, rows: [string, string][], phone = "", code = "") {
+  const app = ownerApp(phone, code);
   return build(false, title, "Szia!", intro, rows, [], ["Köszönöm! Aviel – Ozora Camp"], app);
 }
 
@@ -239,6 +241,7 @@ Deno.serve(async (req) => {
   const { data: adm } = uid ? await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle() : { data: null };
   if (!adm) return json({ error: "forbidden" }, 403);
   const kind = String(b.kind ?? ""), id = String(b.id ?? ""), amount = Number(b.amount);
+  const ownerCode = String(b.owner_code ?? "").trim().slice(0, 40);   // optional, typed by Aviel, only put in the owner email
   if (!/^[0-9a-f-]{36}$/.test(id) || !(amount >= 0)) return json({ error: "bad" }, 400);
   const now = new Date().toISOString();
   let to = "", subject = "", html = "", text = "", after: () => Promise<unknown>;
@@ -281,7 +284,7 @@ Deno.serve(async (req) => {
     att = [...(appLink ? await pdf(guestPdf(gl, "mh")) : []), ics("rv-" + c.ref, `🚐 ${unit} – Ozora Camp #${c.ref}`, bk.pd, bk.rd, PLC[bk.pl] ?? "", `${appLink}`, true)];
     // Owner (Hungarian): no guest price, email or phone.
     const { data: ru } = await db.from("rentals").select("name_hu,name_en,provider_id").eq("slug", bk.type).maybeSingle();
-    const { data: pv } = ru ? await db.from("providers").select("email").eq("id", ru.provider_id).maybeSingle() : { data: null };
+    const { data: pv } = ru ? await db.from("providers").select("email,phone").eq("id", ru.provider_id).maybeSingle() : { data: null };
     const PH: Record<string, string> = { camp: "Ozora Camp (Simontornya)", bud: "Budapest", air: "Budapesti repülőtér" };
     const oTo = isTest(c.signer_name) ? AVIEL : String(pv?.email ?? "").trim();
     if (oTo) {
@@ -295,7 +298,7 @@ Deno.serve(async (req) => {
           const r: [string, string][] = [["A te díjad – bérleti díj", `${days} nap × €${Number(o.day) || 0} = €${oRent}`]];
           if (oFixed) r.push(["Fix díj", `€${oFixed}`]); if (oDel) r.push(["Átadás / visszavétel", `€${oDel}`]);
           r.push(["A te díjad összesen", `€${oRent + oFixed + oDel}`]); if (dep) r.push(["Kaució (készpénzben neked, átvételkor)", `€${dep}`]);
-          return r; })()), ...(rq?.data?.note ? [["Megjegyzés a bérlőtől", (await tr(String(rq.data.note), "hu")) ?? String(rq.data.note)] as [string, string]] : [])]);
+          return r; })()), ...(rq?.data?.note ? [["Megjegyzés a bérlőtől", (await tr(String(rq.data.note), "hu")) ?? String(rq.data.note)] as [string, string]] : [])], String(pv?.phone ?? ""), ownerCode);
       owner = { to: oTo, subject: `${isTest(c.signer_name) ? "[TEST → owner] " : ""}Visszaigazolt foglalás #${c.ref} – ${d(bk.pd)}–${d(bk.rd)}`, html: oh, text: ot, att: [...(await pdf(OWNER_PDF)), ics("rv-own-" + c.ref, `🚐 Ozora Camp #${c.ref} – ${await first(c.signer_name)}`, bk.pd, bk.rd, PH[bk.pl] ?? "", `${SITE}/host.html`, true)] };
     } else ownerNote = "owner has no email";
     after = () => db.from("rv_contracts").update({ paid_at: c.paid_at ?? now, paid_amount: amount, confirm_sent_at: now }).eq("id", id);
@@ -357,13 +360,13 @@ Deno.serve(async (req) => {
     att = [...(await pdf(guestPdf(gl, "apt"))), ics("apt-" + bk.ref, `🏠 ${unit} – Ozora Camp #${bk.ref}`, bk.check_in, bk.check_out, addr, `${he ? "כניסה" : "Check-in"} ${cin} · ${he ? "יציאה" : "Check-out"} ${cout}\n${app}`)];
     // Owner (Hungarian): no guest price, email or phone.
     const { data: ru } = await db.from("rentals").select("name_hu,name_en,provider_id").eq("slug", bk.rental_slug).maybeSingle();
-    const { data: pv } = ru ? await db.from("providers").select("email").eq("id", ru.provider_id).maybeSingle() : { data: null };
+    const { data: pv } = ru ? await db.from("providers").select("email,phone").eq("id", ru.provider_id).maybeSingle() : { data: null };
     const oTo = isTest(bk.guest_name) ? AVIEL : String(pv?.email ?? "").trim();
     if (oTo) {
       const [oh, ot] = ownerMail("Visszaigazolt foglalás", "A foglalás végleges, a vendég kifizette. A részletek:", [
         ["Vendég", await first(bk.guest_name)], ["Szállás", ru?.name_hu || ru?.name_en || bk.rental_slug], ["Érkezés", `${d(bk.check_in)} (${cin}-tól)`], ["Távozás", `${d(bk.check_out)} (${cout}-ig)`],
         ["Éjszakák", String(n)], ["Vendégek", String(bk.guests)], ["Foglalási szám", "#" + bk.ref],
-        ...(Number(bk.owner_price) ? [["A te díjad (készpénzben, érkezéskor)", `${Number(bk.owner_price).toLocaleString("hu-HU")} Ft`] as [string, string]] : [])]);
+        ...(Number(bk.owner_price) ? [["A te díjad (készpénzben, érkezéskor)", `${Number(bk.owner_price).toLocaleString("hu-HU")} Ft`] as [string, string]] : [])], String(pv?.phone ?? ""), ownerCode);
       owner = { to: oTo, subject: `${isTest(bk.guest_name) ? "[TEST → owner] " : ""}Visszaigazolt foglalás #${bk.ref} – ${d(bk.check_in)}–${d(bk.check_out)}`, html: oh, text: ot, att: [...(await pdf(OWNER_PDF)), ics("apt-own-" + bk.ref, `🏠 Ozora Camp #${bk.ref} – ${await first(bk.guest_name)}`, bk.check_in, bk.check_out, "", `Érkezés ${cin} · Távozás ${cout}\n${SITE}/host.html`)] };
     } else ownerNote = "owner has no email";
     after = () => db.from("apt_bookings").update({ status: "confirmed", paid_at: bk.paid_at ?? now, paid_amount: amount, confirm_sent_at: now }).eq("id", id);
