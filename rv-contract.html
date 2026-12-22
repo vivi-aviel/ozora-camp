@@ -410,7 +410,7 @@ const FALLBACK={big:{slug:'big',capacity:6,name_he:'קרוואן גדול (עד 
 let U=null,valid=false,P=null;
 const REDONE={'4SJD2SNQ':8}; // bookings whose day count was corrected – old links (old day count) no longer open
 const T={he:{invalid:'הקישור לחוזה לא תקין. בקשו קישור חדש בוואטסאפ.',title:'חוזה השכרת קרוואן',ref:'הזמנה מס׳',bookT:'פרטי ההזמנה',priceT:'מחיר ותשלום',
-rv:'קרוואן',big:'קרוואן גדול (עד 6 אנשים)',small:'קרוואן קומפקטי – Citroën Jumper (עד 3 אנשים)',pick:'איסוף',ret:'החזרה',days:'ימים',daysL:'מספר ימים',ppl:'מספר אנשים',renter:'שם המזמין',
+rv:'קרוואן',big:'קרוואן גדול (עד 6 אנשים)',small:'קרוואן קומפקטי – Citroën Jumper (עד 3 אנשים)',pick:'איסוף',flight:'טיסה',ret:'החזרה',days:'ימים',daysL:'מספר ימים',ppl:'מספר אנשים',renter:'שם המזמין',
 camp:'המתחם של Ozora Camp (סימונטורניה)',bud:'בודפשט',air:'שדה התעופה של בודפשט',
 rent:'שכירות',fee:'דמי הזמנה',clean:'ניקיון',gas:'גז ושירותים',deliv:'איסוף והחזרה',tot:'סה״כ',now:'לתשלום עכשיו ל־Ozora Camp (אחרי החתימה)',later:'באיסוף, ישירות לבעל הקרוואן',dep:'פיקדון באיסוף לבעל הקרוואן (חוזר)',
 signT:'פרטים וחתימה',fName:'שם מלא (נהג ראשי)',fPass:'מספר דרכון',fLic:'מספר רישיון נהיגה',fPhone:'טלפון',fEmail:'מייל',fD2:'נהג נוסף (לא חובה)',fD2h:'שם מלא, דרכון ורישיון',
@@ -418,7 +418,7 @@ cAge:'כל הנהגים בני 25 ומעלה, עם לפחות 5 שנות נהי�
 errFill:'נא למלא שם, דרכון, רישיון וטלפון, לסמן את כל התיבות ולחתום פעמיים.',busyNow:'מצטערים, הקרוואן כבר נסגר בתאריכים האלה על ידי לקוח אחר. כתבו לנו בוואטסאפ ונמצא פתרון.',notReady:'ההזמנה עדיין בבדיקה אצלנו. נשלח לך מייל ברגע שאפשר לחתום.',errSave:'החתימה לא נשמרה. נסו שוב או כתבו לנו בוואטסאפ.',
 doneT:'החוזה נחתם ✅',doneP:'שלחו לנו הודעה, ונשלח לכם את פרטי התשלום. הקרוואן משוריין רק אחרי שהתשלום מתקבל.',doneWa:'שליחת הודעה בוואטסאפ',waMsg:'היי, חתמתי על חוזה הקרוואן. הזמנה מס׳ {r}. אשמח לפרטי התשלום.'},
 en:{invalid:'This contract link is not valid. Please ask us for a new link on WhatsApp.',title:'Motorhome rental contract',ref:'Booking no.',bookT:'Booking details',priceT:'Price and payment',
-rv:'Motorhome',big:'Large motorhome (up to 6 people)',small:'Compact motorhome – Citroën Jumper (up to 3 people)',pick:'Pickup',ret:'Return',days:'days',daysL:'Days',ppl:'People',renter:'Booked by',
+rv:'Motorhome',big:'Large motorhome (up to 6 people)',small:'Compact motorhome – Citroën Jumper (up to 3 people)',pick:'Pickup',flight:'Flight',ret:'Return',days:'days',daysL:'Days',ppl:'People',renter:'Booked by',
 camp:'Ozora Camp site (Simontornya)',bud:'Budapest',air:'Budapest Airport',
 rent:'Rental',fee:'Booking fee',clean:'Cleaning',gas:'Gas & toilet service',deliv:'Pickup & return',tot:'Total',now:'Pay now to Ozora Camp (after signing)',later:'At pickup, directly to the owner',dep:'Deposit at pickup to the owner (refundable)',
 signT:'Details and signature',fName:'Full name (main driver)',fPass:'Passport number',fLic:'Driving licence number',fPhone:'Phone',fEmail:'Email',fD2:'Second driver (optional)',fD2h:'Full name, passport and licence',
@@ -428,7 +428,7 @@ doneT:'Contract signed ✅',doneP:'Send us a message and we will send you the pa
 let L='he';const t=(k,v)=>{let s=(T[L][k]??k);if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const q=new URLSearchParams(location.search);
-const B={ref:q.get('r')||'',type:q.get('t'),pd:q.get('pd'),rd:q.get('rd'),pl:q.get('pl'),rl:q.get('rl'),ppl:+q.get('n')||0,name:q.get('nm')||'',f:q.get('f')||''};
+const B={ref:q.get('r')||'',type:q.get('t'),pd:q.get('pd'),rd:q.get('rd'),pl:q.get('pl'),rl:q.get('rl'),ppl:+q.get('n')||0,name:q.get('nm')||'',f:q.get('f')||'',pt:/^\d\d:\d\d$/.test(q.get('pt')||'')?q.get('pt'):'',rt:/^\d\d:\d\d$/.test(q.get('rtm')||'')?q.get('rtm'):'',fl:(q.get('fl')||'').slice(0,40)};
 const pd=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return null;const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
 const days=(()=>{const dn=+q.get('dn');return Number.isInteger(dn)&&dn>0&&dn<61?dn:(pd(B.rd)-pd(B.pd))/864e5})();
 function compute(){const pr=U&&U.price;if(!pr)return;const legs=pr.legs||{};
@@ -446,7 +446,7 @@ function render(){
  document.querySelectorAll('.uTerms').forEach(d=>{const raw=(d.dataset.k==='he'?U.terms_he:U.terms_en)||U.terms_en||U.terms_he||'';const items=raw.split('\n').map(x=>x.trim()).filter(Boolean);d.hidden=!items.length;d.querySelector('ul').innerHTML=items.map(x=>'<li>'+esc(x)+'</li>').join('')});
  const pr=U.price;document.querySelectorAll('.ownerName').forEach(e=>e.textContent=U.owner_name);document.querySelectorAll('.pClean').forEach(e=>e.textContent=eurT(pr.clean||0));document.querySelectorAll('.pGas').forEach(e=>e.textContent=eurT(pr.gas||0));document.querySelectorAll('.pDep').forEach(e=>e.textContent=eurT(pr.deposit||0));
  document.getElementById('refNo').textContent='#'+B.ref;
- document.getElementById('bookTbl').innerHTML=[[t('rv'),esc(L==='he'?U.name_he:U.name_en)],[t('pick'),fd(B.pd)+' · '+esc(t(B.pl))],[t('ret'),fd(B.rd)+' · '+esc(t(B.rl))],[t('daysL'),'<span class="num">'+days+'</span>'],[t('ppl'),'<span class="num">'+B.ppl+'</span>'],...(B.name?[[t('renter'),esc(B.name)]]:[])].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+ document.getElementById('bookTbl').innerHTML=[[t('rv'),esc(L==='he'?U.name_he:U.name_en)],[t('pick'),fd(B.pd)+(B.pt?' '+esc(B.pt):'')+' · '+esc(t(B.pl))],[t('ret'),fd(B.rd)+(B.rt?' '+esc(B.rt):'')+' · '+esc(t(B.rl))],...(B.fl?[[t('flight'),esc(B.fl)]]:[]),[t('daysL'),'<span class="num">'+days+'</span>'],[t('ppl'),'<span class="num">'+B.ppl+'</span>'],...(B.name?[[t('renter'),esc(B.name)]]:[])].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
  document.getElementById('priceTbl').innerHTML=`<tr><td>${t('rent')} · ${days} ${t('days')}</td><td>${eur(P.rent)}</td></tr>${pr.clean?`<tr><td>${t('clean')}</td><td>${eur(pr.clean)}</td></tr>`:''}${pr.gas?`<tr><td>${t('gas')}</td><td>${eur(pr.gas)}</td></tr>`:''}${pr.legs?`<tr><td>${t('deliv')}</td><td>${eur(P.del)}</td></tr>`:''}${pr.fee?`<tr><td>${t('fee')}</td><td>${eur(pr.fee)}</td></tr>`:''}<tr class="sum"><td>${t('tot')}</td><td>${eur(P.tot)}</td></tr><tr class="hl"><td>${t('now')}</td><td>${eur(P.now)}</td></tr>${P.later?`<tr class="hl"><td>${t('later')}</td><td>${eur(P.later)}</td></tr>`:''}${pr.deposit?`<tr><td>${t('dep')}</td><td>${eur(pr.deposit)}</td></tr>`:''}`;
  document.getElementById('doneWa').href=`https://wa.me/${PHONE}?text=`+encodeURIComponent(t('waMsg',{r:B.ref}));
 }

@@ -108,6 +108,7 @@ Deno.serve(async () => {
     const x = r.data ?? {}, he = x.lang === "he";
     const q = new URLSearchParams({ r: r.ref, t: x.type, pd: x.pd, rd: x.rd, pl: x.pl, rl: x.rl, n: String(x.ppl), nm: x.name });
     if (Number(x.days) > 0) q.set("dn", String(x.days));   // inclusive day count, same as the first contract link
+    if (x.pt) q.set("pt", x.pt); if (x.rt) q.set("rtm", x.rt); if (x.fl) q.set("fl", x.fl);
     if (x.full) q.set("f", "1");
     const link = `${SITE}/rv-contract.html?${q}`;
     const subj = he ? `תזכורת: חתימה על ההסכמים (#${r.ref})` : `Reminder: please sign your agreement (#${r.ref})`;

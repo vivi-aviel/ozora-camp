@@ -99,17 +99,17 @@ const isTest = (name: unknown) => String(name ?? "").trim().toUpperCase().starts
 
 const OWNER_TXT: Record<Lang, (x: Record<string, string>) => [string, string]> = {
   hu: (x) => [`Aláírt szerződés #${x.ref} – Ozora Camp`, [
-    `Aláírt szerződés – foglalás #${x.ref}`, "", `Egység: ${x.unit}`, `Átvétel: ${x.pd} – ${x.pl}`, `Visszaadás: ${x.rd} – ${x.rl}`, `Napok: ${x.days}`, `Személyek: ${x.ppl}`, "",
+    `Aláírt szerződés – foglalás #${x.ref}`, "", `Egység: ${x.unit}`, `Átvétel: ${x.pd} ${x.pt} – ${x.pl}`, `Visszaadás: ${x.rd} ${x.rt} – ${x.rl}`, ...(x.fl ? [`Járatszám: ${x.fl}`] : []), `Napok: ${x.days}`, `Személyek: ${x.ppl}`, "",
     `Bérlő: ${x.name}`, `Második sofőr: ${x.d2}`, "", "A te összegeid:", `Bérleti díj: ${x.days} nap × ${x.oday} € = ${x.orent} €`,
     ...(x.ofixed !== "0" ? [`Fix díjak (takarítás, gáz stb.): ${x.ofixed} €`] : []), ...(x.odel !== "0" ? [`Szállítás: ${x.odel} €`] : []), `Összesen neked: ${x.otot} €`, "",
     ...(x.later !== "0" ? [`Átvételkor a bérlőtől készpénzben: ${x.later} €`] : []), ...(x.fromA ? [x.fromA] : []), ...(x.dep !== "0" ? [`Kaució átvételkor (készpénz, visszajár): ${x.dep} €`] : []), "", "Köszönöm! Aviel – Ozora Camp"].join("\n")],
   en: (x) => [`Signed contract #${x.ref} – Ozora Camp`, [
-    `Signed contract – booking #${x.ref}`, "", `Unit: ${x.unit}`, `Pickup / check-in: ${x.pd} – ${x.pl}`, `Return / check-out: ${x.rd} – ${x.rl}`, `Days: ${x.days}`, `People: ${x.ppl}`, "",
+    `Signed contract – booking #${x.ref}`, "", `Unit: ${x.unit}`, `Pickup / check-in: ${x.pd} ${x.pt} – ${x.pl}`, `Return / check-out: ${x.rd} ${x.rt} – ${x.rl}`, ...(x.fl ? [`Flight: ${x.fl}`] : []), `Days: ${x.days}`, `People: ${x.ppl}`, "",
     `Guest: ${x.name}`, `Second driver: ${x.d2}`, "", "Your amounts:", `Rent: ${x.days} days × €${x.oday} = €${x.orent}`,
     ...(x.ofixed !== "0" ? [`Fixed fees (cleaning etc.): €${x.ofixed}`] : []), ...(x.odel !== "0" ? [`Delivery: €${x.odel}`] : []), `Total for you: €${x.otot}`, "",
     ...(x.later !== "0" ? [`Cash from the guest at pickup / check-in: €${x.later}`] : []), ...(x.fromA ? [x.fromA] : []), ...(x.dep !== "0" ? [`Deposit at pickup (cash, refundable): €${x.dep}`] : []), "", "Thank you! Aviel – Ozora Camp"].join("\n")],
   he: (x) => [`חוזה נחתם #${x.ref} – Ozora Camp`, [
-    `חוזה נחתם – הזמנה #${x.ref}`, "", `יחידה: ${x.unit}`, `איסוף / כניסה: ${x.pd} – ${x.pl}`, `החזרה / יציאה: ${x.rd} – ${x.rl}`, `ימים: ${x.days}`, `אנשים: ${x.ppl}`, "",
+    `חוזה נחתם – הזמנה #${x.ref}`, "", `יחידה: ${x.unit}`, `איסוף / כניסה: ${x.pd} ${x.pt} – ${x.pl}`, `החזרה / יציאה: ${x.rd} ${x.rt} – ${x.rl}`, ...(x.fl ? [`טיסה: ${x.fl}`] : []), `ימים: ${x.days}`, `אנשים: ${x.ppl}`, "",
     `שם הלקוח: ${x.name}`, `נהג נוסף: ${x.d2}`, "", "הסכומים שלך:", `שכירות: ${x.days} ימים × €${x.oday} = €${x.orent}`,
     ...(x.ofixed !== "0" ? [`תשלומים קבועים (ניקיון וכו'): €${x.ofixed}`] : []), ...(x.odel !== "0" ? [`משלוח: €${x.odel}`] : []), `סה"כ לך: €${x.otot}`, "",
     ...(x.later !== "0" ? [`מזומן מהלקוח באיסוף / בכניסה: €${x.later}`] : []), ...(x.fromA ? [x.fromA] : []), ...(x.dep !== "0" ? [`פיקדון באיסוף (מזומן, חוזר): €${x.dep}`] : []), "", "תודה! אביאל – Ozora Camp"].join("\n")],
@@ -137,13 +137,13 @@ Deno.serve(async (req) => {
   const P = prices(u, days, b.pl, b.rl, b.f === "1");
   const ol = u.lang;
   const [oSubj, oText] = OWNER_TXT[ol]({
-    ref: record.ref, unit: u.unitName(ol), pd: b.pd, rd: b.rd, pl: PLACE[ol][b.pl] ?? "-", rl: PLACE[ol][b.rl] ?? "-", days: String(days), ppl: String(b.ppl ?? ""),
+    ref: record.ref, unit: u.unitName(ol), pd: b.pd, rd: b.rd, pt: b.pt ?? "", rt: b.rt ?? "", fl: b.fl ?? "", pl: PLACE[ol][b.pl] ?? "-", rl: PLACE[ol][b.rl] ?? "-", days: String(days), ppl: String(b.ppl ?? ""),
     name: await first(record.signer_name), d2: record.driver2 ?? "-", oday: String(u.owner.day ?? 0), orent: String(P.oRent), ofixed: String(P.oFixed), odel: String(P.oDel),
     otot: String(P.oTot), later: String(P.later), fromA: P.fromAviel === 0 ? "" : FROM_A[ol](P.fromAviel), dep: String(P.deposit),
   });
   const en = [
     `Signed contract #${record.ref}`, "", `Unit: ${u.unitName("en")} (${u.unit.slug}) – owner: ${u.prov.name}`,
-    `Pickup: ${b.pd} at ${PLACE.en[b.pl] ?? "-"}`, `Return: ${b.rd} at ${PLACE.en[b.rl] ?? "-"}`, `Days: ${days}`, `People: ${b.ppl ?? ""}`, "",
+    `Pickup: ${b.pd} ${b.pt ?? ""} at ${PLACE.en[b.pl] ?? "-"}`, `Return: ${b.rd} ${b.rt ?? ""} at ${PLACE.en[b.rl] ?? "-"}`, ...(b.fl ? [`Flight: ${b.fl}`] : []), `Days: ${days}`, `People: ${b.ppl ?? ""}`, "",
     `Customer: ${record.signer_name}`, `Phone: ${record.phone}`, `Email: ${record.email ?? "-"}`, `Second driver: ${record.driver2 ?? "-"}`, "",
     "CUSTOMER", `Total price: EUR ${P.tot}`, `Paid to you at booking: EUR ${P.now}`, "",
     "OWNER", `Owner total: EUR ${P.oTot} (rent ${P.oRent} + fixed ${P.oFixed} + delivery ${P.oDel})`,

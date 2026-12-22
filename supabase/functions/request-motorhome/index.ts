@@ -116,21 +116,21 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 const OWNER_TXT: Record<Lang, (x: Record<string, string>) => [string, string]> = {
   hu: (x) => [`Foglalási kérés #${x.ref}: ${x.pd} – ${x.rd}`, [
-    `Új foglalási kérés (#${x.ref})`, "", `Egység: ${x.unit}`, `Átvétel: ${x.pd} – ${x.pl}`, `Visszaadás: ${x.rd} – ${x.rl}`,
+    `Új foglalási kérés (#${x.ref})`, "", `Egység: ${x.unit}`, `Átvétel: ${x.pd} ${x.pt} – ${x.pl}`, `Visszaadás: ${x.rd} ${x.rt} – ${x.rl}`, ...(x.fl ? [`Járatszám: ${x.fl}`] : []),
     `Napok: ${x.days}`, `Személyek: ${x.ppl}`, "", `Bérlő: ${x.name}`, ...(x.note ? [`Megjegyzés a bérlőtől: ${x.note}`] : []), "",
     "A TE DÍJAD (ennyit kapsz):", `Bérleti díj: ${x.days} nap × €${x.oDay} = €${x.oRent}`, ...(x.oFixed !== "0" ? [`Fix díj: €${x.oFixed}`] : []), ...(x.oDel !== "0" ? [`Átadás / visszavétel: €${x.oDel}`] : []), `Összesen: €${x.oTot}`,
     ...(x.dep !== "0" ? [`Kaució (a bérlő készpénzben fizeti neked átvételkor, visszaadáskor visszajár): €${x.dep}`] : []), "",
     "Kérlek, jelezd, hogy szabad-e ezekre a napokra:", x.link, "",
     "(Ezen a linken jóváhagyhatod vagy elutasíthatod a kérést, és megjegyzést is írhatsz.)", "", "Köszönöm! Aviel – Ozora Camp"].join("\n")],
   en: (x) => [`Booking request #${x.ref}: ${x.pd} – ${x.rd}`, [
-    `New booking request (#${x.ref})`, "", `Unit: ${x.unit}`, `Pickup / check-in: ${x.pd} – ${x.pl}`, `Return / check-out: ${x.rd} – ${x.rl}`,
+    `New booking request (#${x.ref})`, "", `Unit: ${x.unit}`, `Pickup / check-in: ${x.pd} ${x.pt} – ${x.pl}`, `Return / check-out: ${x.rd} ${x.rt} – ${x.rl}`, ...(x.fl ? [`Flight: ${x.fl}`] : []),
     `Days: ${x.days}`, `People: ${x.ppl}`, "", `Guest: ${x.name}`, ...(x.note ? [`Guest's note: ${x.note}`] : []), "",
     "YOUR AMOUNT (what you receive):", `Rent: ${x.days} days × €${x.oDay} = €${x.oRent}`, ...(x.oFixed !== "0" ? [`Fixed fee: €${x.oFixed}`] : []), ...(x.oDel !== "0" ? [`Delivery / collection: €${x.oDel}`] : []), `Total: €${x.oTot}`,
     ...(x.dep !== "0" ? [`Deposit (the guest pays it to you in cash at pickup, returned at return): €${x.dep}`] : []), "",
     "Please let us know if it is available for these dates:", x.link, "",
     "(On this page you can approve or decline and add a note.)", "", "Thank you! Aviel – Ozora Camp"].join("\n")],
   he: (x) => [`בקשת הזמנה #${x.ref}: ${x.pd} – ${x.rd}`, [
-    `בקשת הזמנה חדשה (#${x.ref})`, "", `יחידה: ${x.unit}`, `איסוף / כניסה: ${x.pd} – ${x.pl}`, `החזרה / יציאה: ${x.rd} – ${x.rl}`,
+    `בקשת הזמנה חדשה (#${x.ref})`, "", `יחידה: ${x.unit}`, `איסוף / כניסה: ${x.pd} ${x.pt} – ${x.pl}`, `החזרה / יציאה: ${x.rd} ${x.rt} – ${x.rl}`, ...(x.fl ? [`טיסה: ${x.fl}`] : []),
     `ימים: ${x.days}`, `אנשים: ${x.ppl}`, "", `שם הלקוח: ${x.name}`, ...(x.note ? [`הערת הלקוח: ${x.note}`] : []), "",
     "הסכום שלך (מה שאתה מקבל):", `שכירות: ${x.days} ימים × €${x.oDay} = €${x.oRent}`, ...(x.oFixed !== "0" ? [`תשלום קבוע: €${x.oFixed}`] : []), ...(x.oDel !== "0" ? [`מסירה / איסוף: €${x.oDel}`] : []), `סה״כ: €${x.oTot}`,
     ...(x.dep !== "0" ? [`פיקדון (הלקוח משלם לך במזומן באיסוף, חוזר בהחזרה): €${x.dep}`] : []), "",
@@ -147,6 +147,7 @@ Deno.serve(async (req) => {
   const r = {
     type: str(d.type, 40), ppl: Number(d.ppl) || 0, pl: str(d.pl, 10), rl: str(d.rl, 10), pd: str(d.pd, 20), rd: str(d.rd, 20), full: true,
     name: str(d.name, 120), phone: str(d.phone, 40), email: str(d.email, 120), note: str(d.note, 1000), lang: d.lang === "he" ? "he" : "en",
+    pt: str(d.pt, 5), rt: str(d.rt, 5), fl: str(d.fl, 40),   // pickup / return time (08:00–20:00), flight number (airport only)
     days: 0, tot: 0, now: 0, later: 0,
   };
   const u = await loadUnit(r.type);
@@ -157,6 +158,9 @@ Deno.serve(async (req) => {
     console.error("bad request", JSON.stringify({ type: r.type, days, ppl: r.ppl, pl: r.pl, rl: r.rl, unit: !!u }));
     return new Response("missing fields", { status: 400, headers: CORS });
   }
+  const okT = (x: string) => /^([01]\d|20):[0-5]\d$/.test(x) && x >= "08:00" && x <= "20:00";
+  if (!okT(r.pt) || !okT(r.rt)) return new Response("missing fields", { status: 400, headers: CORS });
+  if (r.pl !== "air" && r.rl !== "air") r.fl = "";
   const minDays = Number(u.unit.price?.min_days) || 0;
   if (minDays && days < minDays) return new Response("min_days", { status: 400, headers: CORS });
   const { data: busy } = await db.rpc("rv_busy", { p_slug: r.type });
@@ -172,11 +176,11 @@ Deno.serve(async (req) => {
 
   const test = isTest(r.name);
   const noteO = r.note ? `${(await tr(r.note, u.lang)) ?? r.note}` : "";
-  const [oSubj, oText] = OWNER_TXT[u.lang]({ ref, unit: u.unitName(u.lang), pd: r.pd, rd: r.rd, pl: PLACE[u.lang][r.pl] ?? "-", rl: PLACE[u.lang][r.rl] ?? "-", days: String(days), ppl: String(r.ppl), name: await first(r.name), link,
+  const [oSubj, oText] = OWNER_TXT[u.lang]({ ref, unit: u.unitName(u.lang), pd: r.pd, rd: r.rd, pl: PLACE[u.lang][r.pl] ?? "-", rl: PLACE[u.lang][r.rl] ?? "-", days: String(days), ppl: String(r.ppl), name: await first(r.name), link, pt: r.pt, rt: r.rt, fl: r.fl,
     note: noteO, oDay: String(Number(u.owner.day) || 0), oRent: String(P.oRent), oFixed: String(P.oFixed), oDel: String(P.oDel), oTot: String(P.oTot), dep: String(P.deposit) });
   const en = [
     `New request #${ref}`, "", `Unit: ${u.unitName("en")} (${u.unit.slug}) – owner: ${u.prov.name}`,
-    `Pickup: ${r.pd} at ${PLACE.en[r.pl] ?? "-"}`, `Return: ${r.rd} at ${PLACE.en[r.rl] ?? "-"}`, `Days: ${days}`, `People: ${r.ppl}`, "",
+    `Pickup: ${r.pd} ${r.pt} at ${PLACE.en[r.pl] ?? "-"}`, `Return: ${r.rd} ${r.rt} at ${PLACE.en[r.rl] ?? "-"}`, ...(r.fl ? [`Flight: ${r.fl}`] : []), `Days: ${days}`, `People: ${r.ppl}`, "",
     `Name: ${r.name}`, `Phone: ${r.phone}`, `Email: ${r.email}`, `Notes: ${r.note || "-"}`, `Language: ${r.lang}`, "",
     "CUSTOMER", `Total: EUR ${P.tot}`, `Payment: full amount upfront (transfer the owner price to the owner)`, `Paid to you at booking: EUR ${P.now}`, "",
     "OWNER", `Owner total: EUR ${P.oTot}`, P.fromAviel === 0 ? "No transfers between you and the owner." : P.fromAviel > 0 ? `You transfer to owner: EUR ${P.fromAviel}` : `Owner transfers to you: EUR ${-P.fromAviel}`, "",

@@ -259,8 +259,8 @@ Deno.serve(async (req) => {
     const special = String((he ? u?.terms_he : u?.terms_en) || u?.terms_en || u?.terms_he || "").split("\n").map((x) => x.trim()).filter(Boolean);
     const signed = new Date(c.signed_at).toLocaleDateString(he ? "he-IL" : "en-GB");
     const rows: [string, string][] = he
-      ? [["שם", c.signer_name], ["טלפון", c.phone ?? ""], ["קרוואן", unit], ["איסוף", `${d(bk.pd)} · ${PLACE.he[bk.pl] ?? ""}`], ["החזרה", `${d(bk.rd)} · ${PLACE.he[bk.rl] ?? ""}`], ["ימים", String(days)], ["אנשים", String(bk.ppl ?? "")], ["מספר הזמנה", "#" + c.ref], ["שולם", money(amount, "EUR")]]
-      : [["Name", c.signer_name], ["Phone", c.phone ?? ""], ["Motorhome", unit], ["Pickup", `${d(bk.pd)} · ${PLACE.en[bk.pl] ?? ""}`], ["Return", `${d(bk.rd)} · ${PLACE.en[bk.rl] ?? ""}`], ["Days", String(days)], ["People", String(bk.ppl ?? "")], ["Booking no.", "#" + c.ref], ["Paid", money(amount, "EUR")]];
+      ? [["שם", c.signer_name], ["טלפון", c.phone ?? ""], ["קרוואן", unit], ["איסוף", `${d(bk.pd)}${bk.pt ? " " + bk.pt : ""} · ${PLACE.he[bk.pl] ?? ""}`], ["החזרה", `${d(bk.rd)}${bk.rt ? " " + bk.rt : ""} · ${PLACE.he[bk.rl] ?? ""}`], ...(bk.fl ? [["טיסה", String(bk.fl)] as [string, string]] : []), ["ימים", String(days)], ["אנשים", String(bk.ppl ?? "")], ["מספר הזמנה", "#" + c.ref], ["שולם", money(amount, "EUR")]]
+      : [["Name", c.signer_name], ["Phone", c.phone ?? ""], ["Motorhome", unit], ["Pickup", `${d(bk.pd)}${bk.pt ? " " + bk.pt : ""} · ${PLACE.en[bk.pl] ?? ""}`], ["Return", `${d(bk.rd)}${bk.rt ? " " + bk.rt : ""} · ${PLACE.en[bk.rl] ?? ""}`], ...(bk.fl ? [["Flight", String(bk.fl)] as [string, string]] : []), ["Days", String(days)], ["People", String(bk.ppl ?? "")], ["Booking no.", "#" + c.ref], ["Paid", money(amount, "EUR")]];
     const sections = [
       { h: he ? "הכללים שעליהם התחייבת" : "The rules you agreed to", items: RV_RULES(dep)[L] },
       ...(special.length ? [{ h: he ? "תנאים מיוחדים של בעל הקרוואן" : "The owner's special terms", items: special }] : []),
@@ -286,7 +286,7 @@ Deno.serve(async (req) => {
     const oTo = isTest(c.signer_name) ? AVIEL : String(pv?.email ?? "").trim();
     if (oTo) {
       const [oh, ot] = ownerMail("Visszaigazolt foglalás", "A foglalás végleges, a vendég kifizette. A részletek:", [
-        ["Vendég", await first(c.signer_name)], ["Lakóautó", ru?.name_hu || ru?.name_en || bk.type], ["Átvétel", `${d(bk.pd)} · ${PH[bk.pl] ?? ""}`], ["Visszaadás", `${d(bk.rd)} · ${PH[bk.rl] ?? ""}`],
+        ["Vendég", await first(c.signer_name)], ["Lakóautó", ru?.name_hu || ru?.name_en || bk.type], ["Átvétel", `${d(bk.pd)}${bk.pt ? " " + bk.pt : ""} · ${PH[bk.pl] ?? ""}`], ["Visszaadás", `${d(bk.rd)}${bk.rt ? " " + bk.rt : ""} · ${PH[bk.rl] ?? ""}`], ...(bk.fl ? [["Járatszám", String(bk.fl)] as [string, string]] : []),
         ["Napok", String(days)], ["Személyek", String(bk.ppl ?? "")], ["Foglalási szám", "#" + c.ref], ...(await (async () => {
           // the owner's own amount (never the guest price)
           const { data: oc } = await db.from("rental_costs").select("owner_price").eq("slug", bk.type).maybeSingle();

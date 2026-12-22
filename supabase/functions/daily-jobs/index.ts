@@ -110,7 +110,7 @@ Deno.serve(async (req) => {
     }
     const { data: r } = await db.from("rv_requests").select("data").eq("id", s.id).maybeSingle();
     const { data: c } = await db.from("rv_contracts").select("paid_at,email").eq("ref", s.ref).maybeSingle();
-    return { email: c?.email || r?.data?.email || "", paid: !!c?.paid_at, addr: "", cin: "", cout: "" };
+    return { email: c?.email || r?.data?.email || "", paid: !!c?.paid_at, addr: "", cin: String(r?.data?.pt ?? ""), cout: String(r?.data?.rt ?? ""), fl: String(r?.data?.fl ?? "") };
   }
   const unitName = (s: any, l: GL) => { const u: any = U.get(s.rental_slug) ?? {}; return (l === "he" ? u.name_he : u.name_en) || u.name_en || s.rental_slug; };
   const app = (s: any) => `${SITE}/apt.html?b=${s.id}&k=${s.app_token}`;
@@ -123,7 +123,7 @@ Deno.serve(async (req) => {
     const l = gLang(s.lang), t = R7[l], ex = s.extra ?? {};
     const rows: [string, string][] = s.kind === "apartment"
       ? [[t.unit, unitName(s, l)], [t.addr, x.addr], [t.in, `${d(s.check_in)} (${t.from}${x.cin})`], [t.out, `${d(s.check_out)} (${t.by}${x.cout})`]]
-      : [[t.unit, unitName(s, l)], [t.pick, `${d(s.check_in)} · ${PLACE[l][ex.pickup] ?? ""}`], [t.ret, `${d(s.check_out)} · ${PLACE[l][ex.return] ?? ""}`]];
+      : [[t.unit, unitName(s, l)], [t.pick, `${d(s.check_in)}${x.cin ? " " + x.cin : ""} · ${PLACE[l][ex.pickup] ?? ""}`], [t.ret, `${d(s.check_out)}${x.cout ? " " + x.cout : ""} · ${PLACE[l][ex.return] ?? ""}`], ...((x as any).fl ? [["✈️", String((x as any).fl)] as [string, string]] : [])];
     const dep = Number((U.get(s.rental_slug) as any)?.price?.deposit) || 0;
     const nav = x.addr ? `${p(`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.addr)}" style="color:#1A73E8;font-weight:bold">📍 Google Maps</a> &nbsp; <a href="https://waze.com/ul?q=${encodeURIComponent(x.addr)}&navigate=yes" style="color:#05A8E6;font-weight:bold">🚗 Waze</a>`)}` : "";
     const rv = s.kind === "motorhome" ? p(esc(t.docs)) + (dep ? p(`${esc(t.dep)} <b>€${dep}</b>`) : "") : "";
