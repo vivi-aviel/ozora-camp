@@ -132,3 +132,21 @@ begin
   insert into public.apt_host_access (provider_id, label) values (v_p, 'login') returning token into v_tok;
   return jsonb_build_object('p', v_p, 'k', v_tok);
 end $function$;
+
+-- 2026-12-23 (Aviel's request via the site chat): keep the code readable for the owner's confirm-booking email.
+-- pin_plain is readable ONLY by service_role; pages can read just provider_id and updated_at.
+alter table public.apt_host_pins add column if not exists pin_plain text;
+revoke all on public.apt_host_pins from anon, authenticated;
+grant select (provider_id, updated_at) on public.apt_host_pins to authenticated;
+grant select, insert, update, delete on public.apt_host_pins to service_role;
+
+create or replace function public.apt_admin_set_pin(p_provider uuid, p_pin text) returns void
+language plpgsql security definer set search_path to 'public' as $function$
+declare v text := lower(trim(coalesce(p_pin,'')));
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  if v !~ '^[a-z0-9]{4,20}$' then raise exception 'code 4-20 letters/digits'; end if;
+  insert into public.apt_host_pins (provider_id, pin_hash, pin_plain, updated_at) values (p_provider, extensions.crypt(v, extensions.gen_salt('bf')), v, now())
+    on conflict (provider_id) do update set pin_hash = excluded.pin_hash, pin_plain = excluded.pin_plain, updated_at = now();
+  update public.apt_host_access set revoked = true where provider_id = p_provider and label = 'login';
+end $function$;
