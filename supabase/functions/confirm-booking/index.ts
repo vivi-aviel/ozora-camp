@@ -124,7 +124,7 @@ function appSection(t: string[], rtl: boolean, link: string, guide: string): { h
   const html = `<div dir="${rtl ? "rtl" : "ltr"}" style="margin:22px 0 6px;padding:16px 18px;border:2px solid #0A0A0A;border-radius:16px;text-align:${rtl ? "right" : "left"}">
 <div style="font-size:19px;font-weight:bold;margin-bottom:6px">${esc(title)}</div>${p(intro)}${p(tr)}
 <div style="text-align:center;margin:14px 0"><img src="${qr}" width="180" height="180" alt="QR" style="border-radius:12px"><br><a href="${link}" style="display:inline-block;margin-top:10px;background:#0A0A0A;color:#fff;text-decoration:none;padding:13px 26px;border-radius:999px;font-weight:bold;font-size:16px">${esc(btn)}</a></div>
-${login ? p(login) : ""}<p style="font-size:15px;margin:12px 0 4px"><b>${esc(instT)}</b></p>${p(ios, "margin:4px 0")}${p(andr, "margin:4px 0")}
+${login ? `<div style="background:#E6F4EA;border:1px solid #9BD3AE;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:17px;line-height:1.7">${bold(login).replace(/ · /g, "<br>")}</div>` : ""}<p style="font-size:15px;margin:12px 0 4px"><b>${esc(instT)}</b></p>${p(ios, "margin:4px 0")}${p(andr, "margin:4px 0")}
 <div style="background:#FFF4D6;border-radius:12px;padding:10px 14px;margin:12px 0">${p(notif, "margin:0")}</div>${p(pdf)}
 <p style="font-size:14px;margin:6px 0 0"><a href="${guide}" style="color:#0A0A0A;font-weight:bold">${esc(guideL)}</a></p></div>`;
   const text = [title, plain(intro), plain(tr), `${btn}: ${link}`, ...(login ? [plain(login)] : []), "", instT, ios, andr, "", plain(notif), "", pdf, `${guideL}: ${guide}`].join("\n");
@@ -134,7 +134,7 @@ const guestApp = (lang: GL, kind: "apt" | "mh", link: string) =>
   appSection(GUEST_TXT[lang](HOST[kind][lang]), lang === "he", link, `${SITE}/help.html?l=${lang}${kind === "mh" ? "&k=mh" : ""}`);
 // Login line: with the phone (username) and the code Aviel typed in the payment form (the code is not stored anywhere).
 const ownerApp = (phone = "", code = "") => appSection(code ? [...OWNER_TXT_HU.slice(0, -1),
-  `**Belépés:** felhasználónév (telefonszám): ${String(phone).replace(/\D/g, "").slice(-9)} · belépési kód: ${code}`] : OWNER_TXT_HU, false, `${SITE}/host.html`, `${SITE}/host-help.html`);
+  `🔑 **Belépés az appba** · Felhasználónév (telefonszám): **${String(phone).replace(/\D/g, "").slice(-9)}** · Belépési kód: **${code}**`] : OWNER_TXT_HU, false, `${SITE}/host.html`, `${SITE}/host-help.html`);
 const guestPdf = (lang: GL, kind: "apt" | "mh") => kind === "mh" ? `Ozora-Camp-app-guide-motorhome-${lang}.pdf` : `Ozora-Camp-app-guide-${lang}.pdf`;
 const OWNER_PDF = "Ozora-Camp-partner-kezikonyv-hu.pdf";
 async function pdf(name: string) {
