@@ -151,6 +151,20 @@ function ics(uid: string, title: string, from: string, to: string, place: string
   return { filename: "Ozora-Camp.ics", content: body, contentType: "text/calendar; charset=utf-8; method=PUBLISH" };
 }
 const isTest = (name: unknown) => String(name ?? "").trim().toUpperCase().startsWith("TEST");
+// Guest note → owner's language (DeepL, secret DEEPL_API_KEY). null = no key / same language / error.
+async function tr(text: string, to: "hu" | "en" | "he"): Promise<string | null> {
+  const raw = Deno.env.get("DEEPL_API_KEY") ?? "";
+  const key = (raw.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(:fx)?/i) ?? [raw.trim()])[0];
+  if (!key || !text) return null;
+  try {
+    const r = await fetch(`${key.endsWith(":fx") ? "https://api-free.deepl.com" : "https://api.deepl.com"}/v2/translate`, {
+      method: "POST", headers: { "Authorization": `DeepL-Auth-Key ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ text: [text], target_lang: to === "en" ? "EN-GB" : to.toUpperCase() }) });
+    if (!r.ok) return null;
+    const t = (await r.json())?.translations?.[0];
+    return t?.text && String(t.detected_source_language).toLowerCase() !== to ? String(t.text) : null;
+  } catch { return null; }
+}
 // Owners read Latin letters only: Hebrew names are written in English letters (נאור → Naor).
 // First DeepL (secret DEEPL_API_KEY, same as decide-motorhome), else a simple letter-by-letter fallback.
 const HEB: Record<string, string> = { "ג": "g", "ד": "d", "ה": "h", "ז": "z", "ח": "ch", "ט": "t", "ך": "ch", "ל": "l", "מ": "m", "ם": "m",
@@ -273,7 +287,15 @@ Deno.serve(async (req) => {
     if (oTo) {
       const [oh, ot] = ownerMail("Visszaigazolt foglalás", "A foglalás végleges, a vendég kifizette. A részletek:", [
         ["Vendég", await first(c.signer_name)], ["Lakóautó", ru?.name_hu || ru?.name_en || bk.type], ["Átvétel", `${d(bk.pd)} · ${PH[bk.pl] ?? ""}`], ["Visszaadás", `${d(bk.rd)} · ${PH[bk.rl] ?? ""}`],
-        ["Napok", String(days)], ["Személyek", String(bk.ppl ?? "")], ["Foglalási szám", "#" + c.ref]]);
+        ["Napok", String(days)], ["Személyek", String(bk.ppl ?? "")], ["Foglalási szám", "#" + c.ref], ...(await (async () => {
+          // the owner's own amount (never the guest price)
+          const { data: oc } = await db.from("rental_costs").select("owner_price").eq("slug", bk.type).maybeSingle();
+          const o = oc?.owner_price ?? {}, ol = o.legs ?? null, oRent = days * (Number(o.day) || 0), oFixed = Number(o.fixed) || 0;
+          const oDel = ol ? (Number(ol[bk.pl]) || 0) + (Number(ol[bk.rl]) || 0) : 0;
+          const r: [string, string][] = [["A te díjad – bérleti díj", `${days} nap × €${Number(o.day) || 0} = €${oRent}`]];
+          if (oFixed) r.push(["Fix díj", `€${oFixed}`]); if (oDel) r.push(["Átadás / visszavétel", `€${oDel}`]);
+          r.push(["A te díjad összesen", `€${oRent + oFixed + oDel}`]); if (dep) r.push(["Kaució (készpénzben neked, átvételkor)", `€${dep}`]);
+          return r; })()), ...(rq?.data?.note ? [["Megjegyzés a bérlőtől", (await tr(String(rq.data.note), "hu")) ?? String(rq.data.note)] as [string, string]] : [])]);
       owner = { to: oTo, subject: `${isTest(c.signer_name) ? "[TEST → owner] " : ""}Visszaigazolt foglalás #${c.ref} – ${d(bk.pd)}–${d(bk.rd)}`, html: oh, text: ot, att: [...(await pdf(OWNER_PDF)), ics("rv-own-" + c.ref, `🚐 Ozora Camp #${c.ref} – ${await first(c.signer_name)}`, bk.pd, bk.rd, PH[bk.pl] ?? "", `${SITE}/host.html`, true)] };
     } else ownerNote = "owner has no email";
     after = () => db.from("rv_contracts").update({ paid_at: c.paid_at ?? now, paid_amount: amount, confirm_sent_at: now }).eq("id", id);
@@ -340,7 +362,8 @@ Deno.serve(async (req) => {
     if (oTo) {
       const [oh, ot] = ownerMail("Visszaigazolt foglalás", "A foglalás végleges, a vendég kifizette. A részletek:", [
         ["Vendég", await first(bk.guest_name)], ["Szállás", ru?.name_hu || ru?.name_en || bk.rental_slug], ["Érkezés", `${d(bk.check_in)} (${cin}-tól)`], ["Távozás", `${d(bk.check_out)} (${cout}-ig)`],
-        ["Éjszakák", String(n)], ["Vendégek", String(bk.guests)], ["Foglalási szám", "#" + bk.ref]]);
+        ["Éjszakák", String(n)], ["Vendégek", String(bk.guests)], ["Foglalási szám", "#" + bk.ref],
+        ...(Number(bk.owner_price) ? [["A te díjad (készpénzben, érkezéskor)", `${Number(bk.owner_price).toLocaleString("hu-HU")} Ft`] as [string, string]] : [])]);
       owner = { to: oTo, subject: `${isTest(bk.guest_name) ? "[TEST → owner] " : ""}Visszaigazolt foglalás #${bk.ref} – ${d(bk.check_in)}–${d(bk.check_out)}`, html: oh, text: ot, att: [...(await pdf(OWNER_PDF)), ics("apt-own-" + bk.ref, `🏠 Ozora Camp #${bk.ref} – ${await first(bk.guest_name)}`, bk.check_in, bk.check_out, "", `Érkezés ${cin} · Távozás ${cout}\n${SITE}/host.html`)] };
     } else ownerNote = "owner has no email";
     after = () => db.from("apt_bookings").update({ status: "confirmed", paid_at: bk.paid_at ?? now, paid_amount: amount, confirm_sent_at: now }).eq("id", id);

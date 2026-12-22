@@ -25,6 +25,61 @@ const PLACE: Record<Lang, Record<string, string>> = {
   en: { camp: "Ozora Camp (Simontornya)", bud: "Budapest", air: "Budapest Airport" },
   he: { camp: "המתחם של Ozora Camp (סימונטורניה)", bud: "בודפשט", air: "שדה התעופה של בודפשט" },
 };
+// Guest note → owner's language (DeepL, secret DEEPL_API_KEY). null = no key / same language / error.
+async function tr(text: string, to: Lang): Promise<string | null> {
+  const raw = Deno.env.get("DEEPL_API_KEY") ?? "";
+  const key = (raw.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(:fx)?/i) ?? [raw.trim()])[0];
+  if (!key || !text) return null;
+  try {
+    const r = await fetch(`${key.endsWith(":fx") ? "https://api-free.deepl.com" : "https://api.deepl.com"}/v2/translate`, {
+      method: "POST", headers: { "Authorization": `DeepL-Auth-Key ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ text: [text], target_lang: to === "en" ? "EN-GB" : to.toUpperCase() }) });
+    if (!r.ok) return null;
+    const t = (await r.json())?.translations?.[0];
+    return t?.text && String(t.detected_source_language).toLowerCase() !== to ? String(t.text) : null;
+  } catch { return null; }
+}
+// Owners read Latin letters only: Hebrew names are written in English letters (נאור → Naor).
+// First DeepL (secret DEEPL_API_KEY, same as decide-motorhome), else a simple letter-by-letter fallback.
+const HEB: Record<string, string> = { "ג": "g", "ד": "d", "ה": "h", "ז": "z", "ח": "ch", "ט": "t", "ך": "ch", "ל": "l", "מ": "m", "ם": "m",
+  "נ": "n", "ן": "n", "ס": "s", "ף": "f", "צ": "tz", "ץ": "tz", "ק": "k", "ר": "r", "ש": "sh", "ת": "t" };
+function heLatin(w: string): string {
+  const c = [...w.replace(/[\u0591-\u05C7'"׳״]/g, "")];
+  const V = new Set(["א", "ע", "ו", "י"]);
+  let o = "";
+  c.forEach((ch, i) => {
+    const st = i === 0, nx = c[i + 1], pv = c[i - 1], last = i === c.length - 1;
+    let x = "";
+    if (ch === "ו") x = st ? "v" : nx === "ו" ? "" : pv === "ו" ? "v" : "o";
+    else if (ch === "י") x = st ? "y" : nx === "י" ? "" : "i";
+    else if (ch === "א" || ch === "ע") x = (st && (nx === "ו" || nx === "י")) ? "" : pv === "י" && !last ? "e" : pv && V.has(pv) ? "" : "a";
+    else if (ch === "ה" && last) x = "a";
+    else if (ch === "ב") x = st ? "b" : "v";
+    else if (ch === "כ") x = st ? "k" : "ch";
+    else if (ch === "פ") x = st ? "p" : "f";
+    else x = HEB[ch] ?? ch;
+    // two consonants in a row: Hebrew leaves out the vowel – add an "a" (דנה → Dana)
+    if (o && x && !/[aeiouy]$/.test(o) && /^[^aeiouy]/.test(x) && !V.has(ch) && !(ch === "ה" && last) && pv && !V.has(pv)) o += "a";
+    o += x;
+  });
+  return o.charAt(0).toUpperCase() + o.slice(1);
+}
+async function first(n: unknown): Promise<string> {
+  const w = String(n ?? "").trim().split(/\s+/)[0] ?? "";
+  if (!/[\u0590-\u05FF]/.test(w)) return w;
+  const raw = Deno.env.get("DEEPL_API_KEY") ?? "";
+  const key = (raw.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(:fx)?/i) ?? [raw.trim()])[0];
+  if (key) {
+    try {
+      const r = await fetch(`${key.endsWith(":fx") ? "https://api-free.deepl.com" : "https://api.deepl.com"}/v2/translate`, {
+        method: "POST", headers: { "Authorization": `DeepL-Auth-Key ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ text: [w], source_lang: "HE", target_lang: "EN-GB", context: "This is a person's first name." }) });
+      const t = r.ok ? String((await r.json())?.translations?.[0]?.text ?? "").trim() : "";
+      if (t && /^[A-Za-z][A-Za-z' -]{0,30}$/.test(t)) return t;
+    } catch (e) { console.error("name translate failed", String(e).slice(0, 100)); }
+  }
+  return heLatin(w);
+}
 async function loadUnit(slug: string) {
   if (!/^[a-z0-9-]{1,40}$/.test(slug)) return null;
   const { data: unit, error } = await db.from("rentals").select("*").eq("slug", slug).maybeSingle();
@@ -62,17 +117,23 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const OWNER_TXT: Record<Lang, (x: Record<string, string>) => [string, string]> = {
   hu: (x) => [`Foglalási kérés #${x.ref}: ${x.pd} – ${x.rd}`, [
     `Új foglalási kérés (#${x.ref})`, "", `Egység: ${x.unit}`, `Átvétel: ${x.pd} – ${x.pl}`, `Visszaadás: ${x.rd} – ${x.rl}`,
-    `Napok: ${x.days}`, `Személyek: ${x.ppl}`, "", `Bérlő: ${x.name}`, "",
+    `Napok: ${x.days}`, `Személyek: ${x.ppl}`, "", `Bérlő: ${x.name}`, ...(x.note ? [`Megjegyzés a bérlőtől: ${x.note}`] : []), "",
+    "A TE DÍJAD (ennyit kapsz):", `Bérleti díj: ${x.days} nap × €${x.oDay} = €${x.oRent}`, ...(x.oFixed !== "0" ? [`Fix díj: €${x.oFixed}`] : []), ...(x.oDel !== "0" ? [`Átadás / visszavétel: €${x.oDel}`] : []), `Összesen: €${x.oTot}`,
+    ...(x.dep !== "0" ? [`Kaució (a bérlő készpénzben fizeti neked átvételkor, visszaadáskor visszajár): €${x.dep}`] : []), "",
     "Kérlek, jelezd, hogy szabad-e ezekre a napokra:", x.link, "",
     "(Ezen a linken jóváhagyhatod vagy elutasíthatod a kérést, és megjegyzést is írhatsz.)", "", "Köszönöm! Aviel – Ozora Camp"].join("\n")],
   en: (x) => [`Booking request #${x.ref}: ${x.pd} – ${x.rd}`, [
     `New booking request (#${x.ref})`, "", `Unit: ${x.unit}`, `Pickup / check-in: ${x.pd} – ${x.pl}`, `Return / check-out: ${x.rd} – ${x.rl}`,
-    `Days: ${x.days}`, `People: ${x.ppl}`, "", `Guest: ${x.name}`, "",
+    `Days: ${x.days}`, `People: ${x.ppl}`, "", `Guest: ${x.name}`, ...(x.note ? [`Guest's note: ${x.note}`] : []), "",
+    "YOUR AMOUNT (what you receive):", `Rent: ${x.days} days × €${x.oDay} = €${x.oRent}`, ...(x.oFixed !== "0" ? [`Fixed fee: €${x.oFixed}`] : []), ...(x.oDel !== "0" ? [`Delivery / collection: €${x.oDel}`] : []), `Total: €${x.oTot}`,
+    ...(x.dep !== "0" ? [`Deposit (the guest pays it to you in cash at pickup, returned at return): €${x.dep}`] : []), "",
     "Please let us know if it is available for these dates:", x.link, "",
     "(On this page you can approve or decline and add a note.)", "", "Thank you! Aviel – Ozora Camp"].join("\n")],
   he: (x) => [`בקשת הזמנה #${x.ref}: ${x.pd} – ${x.rd}`, [
     `בקשת הזמנה חדשה (#${x.ref})`, "", `יחידה: ${x.unit}`, `איסוף / כניסה: ${x.pd} – ${x.pl}`, `החזרה / יציאה: ${x.rd} – ${x.rl}`,
-    `ימים: ${x.days}`, `אנשים: ${x.ppl}`, "", `שם הלקוח: ${x.name}`, "",
+    `ימים: ${x.days}`, `אנשים: ${x.ppl}`, "", `שם הלקוח: ${x.name}`, ...(x.note ? [`הערת הלקוח: ${x.note}`] : []), "",
+    "הסכום שלך (מה שאתה מקבל):", `שכירות: ${x.days} ימים × €${x.oDay} = €${x.oRent}`, ...(x.oFixed !== "0" ? [`תשלום קבוע: €${x.oFixed}`] : []), ...(x.oDel !== "0" ? [`מסירה / איסוף: €${x.oDel}`] : []), `סה״כ: €${x.oTot}`,
+    ...(x.dep !== "0" ? [`פיקדון (הלקוח משלם לך במזומן באיסוף, חוזר בהחזרה): €${x.dep}`] : []), "",
     "נא לאשר אם היחידה פנויה בתאריכים האלה:", x.link, "",
     "(בדף הזה אפשר לאשר או לדחות ולהוסיף הערה.)", "", "תודה! אביאל – Ozora Camp"].join("\n")],
 };
@@ -110,7 +171,9 @@ Deno.serve(async (req) => {
   const link = `${SITE}/rv-decide.html?id=${row.id}&k=${token}`;
 
   const test = isTest(r.name);
-  const [oSubj, oText] = OWNER_TXT[u.lang]({ ref, unit: u.unitName(u.lang), pd: r.pd, rd: r.rd, pl: PLACE[u.lang][r.pl] ?? "-", rl: PLACE[u.lang][r.rl] ?? "-", days: String(days), ppl: String(r.ppl), name: r.name, link });
+  const noteO = r.note ? `${(await tr(r.note, u.lang)) ?? r.note}` : "";
+  const [oSubj, oText] = OWNER_TXT[u.lang]({ ref, unit: u.unitName(u.lang), pd: r.pd, rd: r.rd, pl: PLACE[u.lang][r.pl] ?? "-", rl: PLACE[u.lang][r.rl] ?? "-", days: String(days), ppl: String(r.ppl), name: await first(r.name), link,
+    note: noteO, oDay: String(Number(u.owner.day) || 0), oRent: String(P.oRent), oFixed: String(P.oFixed), oDel: String(P.oDel), oTot: String(P.oTot), dep: String(P.deposit) });
   const en = [
     `New request #${ref}`, "", `Unit: ${u.unitName("en")} (${u.unit.slug}) – owner: ${u.prov.name}`,
     `Pickup: ${r.pd} at ${PLACE.en[r.pl] ?? "-"}`, `Return: ${r.rd} at ${PLACE.en[r.rl] ?? "-"}`, `Days: ${days}`, `People: ${r.ppl}`, "",
