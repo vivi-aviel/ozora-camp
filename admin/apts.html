@@ -27,11 +27,13 @@ html,body{overflow-x:hidden;overflow-x:clip}.brand{min-width:0;overflow:hidden;t
 .hoa summary{cursor:pointer;font-weight:500}
 .hoa-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 .hoa-g img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+.kindbtn[aria-current="page"]{background:var(--sage,#4E6B5C)!important;color:#fff!important}
+.navsep{flex:0 0 1px;align-self:stretch;background:rgba(255,255,255,.45);margin:0 4px}
 </style>
 </head>
 <body class="adm">
 <div class="hero"><img src="../assets/img/lake-sm.jpg" alt="">
-  <div class="top"><div class="row1"><a class="lo" href="rooms.html" style="text-decoration:none">→ חדרים</a><span class="brand" style="text-align:center">Ozora Camp · דירות</span><button class="lo" id="logout" hidden>יציאה</button></div><nav class="cats" id="nav" hidden></nav></div>
+  <div class="top"><div class="row1"><a class="lo" href="rooms.html" style="text-decoration:none">→ חדרים</a><span class="brand" id="brandT" style="text-align:center">Ozora Camp · דירות</span><button class="lo" id="logout" hidden>יציאה</button></div><nav class="cats" id="nav" hidden></nav></div>
   <div class="htxt"><h1 id="h1">דירות – צ׳אטים</h1><p id="sub"></p></div>
 </div>
 <main id="app"></main>
@@ -45,7 +47,9 @@ const {sb,esc,translateAll}=OC;
 const SITE=location.origin+location.pathname.replace(/admin\/[^/]*$/,'');
 const ISSUE={breakdown:['🛠','תקלה ברכב'],flat_tire:['🛞','פנצ׳ר'],battery:['🔋','מצבר'],gas:['🔥','גז'],accident:['💥','תאונה'],no_entry:['🔑','אין כניסה / מפתח אבד'],no_water:['🚱','אין מים'],no_power:['⚡','אין חשמל'],no_hot_water:['🚿','אין מים חמים'],leak:['💧','נזילה'],danger:['⚠️','סכנה'],other:['✏️','תקלה אחרת'],emergency:['🚨','חירום']};
 const LANG={he:'עברית',en:'אנגלית',es:'ספרדית',hu:'הונגרית',de:'גרמנית'};
-let D=null,view='chats',cur=null,ch='main',curHost=null,pending=[];
+let D=null,ALL=null,view='chats',cur=null,ch='main',curHost=null,pending=[];
+/* apartments and motorhomes are shown separately: ?k=mh = motorhomes */
+let KIND=new URLSearchParams(location.search).get('k')==='mh'?'motorhome':'apartment';const MH=()=>KIND==='motorhome';
 const $=id=>document.getElementById(id);
 function toast(m,err){const el=$('toast');el.textContent=m;el.className='toast'+(err?' err':'');el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,3500)}
 function modal(title,html,onMount){const r=$('modal');r.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div class="pane"><div class="hd"><h2 style="margin:0">${esc(title)}</h2><button class="x" data-close aria-label="סגירה">×</button></div>${html}</div></div>`;const ov=r.firstElementChild;ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]'))closeModal()});if(onMount)onMount(ov)}
@@ -97,8 +101,17 @@ async function load(){
   const err=r.find(x=>x.error);if(err){toast('שגיאה בטעינה',true);console.error(err.error);return}
   const [b,rt,pv,m,i,bl,ac,ps,inf,dr,pn,rq,rd,ex]=r.map(x=>x.data||[]);
   const miss=rt.filter(x=>!dr.some(d=>d.rental_slug===x.slug));if(miss.length){await sb.from('apt_doors').insert(miss.map(x=>({rental_slug:x.slug})));return load()}
-  D={bookings:b,rentals:rt,providers:pv.filter(p=>rt.some(x=>x.provider_id===p.id)),messages:m,issues:i,blocked:bl,access:ac,subs:ps,info:inf,doors:dr,pins:pn,requests:rq,ready:rd,extras:ex};
-  render();
+  ALL={bookings:b,rentals:rt,providers:pv.filter(p=>rt.some(x=>x.provider_id===p.id)),messages:m,issues:i,blocked:bl,access:ac,subs:ps,info:inf,doors:dr,pins:pn,requests:rq,ready:rd,extras:ex};
+  scope();render();
+}
+const kindOf=slug=>((ALL.rentals.find(r=>r.slug===slug)||{}).kind)||'apartment';
+function part(k){const A=ALL,rt=A.rentals.filter(r=>(r.kind||'apartment')===k),bs=A.bookings.filter(b=>kindOf(b.rental_slug)===k),bid=new Set(bs.map(b=>b.id)),pv=A.providers.filter(p=>rt.some(r=>r.provider_id===p.id)),pid=new Set(pv.map(p=>p.id));
+  const byB=x=>bid.has(x.booking_id),byBP=x=>x.booking_id?bid.has(x.booking_id):pid.has(x.provider_id);
+  return {bookings:bs,rentals:rt,providers:pv,messages:A.messages.filter(byBP),issues:A.issues.filter(byB),blocked:A.blocked.filter(byBP),access:A.access.filter(x=>pid.has(x.provider_id)),subs:A.subs.filter(x=>x.booking_id?bid.has(x.booking_id):(!x.provider_id||pid.has(x.provider_id))),info:A.info.filter(x=>rt.some(r=>r.slug===x.rental_slug)),doors:A.doors.filter(x=>rt.some(r=>r.slug===x.rental_slug)),pins:A.pins.filter(x=>pid.has(x.provider_id)),requests:A.requests.filter(byB),ready:A.ready.filter(byB),extras:A.extras.filter(byB)}}
+function scope(){D=part(KIND)}
+function kindBadge(k){const P=part(k);return P.messages.filter(m=>m.sender!=='admin'&&!m.seen_admin_at&&m.channel!=='main').length+P.issues.filter(i=>i.status==='open').length}
+function setKind(k){if(k===KIND)return;KIND=k;cur=null;curHost=null;ch='main';if(view==='entry'&&MH())view='chats';const u=new URL(location.href);if(MH())u.searchParams.set('k','mh');else u.searchParams.delete('k');history.replaceState(null,'',u);scope();render();scrollTo({top:0})}
+function _noop(){
 }
 const rental=slug=>D.rentals.find(r=>r.slug===slug)||{};
 const rname=slug=>{const r=rental(slug);return r.name_he||r.name_hu||(r.kind==='motorhome'?'קרוואן '+(slug==='big'?'גדול':slug==='small'?'קטן':slug):slug||'')};
@@ -126,13 +139,16 @@ const openIss=f=>D.issues.filter(i=>i.status==='open'&&(!f||f(i)));
 function render(){
   $('nav').hidden=false;
   const ug=unreadAdmin(m=>m.channel==='guest_admin'),uh=unreadAdmin(m=>m.channel==='host_admin'),oi=openIss().length;
-  $('nav').innerHTML=`<button data-go="rooms">🛏 חדרים</button>`+[['chats','💬 שיחות',ug],['issues','🔧 תקלות',oi],['hosts','🏠 בעלי בתים',uh],['blocked','🚫 חסימות',0],['entry','🔑 ברקוד וכניסה',0]].map(([k,l,n])=>`<button data-v="${k}" ${view===k?'aria-current="page"':''}>${l}${n?` <span class="cnt">${n}</span>`:''}</button>`).join('');
+  const ka=kindBadge('apartment'),km=kindBadge('motorhome');
+  $('nav').innerHTML=`<button data-go="rooms">🛏 חדרים</button><button data-kind="apartment" class="kindbtn" ${!MH()?'aria-current="page"':''}>🏠 דירות${ka?` <span class="cnt">${ka}</span>`:''}</button><button data-kind="motorhome" class="kindbtn" ${MH()?'aria-current="page"':''}>🚐 קרוואנים${km?` <span class="cnt">${km}</span>`:''}</button><span class="navsep"></span>`+[['chats','💬 שיחות',ug],['issues','🔧 תקלות',oi],['hosts',MH()?'🚐 בעלי קרוואנים':'🏠 בעלי דירות',uh],['blocked','🚫 חסימות',0]].concat(MH()?[]:[['entry','🔑 ברקוד וכניסה',0]]).map(([k,l,n])=>`<button data-v="${k}" ${view===k?'aria-current="page"':''}>${l}${n?` <span class="cnt">${n}</span>`:''}</button>`).join('');
   $('nav').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();scrollTo({top:0})});
   $('nav').querySelector('[data-go]').onclick=()=>{location.href='rooms.html'};
+  $('nav').querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>setKind(b.dataset.kind));
+  document.title='Ozora Camp – '+(MH()?'קרוואנים':'דירות');$('brandT').textContent='Ozora Camp · '+(MH()?'קרוואנים':'דירות');
   const now=D.bookings.filter(b=>b.check_in<=today()&&b.check_out>=today()).length;
-  $('sub').textContent=`${now} אורחים בדירות עכשיו · ${oi} תקלות פתוחות`;
-  $('h1').textContent={chats:'דירות – צ׳אטים',issues:'תקלות',hosts:'בעלי בתים',blocked:'ניסיונות לשתף פרטי קשר',entry:'ברקוד והוראות כניסה'}[view];
-  const pushBanner=OC.pushOK()&&Notification.permission!=='granted'?`<div class="banner"><span style="flex:1">🔔 הפעל התראות לדירות: חירום, תקלה בלי מענה, ניסיון לשתף פרטים.</span><button class="btn b-sage b-sm" id="pushBtn">הפעלה</button></div>`:'';
+  $('sub').textContent=MH()?`${now} שוכרים עם קרוואן עכשיו · ${oi} תקלות פתוחות`:`${now} אורחים בדירות עכשיו · ${oi} תקלות פתוחות`;
+  $('h1').textContent={chats:MH()?'קרוואנים – צ׳אטים':'דירות – צ׳אטים',issues:MH()?'תקלות בקרוואנים':'תקלות בדירות',hosts:MH()?'בעלי קרוואנים':'בעלי דירות',blocked:'ניסיונות לשתף פרטי קשר',entry:'ברקוד והוראות כניסה'}[view];
+  const pushBanner=OC.pushOK()&&Notification.permission!=='granted'?`<div class="banner"><span style="flex:1">🔔 הפעל התראות לדירות ולקרוואנים: חירום, תקלה בלי מענה, ניסיון לשתף פרטים.</span><button class="btn b-sage b-sm" id="pushBtn">הפעלה</button></div>`:'';
   const el=$('app');({chats:vChats,issues:vIssues,hosts:vHosts,blocked:vBlocked,entry:vEntry})[view](el);
   if(pushBanner){el.insertAdjacentHTML('afterbegin',pushBanner);$('pushBtn').onclick=async()=>{const r=await OC.enablePush(pushSave).catch(()=>'err');if(r==='granted'){toast('ההתראות פעילות ✓');render()}else toast('לא הצלחתי להפעיל התראות',true)}}
 }
@@ -160,7 +176,7 @@ async function adminSend(channel,booking,provider,txt,langs){
 }
 function vChats(el){
   const bs=D.bookings.slice().sort((a,b)=>{const la=D.messages.filter(m=>m.booking_id===a.id).pop(),lb=D.messages.filter(m=>m.booking_id===b.id).pop();return new Date(lb?lb.created_at:0)-new Date(la?la.created_at:0)||(a.check_in<b.check_in?-1:1)});
-  if(!bs.length){el.innerHTML='<div class="card empty">אין הזמנות דירות מאושרות כרגע.</div>';return}
+  if(!bs.length){el.innerHTML=`<div class="card empty">${MH()?'אין השכרות קרוואן ששולמו כרגע.':'אין הזמנות דירות מאושרות כרגע.'}</div>`;return}
   if(!cur||!bs.find(b=>b.id===cur))cur=bs[0].id;
   const list=bs.map(b=>{const last=D.messages.filter(m=>m.booking_id===b.id&&m.channel==='main').pop();const u=unreadAdmin(m=>m.booking_id===b.id&&m.channel==='guest_admin');const oi=openIss(i=>i.booking_id===b.id).length;
     const waiting=last&&last.sender==='guest';
@@ -218,15 +234,15 @@ function vIssues(el){
 }
 function vHosts(el){
   if(!curHost||!D.providers.find(p=>p.id===curHost))curHost=D.providers[0]&&D.providers[0].id;
-  if(!curHost){el.innerHTML='<div class="card empty">אין בעלי דירות.</div>';return}
+  if(!curHost){el.innerHTML=`<div class="card empty">${MH()?'אין בעלי קרוואנים.':'אין בעלי דירות.'}</div>`;return}
   const list=D.providers.map(p=>{const u=unreadAdmin(m=>m.provider_id===p.id&&m.channel==='host_admin');const push=D.subs.some(s=>s.role==='host'&&s.provider_id===p.id);
-    return `<button class="chatrow ${p.id===curHost?'on':''}" data-h="${p.id}"><span class="rn">🏠</span><span style="flex:1;text-align:start"><b style="font-weight:500">${esc(p.name)}</b><br><span class="meta2"><span class="dot" style="background:${push?'#2E9E5B':'#C9A227'}"></span>${push?'התראות פעילות':'בלי התראות'}</span></span>${u?`<span class="cnt">${u}</span>`:''}</button>`}).join('');
+    return `<button class="chatrow ${p.id===curHost?'on':''}" data-h="${p.id}"><span class="rn">${MH()?'🚐':'🏠'}</span><span style="flex:1;text-align:start"><b style="font-weight:500">${esc(p.name)}</b><br><span class="meta2"><span class="dot" style="background:${push?'#2E9E5B':'#C9A227'}"></span>${push?'התראות פעילות':'בלי התראות'}</span></span>${u?`<span class="cnt">${u}</span>`:''}</button>`}).join('');
   const p=D.providers.find(x=>x.id===curHost);const acc=D.access.filter(a=>a.provider_id===p.id&&!a.revoked);
   const items=D.messages.filter(m=>m.provider_id===p.id&&m.channel==='host_admin').map(m=>({...m,hostName:p.name})).concat(pending.filter(x=>x.channel==='host_admin'&&x.provider_id===p.id));items.sort((a,b)=>a.created_at<b.created_at?-1:1);
   el.innerHTML=`<div class="chatgrid"><div class="card chatlist">${list}</div><div>
-    <div class="card"><h2>${esc(p.name)}</h2><div class="meta2">${D.rentals.filter(r=>r.provider_id===p.id).map(r=>esc(r.name_he)).join(' · ')}</div>
+    <div class="card"><h2>${esc(p.name)}</h2><div class="meta2">${D.rentals.filter(r=>r.provider_id===p.id).map(r=>esc(rname(r.slug))).join(' · ')}</div>
       <h3>כניסה עם טלפון וקוד</h3>
-      <div class="ln"><span>טלפון: <span class="num">${esc(p.phone||'—')}</span></span><span class="meta2">${D.pins.some(x=>x.provider_id===p.id)?'יש קוד ✓':'אין קוד עדיין'}</span></div>
+      <div class="ln"><span>שם משתמש (טלפון): <span class="num" dir="ltr">${esc(p.phone||'—')}</span></span><span class="meta2">${D.pins.some(x=>x.provider_id===p.id)?'<b style="color:#2F6B47">יש קוד ✓</b>':'<b style="color:#B42318">אין קוד</b>'}</span></div>
       ${p.phone?'':'<p class="small" style="color:var(--bad);margin:4px 0">חסר מספר טלפון בכרטיס של בעל הבית – בלי זה הוא לא יוכל להיכנס עם טלפון.</p>'}
       <div class="chips"><button class="chip" id="setPin">🔢 ${D.pins.some(x=>x.provider_id===p.id)?'קוד חדש':'קביעת קוד'}</button></div>
       <p class="small muted" style="margin:6px 0 0">הוא נכנס ב־${esc(SITE)}host.html עם הטלפון והקוד. קוד חדש מנתק את הכניסות הישנות שלו.</p>
