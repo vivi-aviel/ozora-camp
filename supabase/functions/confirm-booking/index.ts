@@ -209,9 +209,11 @@ async function first(n: unknown): Promise<string> {
   return heLatin(w);
 }
 // Hungarian email to the owner when a booking of his is confirmed. No guest price, email or phone. Never a PIN.
-function ownerMail(title: string, intro: string, rows: [string, string][], phone = "", code = "") {
+function ownerMail(title: string, intro: string, rows: [string, string][], phone = "", code = "", signed = "") {
   const app = ownerApp(phone, code);
-  return build(false, title, "Szia!", intro, rows, [], ["Köszönöm! Aviel – Ozora Camp"], app);
+  // Motorhomes: link to both agreements with the guest's signature (no phone, email or price) – for the owner to keep.
+  const sg = signed ? { html: `<div style="margin:18px 0 0;padding:14px 16px;border:2px solid #1f7a4d;border-radius:14px;background:#f3faf6"><div style="font-size:16px;font-weight:bold;margin-bottom:6px">✍️ Az aláírt szerződések</div><div style="font-size:14px;line-height:1.55;margin-bottom:10px">A bérleti szerződés (A) és a közvetítői szerződés (B) a vendég aláírásával, nevével, útlevél- és jogosítványszámával és az aláírás idejével. Őrizd meg, ha szükség lenne rá.</div><a href="${signed}" style="display:inline-block;background:#1f7a4d;color:#fff;text-decoration:none;padding:11px 20px;border-radius:999px;font-weight:bold;font-size:15px">Szerződések megnyitása</a></div>`, text: `Az aláírt szerződések (a vendég aláírásával): ${signed}` } : { html: "", text: "" };
+  return build(false, title, "Szia!", intro, rows, [], ["Köszönöm! Aviel – Ozora Camp"], { html: sg.html + app.html, text: [sg.text, app.text].filter(Boolean).join("\n\n") });
 }
 
 // Keeps phone numbers, links and other non-Hebrew bits left-to-right inside Hebrew text.
@@ -304,7 +306,7 @@ Deno.serve(async (req) => {
           const r: [string, string][] = [["A te díjad – bérleti díj", `${days} nap × €${Number(o.day) || 0} = €${oRent}`]];
           if (oFixed) r.push(["Fix díj", `€${oFixed}`]); if (oDel) r.push(["Átadás / visszavétel", `€${oDel}`]);
           r.push(["A te díjad összesen", `€${oRent + oFixed + oDel}`]); if (dep) r.push(["Kaució (készpénzben neked, átvételkor)", `€${dep}`]);
-          return r; })()), ...(rq?.data?.note ? [["Megjegyzés a bérlőtől", (await tr(String(rq.data.note), "hu")) ?? String(rq.data.note)] as [string, string]] : [])], String(pv?.phone ?? ""), await codeOf(ru?.provider_id));
+          return r; })()), ...(rq?.data?.note ? [["Megjegyzés a bérlőtől", (await tr(String(rq.data.note), "hu")) ?? String(rq.data.note)] as [string, string]] : [])], String(pv?.phone ?? ""), await codeOf(ru?.provider_id), c.owner_token ? `${SITE}/rv-terms.html?l=en&c=${c.id}&k=${c.owner_token}` : "");
       owner = { to: oTo, subject: `${isTest(c.signer_name) ? "[TEST → owner] " : ""}Visszaigazolt foglalás #${c.ref} – ${d(bk.pd)}–${d(bk.rd)}`, html: oh, text: ot, att: [...(await pdf(OWNER_PDF)), ics("rv-own-" + c.ref, `🚐 Ozora Camp #${c.ref} – ${await first(c.signer_name)}`, bk.pd, bk.rd, PH[bk.pl] ?? "", `${SITE}/host.html`, true)] };
     } else ownerNote = "owner has no email";
     after = () => db.from("rv_contracts").update({ paid_at: c.paid_at ?? now, paid_amount: amount, confirm_sent_at: now }).eq("id", id);

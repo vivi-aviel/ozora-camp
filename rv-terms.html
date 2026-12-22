@@ -353,9 +353,12 @@ let l='he';try{l=new URLSearchParams(location.search).get('l')||localStorage.get
 // Opened from the admin with ?c=<contract id>: shows who signed, when, and the signatures under each agreement.
 // Works only for the signed-in admin (same login as the admin page); for anyone else nothing is shown.
 (async function(){
-  const id=new URLSearchParams(location.search).get('c');if(!/^[0-9a-f-]{36}$/.test(id||''))return;
+  const qs=new URLSearchParams(location.search),id=qs.get('c'),k=qs.get('k');if(!/^[0-9a-f-]{36}$/.test(id||''))return;
   const sb=supabase.createClient('https://agihjbqthsdcnandfxmm.supabase.co','sb_publishable_ACfHU3z5UXEioXVqwsK4DQ_XGJyfDTx');
-  const {data:c}=await sb.from('rv_contracts').select('ref,signer_name,passport,licence,phone,driver2,signed_at,signature,signature_b,booking').eq('id',id).maybeSingle();
+  let c=null;
+  // ?k=<owner token>: the motorhome owner's copy (from his confirmation email) – no phone, email or price.
+  if(/^[0-9a-f-]{36}$/.test(k||'')){const {data}=await sb.rpc('owner_contract',{p_id:id,p_k:k});if(data)c={...data,booking:{booking:{pd:data.pd,rd:data.rd}}};}
+  else{const {data}=await sb.from('rv_contracts').select('ref,signer_name,passport,licence,phone,driver2,signed_at,signature,signature_b,booking').eq('id',id).maybeSingle();c=data;}
   if(!c)return;
   const esc=x=>String(x??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
   const b=(c.booking||{}).booking||{},dt=l=>new Date(c.signed_at).toLocaleString(l==='he'?'he-IL':'en-GB',{dateStyle:'full',timeStyle:'short',timeZone:'Asia/Jerusalem'});
@@ -365,7 +368,7 @@ let l='he';try{l=new URLSearchParams(location.search).get('l')||localStorage.get
     <div style="font-weight:700;font-size:17px;margin-bottom:8px">${x.t}</div>
     <div>${x.bk}: <b>#${esc(c.ref)}</b> · ${esc(b.pd||'')} → ${esc(b.rd||'')}</div>
     <div>${x.n}: <b>${esc(c.signer_name)}</b></div><div>${x.p}: <b dir="ltr">${esc(c.passport)}</b></div><div>${x.l}: <b dir="ltr">${esc(c.licence)}</b></div>
-    <div>${x.ph}: <b dir="ltr">${esc(c.phone)}</b></div>${c.driver2?`<div>${x.d2}: <b>${esc(c.driver2)}</b></div>`:''}
+    ${c.phone?`<div>${x.ph}: <b dir="ltr">${esc(c.phone)}</b></div>`:''}${c.driver2?`<div>${x.d2}: <b>${esc(c.driver2)}</b></div>`:''}
     <div>${x.at}: <b>${esc(dt(l))}</b></div>
     ${String(img||'').startsWith('data:image/')?`<div style="margin-top:8px">${x.sig}:</div><img src="${esc(img)}" alt="" style="max-width:100%;height:auto;background:#fff;border:1px solid #ddd;border-radius:10px">`:''}</div>`};
   for(const l of ['he','en']){const art=document.getElementById(l);if(!art)continue;const h=[...art.querySelectorAll('h2.agt')];
