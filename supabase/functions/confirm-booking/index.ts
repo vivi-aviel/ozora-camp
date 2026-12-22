@@ -113,7 +113,7 @@ const OWNER_TXT_HU = ["📲 Az Ozora Camp app – csak így tudsz a vendégeidde
   "🤖 Android: nyisd meg Chrome-ban → ⋮ → „Alkalmazás telepítése\"",
   "**🔔 A legfontosabb – kapcsold be az értesítéseket!** Nyisd meg az appot a kezdőképernyő ikonjáról, koppints: „Bekapcsolás\" → „Engedélyezés\". Enélkül nem tudod, ha a vendég ír, kér valamit vagy baj van. iPhone-on az értesítés csak az ikonról megnyitva működik. Vészhelyzetnél nyomd meg: „Láttam\".",
   "📎 Csatolva: Partner kézikönyv (PDF) – mi van az appban és hogyan használd.", "Kézikönyv online",
-  "**Belépés:** telefonszám + 4 jegyű PIN-kód (Aviel küldi el neked)."];
+  "**Belépés:** telefonszám + belépési kód (Aviel küldi el neked)."];
 const bold = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 const plain = (s: string) => s.replace(/\*\*/g, "");
 // Builds the app section: title → intro → translation → QR + button → (login) → install → notifications → PDF line → guide link.
