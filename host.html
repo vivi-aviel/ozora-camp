@@ -48,6 +48,7 @@ html,body{overflow-x:hidden;overflow-x:clip}.brand{min-width:0;overflow:hidden;t
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/js/rooms-common.js?v=1796920000"></script>
+<script src="assets/js/chat-files.js?v=1798020000"></script>
 <script>
 /* Ozora Camp apartments – host (owner) app, Hungarian only.
    The host talks with his guests only here; messages are translated both ways. Contact details are blocked. */
@@ -261,7 +262,7 @@ function msgsHtml(list){
     if(m.kind==='i'){lastWho='';return h+`<div class="sys">${ISSUE[m.i.key][0]} Hibabejelentés: ${esc(ISSUE[m.i.key][1])}${m.i.status==='resolved'?' · Megoldva ✓':''}</div>`}
     const mine=m.sender==='host';const txt=mine?m.body:shown(m);const who=m.sender==='admin'?'Ozora Camp (Aviel)':m.who||'Vendég';
     const showWho=!mine&&m.sender!==lastWho;lastWho=m.sender;
-    return h+`<div class="m ${mine?'me':'them'} ${m.pending?'pending':''} ${showWho?'gap':''}">${showWho?`<div class="who">${esc(who)}</div>`:''}${esc(txt)}${txt!==m.body?`<div class="o" dir="auto">${esc(m.body)}</div>`:''}<div class="meta">${mine?(m.pending?'…':(m.seen?'✓✓':'✓')):''} <span>${ftime(m.at)}</span></div></div>`}).join('');
+    return h+`<div class="m ${mine?'me':'them'} ${m.pending?'pending':''} ${showWho?'gap':''}">${showWho?`<div class="who">${esc(who)}</div>`:''}${m.att?OCF.att(m.att,{expired:'A fájl már nem érhető el'}):''}${m.att&&OCF.isDefaultBody(m.body,m.att)?'':esc(txt)+(txt!==m.body?`<div class="o" dir="auto">${esc(m.body)}</div>`:'')}<div class="meta">${mine?(m.pending?'…':(m.seen?'✓✓':'✓')):''} <span>${ftime(m.at)}</span></div></div>`}).join('');
 }
 const SEND_IC='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>';
 function vGuests(el){
@@ -286,11 +287,12 @@ function vGuests(el){
     <div class="rules">🔒 Csak itt beszéltek. Telefonszámot, e-mailt, linket vagy közösségi oldalt megosztani vagy kérni nem lehet. Minden üzenet automatikusan le van fordítva.</div>
     <div class="msgs" id="msgs">${msgsHtml(items)||'<div class="empty">Még nincs üzenet.</div>'}</div>
     <div class="qreq">${QUICK.map((x,i)=>`<button class="chip" data-q="${i}">${esc(x)}</button>`).join('')}</div>
-    <form class="compose" id="cf"><input class="in" name="msg" placeholder="Írj üzenetet magyarul…" autocomplete="off" maxlength="1500" enterkeyhint="send"><button class="send" aria-label="Küldés">${SEND_IC}</button></form></div></div></div>`;
+    <form class="compose" id="cf">${OCF.button('Fotó vagy dokumentum')}<input class="in" name="msg" placeholder="Írj üzenetet magyarul…" autocomplete="off" maxlength="1500" enterkeyhint="send"><button class="send" aria-label="Küldés">${SEND_IC}</button></form></div></div></div>`;
   const box=$('msgs');if(box)box.scrollTop=box.scrollHeight;
   el.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{cur=b.dataset.cs;render()});
   el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>sendMsg(s,QUICK[+b.dataset.q]));
   $('cf').addEventListener('submit',e=>{e.preventDefault();const i=e.target.msg,txt=i.value.trim();if(!txt)return;i.value='';i.focus();sendMsg(s,txt)});
+  bindFile(s);
   bindIssues(el);bindReqs(el);bindHo(el,s);
   if(unread(s.id)||openIss(s.id).some(i=>!i.seen&&i.key!=='emergency')||openReq(s.id).some(r=>!r.seen)){rpc('apt_host_seen',{p_p:pid,p_k:key,p_booking:s.id}).then(()=>{for(const m of D.messages)if(m.booking_id===s.id)m.read=true;for(const i of D.issues)if(i.booking_id===s.id&&i.key!=='emergency')i.seen=i.seen||new Date().toISOString();for(const r of D.requests||[])if(r.booking_id===s.id)r.seen=r.seen||new Date().toISOString()}).catch(()=>{})}
 }
@@ -316,6 +318,17 @@ function bindHo(el,s){
   el.querySelectorAll('[data-hdel]').forEach(b=>b.onclick=async()=>{if(!confirm('Törlöd ezt a fotót?'))return;try{const r=await fx({action:'delete',p:pid,k:key,booking:s.id,stage:b.dataset.hst,path:b.dataset.hdel});const i=HO[s.id].findIndex(x=>x.stage===b.dataset.hst);if(i>=0)HO[s.id][i]=r.handover;render()}catch(e){toast('Hiba történt, próbáld újra.',true)}});
   el.querySelectorAll('[data-hsend]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('apt_host_handover_send',{p_p:pid,p_k:key,p_booking:s.id,p_stage:b.dataset.hsend});toast('📤 Elküldve – a vendég értesítést kap.');await hoLoad(s.id)}catch(e){b.disabled=false;toast(isOffline(e)?'Nincs internet.':'Hiba történt, próbáld újra.',true)}});
   el.querySelectorAll('[data-big]').forEach(im=>im.onclick=()=>modal('📸',`<img src="${esc(im.dataset.big)}" alt="" style="width:100%;border-radius:12px">`));
+}
+/* photos and documents in the chat */
+function bindFile(s){
+  OCF.init({role:'apt_host',creds:{p:pid,k:key},sb:OC.sb});OCF.hydrate($('msgs'));
+  const b=document.querySelector('#cf [data-ocf-pick]');if(!b)return;
+  b.onclick=()=>{const i=$('cf').msg,cap=i.value.trim();
+    OCF.pick({target:s?{channel:'main',booking:s.id}:{channel:'host_admin'},caption:cap,lang:'hu',translate:t=>translateAll(t,'hu',s?[s.lang,'en','he']:['he','en']),
+      onStart:()=>{b.disabled=true;toast('📤 Küldés…')},
+      onDone:()=>{b.disabled=false;i.value='';toast('✓ Elküldve');load()},
+      onBlocked:()=>{b.disabled=false;toast('Nem ment el: a szövegben telefonszám, e-mail vagy link van.',true)},
+      onError:e=>{b.disabled=false;toast(e==='size'?'A PDF legfeljebb 5 MB lehet.':isOffline(e)?'Nincs internet – nem ment el.':'Nem sikerült elküldeni, próbáld újra.',true)}})};
 }
 async function sendMsg(s,txt){
   const tmp={kind:'m',booking_id:s?s.id:null,channel:s?'main':'host_admin',sender:'host',body:txt,lang:'hu',at:new Date().toISOString(),pending:true};
@@ -345,9 +358,10 @@ function vAviel(el){
   const items=(D.messages||[]).filter(m=>m.channel==='host_admin').map(m=>({...m,kind:'m'})).concat(pending.filter(p=>p.channel==='host_admin'));items.sort((a,b)=>a.at<b.at?-1:1);
   el.innerHTML=`<div class="card" style="max-width:720px"><h2>Aviel – Ozora Camp</h2><p class="small muted" style="margin:0 0 8px">Privát üzenetek Aviellel. A vendégek ezt nem látják.</p>
     <div class="msgs" id="msgs">${msgsHtml(items)||'<div class="empty">Még nincs üzenet.</div>'}</div>
-    <form class="compose" id="cf"><input class="in" name="msg" placeholder="Írj Avielnek…" autocomplete="off" maxlength="1500" enterkeyhint="send"><button class="send" aria-label="Küldés">${SEND_IC}</button></form></div>`;
+    <form class="compose" id="cf">${OCF.button('Fotó vagy dokumentum')}<input class="in" name="msg" placeholder="Írj Avielnek…" autocomplete="off" maxlength="1500" enterkeyhint="send"><button class="send" aria-label="Küldés">${SEND_IC}</button></form></div>`;
   const box=$('msgs');if(box)box.scrollTop=box.scrollHeight;
   $('cf').addEventListener('submit',e=>{e.preventDefault();const i=e.target.msg,txt=i.value.trim();if(!txt)return;i.value='';sendMsg(null,txt)});
+  bindFile(null);
   if(unread(null))rpc('apt_host_seen',{p_p:pid,p_k:key,p_booking:null}).then(()=>{for(const m of D.messages)if(m.channel==='host_admin')m.read=true}).catch(()=>{});
 }
 

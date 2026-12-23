@@ -41,6 +41,7 @@ html,body{overflow-x:hidden;overflow-x:clip}.brand{min-width:0;overflow:hidden;t
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../assets/js/rooms-common.js?v=1796920000"></script>
+<script src="../assets/js/chat-files.js?v=1798020000"></script>
 <script>
 /* Ozora Camp apartments – Aviel's page: every conversation, issues, blocked attempts, owners' links, entry instructions. */
 const {sb,esc,translateAll}=OC;
@@ -161,10 +162,18 @@ function msgsHtml(list,viewer){
     const who=m.sender==='guest'?(m.who||'אורח'):m.sender==='host'?'בעל הבית · '+(m.hostName||''):'';
     const showWho=!mine&&m.sender!==lastWho;lastWho=m.sender;
     const tick=mine?(m.pending?'…':((m.channel==='host_admin'?m.seen_host_at:m.channel==='guest_admin'?m.seen_guest_at:(m.seen_guest_at&&m.seen_host_at))?'✓✓':'✓')):'';
-    return h+`<div class="m ${mine?'me':'them'} ${m.sender==='host'&&viewer==='main'?'adm':''} ${m.pending?'pending':''} ${showWho?'gap':''}">${showWho?`<div class="who">${esc(who)}</div>`:''}${esc(txt)}${txt!==m.body?`<div class="o" dir="auto">${esc(m.body)}</div>`:''}<div class="meta">${tick} <span>${ftime(m.created_at)}</span></div></div>`}).join('');
+    return h+`<div class="m ${mine?'me':'them'} ${m.sender==='host'&&viewer==='main'?'adm':''} ${m.pending?'pending':''} ${showWho?'gap':''}">${showWho?`<div class="who">${esc(who)}</div>`:''}${m.att?OCF.att(m.att,{expired:'הקובץ כבר לא זמין'}):''}${m.att&&OCF.isDefaultBody(m.body,m.att)?'':esc(txt)+(txt!==m.body?`<div class="o" dir="auto">${esc(m.body)}</div>`:'')}<div class="meta">${tick} <span>${ftime(m.created_at)}</span></div></div>`}).join('');
 }
 const SEND_IC='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>';
 async function markSeen(f){const ids=D.messages.filter(m=>m.sender!=='admin'&&!m.seen_admin_at&&f(m)).map(m=>m.id);if(!ids.length)return;const now=new Date().toISOString();for(const m of D.messages)if(ids.includes(m.id))m.seen_admin_at=now;await sb.from('apt_messages').update({seen_admin_at:now}).in('id',ids)}
+function bindFileA(target,langs){
+  OCF.init({role:'apt_admin',creds:{},sb});OCF.hydrate($('msgs'));
+  const fb=document.querySelector('#cf [data-ocf-pick]');if(!fb)return;
+  fb.onclick=()=>{const i=$('cf').msg,cap=i.value.trim();
+    OCF.pick({target,caption:cap,lang:'he',translate:x=>translateAll(x,'he',langs),
+      onStart:()=>{fb.disabled=true;toast('📤 שולח…')},onDone:()=>{fb.disabled=false;i.value='';toast('✓ נשלח');load()},
+      onBlocked:()=>{fb.disabled=false;toast('נחסם',true)},onError:x=>{fb.disabled=false;toast(x==='size'?'PDF עד 5MB':'לא נשלח',true)}})};
+}
 async function adminSend(channel,booking,provider,txt,langs){
   const tmp={kind:'m',channel,booking_id:booking,provider_id:provider,sender:'admin',body:txt,lang:'he',created_at:new Date().toISOString(),pending:true};
   pending.push(tmp);render();
@@ -197,12 +206,13 @@ function vChats(el){
       <div class="ctabs"><button data-ch="main" ${ch==='main'?'aria-current="page"':''}>אורח ↔ ${esc(hn||'בעל הבית')}</button><button data-ch="guest_admin" ${ch==='guest_admin'?'aria-current="page"':''}>פרטי עם האורח${unreadAdmin(m=>m.booking_id===b.id&&m.channel==='guest_admin')?' •':''}</button><button data-copy="${esc(gl)}">🔗 קישור האורח</button></div>
       <p class="small muted" style="margin:0 0 6px">${ch==='main'?'מה שתכתוב כאן יגיע לשניהם, כל אחד בשפה שלו, בשם Ozora Camp.':'רק האורח רואה. בעל הבית לא רואה.'}</p>
       <div class="msgs" id="msgs">${msgsHtml(items,ch)||'<div class="empty">עוד אין הודעות.</div>'}</div>
-      <form class="compose" id="cf"><input class="in" name="msg" placeholder="${ch==='main'?'הודעה לאורח ולבעל הבית…':'הודעה פרטית לאורח…'}" autocomplete="off" maxlength="1500" enterkeyhint="send"><button class="send" aria-label="שליחה">${SEND_IC}</button></form></div></div></div>`;
+      <form class="compose" id="cf">${OCF.button('תמונה או מסמך')}<input class="in" name="msg" placeholder="${ch==='main'?'הודעה לאורח ולבעל הבית…':'הודעה פרטית לאורח…'}" autocomplete="off" maxlength="1500" enterkeyhint="send"><button class="send" aria-label="שליחה">${SEND_IC}</button></form></div></div></div>`;
   const box=$('msgs');if(box)box.scrollTop=box.scrollHeight;
   el.querySelectorAll('[data-cs]').forEach(x=>x.onclick=()=>{cur=x.dataset.cs;render()});
   el.querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>{ch=x.dataset.ch;render()});
   el.querySelectorAll('[data-copy]').forEach(x=>x.onclick=async()=>{try{await navigator.clipboard.writeText(x.dataset.copy);toast('הקישור הועתק')}catch(e){}});
   $('cf').addEventListener('submit',e=>{e.preventDefault();const i=e.target.msg,txt=i.value.trim();if(!txt)return;i.value='';adminSend(ch,b.id,pid,txt,ch==='main'?['hu',b.lang,'en']:[b.lang,'en'])});
+  bindFileA({channel:ch,booking:b.id,provider:pid},ch==='main'?['hu',b.lang,'en']:[b.lang,'en']);
   bindIssues(el);
   if(ch==='guest_admin')markSeen(m=>m.booking_id===b.id&&m.channel==='guest_admin');
 }
@@ -251,7 +261,7 @@ function vHosts(el){
       <div class="chips"><button class="chip" data-new="owner">➕ קישור לבעלים</button><button class="chip" data-new="rep">➕ קישור לנציג</button></div></div>
     <div class="card"><h2>צ׳אט פרטי עם ${esc(p.name)}</h2><p class="small muted" style="margin:0 0 6px">האורחים לא רואים. מגיע אליו בהונגרית עם התראה.</p>
       <div class="msgs" id="msgs">${msgsHtml(items,'host_admin')||'<div class="empty">עוד אין הודעות.</div>'}</div>
-      <form class="compose" id="cf"><input class="in" name="msg" placeholder="הודעה ל${esc(p.name)}…" autocomplete="off" maxlength="1500" enterkeyhint="send"><button class="send" aria-label="שליחה">${SEND_IC}</button></form></div></div></div>`;
+      <form class="compose" id="cf">${OCF.button('תמונה או מסמך')}<input class="in" name="msg" placeholder="הודעה ל${esc(p.name)}…" autocomplete="off" maxlength="1500" enterkeyhint="send"><button class="send" aria-label="שליחה">${SEND_IC}</button></form></div></div></div>`;
   const box=$('msgs');if(box)box.scrollTop=box.scrollHeight;
   el.querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{curHost=x.dataset.h;render()});
   el.querySelectorAll('[data-copy]').forEach(x=>x.onclick=async()=>{try{await navigator.clipboard.writeText(x.dataset.copy);toast('הקישור הועתק')}catch(e){}});
@@ -259,6 +269,7 @@ function vHosts(el){
   el.querySelectorAll('[data-rev]').forEach(x=>x.onclick=()=>modal('לבטל את הקישור?',`<p>מי שמשתמש בקישור הזה לא יוכל להיכנס יותר.</p><div class="two"><button class="btn b-ghost" data-close>ביטול</button><button class="btn b-red" id="ok">לבטל את הקישור</button></div>`,ov=>{ov.querySelector('#ok').onclick=async()=>{await sb.from('apt_host_access').update({revoked:true}).eq('token',x.dataset.rev);closeModal();load()}}));
   $('setPin').onclick=()=>{modal('קוד כניסה ל'+p.name,`<p class="small muted" style="margin:0 0 8px">כתוב את הקוד שאתה רוצה: 4 עד 20 אותיות באנגלית או ספרות. לא משנה אותיות גדולות או קטנות.</p><input class="in" id="pinIn" maxlength="20" dir="ltr" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="למשל vidak2027" style="font-size:22px;text-align:center;letter-spacing:2px"><p class="small muted">תמסור לו את הקוד ואת הכתובת ${esc(SITE)}host.html. הוא נכנס עם הטלפון שלו והקוד. אחרי השמירה הקוד לא יוצג שוב.</p><div class="two"><button class="btn b-ghost" data-close>ביטול</button><button class="btn b-sage" id="ok">שמירה</button></div>`,ov=>{const inp=ov.querySelector('#pinIn');inp.focus();ov.querySelector('#ok').onclick=async()=>{const pin=inp.value.trim();if(!/^[A-Za-z0-9]{4,20}$/.test(pin))return toast('הקוד צריך 4–20 אותיות באנגלית או ספרות, בלי רווחים',true);const {error}=await sb.rpc('apt_admin_set_pin',{p_provider:p.id,p_pin:pin});if(error)return toast('לא נשמר',true);closeModal();toast('הקוד נשמר ✓');load()}})};
   $('cf').addEventListener('submit',e=>{e.preventDefault();const i=e.target.msg,txt=i.value.trim();if(!txt)return;i.value='';adminSend('host_admin',null,p.id,txt,['hu'])});
+  bindFileA({channel:'host_admin',provider:p.id},['hu']);
   markSeen(m=>m.provider_id===p.id&&m.channel==='host_admin');
 }
 function vBlocked(el){

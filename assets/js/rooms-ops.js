@@ -489,10 +489,10 @@
       const who = m.sender === 'guest' ? ((guestById(m.guest_id) || {}).name || '') : m.sender === 'staff' ? t('staffName') : t('adminName');
       const wk = m.sender + '|' + (m.guest_id || ''); const showWho = !mine && wk !== lastWho; lastWho = wk;
       const tick = m.sender !== 'guest' ? (m.pending ? CLOCK : (m.read_at ? TICK2 : TICK1)) : '';
-      return h + `<div class="m ${mine ? 'me' : 'them'} ${m.pending ? 'pending' : ''} ${showWho ? 'gap' : ''}">${showWho ? `<div class="who">${esc(who)}</div>` : ''}${esc(shown)}${shown !== m.body ? `<div class="o">${esc(t('origNote'))} (${esc(m.lang)}): ${esc(m.body)}</div>` : ''}${ADMIN && m.sender === 'guest' && m.tr && m.tr.hu ? `<div class="o">🇭🇺 ${esc(m.tr.hu)}</div>` : ''}<div class="meta">${tick}<span>${fTime(m.created_at)}</span></div></div>`;
+      return h + `<div class="m ${mine ? 'me' : 'them'} ${m.pending ? 'pending' : ''} ${showWho ? 'gap' : ''}">${showWho ? `<div class="who">${esc(who)}</div>` : ''}${m.att && window.OCF ? OCF.att(m.att, { expired: LG === 'he' ? 'הקובץ כבר לא זמין' : 'A fájl már nem érhető el' }) : ''}${m.att && window.OCF && OCF.isDefaultBody(m.body, m.att) ? '' : esc(shown) + (shown !== m.body ? `<div class="o">${esc(t('origNote'))} (${esc(m.lang)}): ${esc(m.body)}</div>` : '')}${ADMIN && m.sender === 'guest' && m.tr && m.tr.hu ? `<div class="o">🇭🇺 ${esc(m.tr.hu)}</div>` : ''}<div class="meta">${tick}<span>${fTime(m.created_at)}</span></div></div>`;
     }).join('')}</div>
       <div class="qreq">${t('quick').map((q, i) => `<button class="chip" data-q="${i}">${esc(q)}</button>`).join('')}</div>
-      <form class="compose" id="cf"><input class="in" name="msg" placeholder="${esc(t('chatPh'))}" autocomplete="off" maxlength="2000" enterkeyhint="send"><button class="send" aria-label="${esc(t('send'))}">${SEND_IC}</button></form></div>` : `<div class="card empty">${esc(t('noOrders'))}</div>`;
+      <form class="compose" id="cf">${window.OCF ? OCF.button(LG === 'he' ? 'תמונה או מסמך' : 'Fotó vagy dokumentum') : ''}<input class="in" name="msg" placeholder="${esc(t('chatPh'))}" autocomplete="off" maxlength="2000" enterkeyhint="send"><button class="send" aria-label="${esc(t('send'))}">${SEND_IC}</button></form></div>` : `<div class="card empty">${esc(t('noOrders'))}</div>`;
     el.innerHTML = `<div class="chatgrid"><div class="card chatlist">${list || `<div class="empty">—</div>`}</div>${thread}</div>`;
     el.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => { chatStay = b.dataset.cs; document.querySelector('.msgs')?.remove(); render(); });
     const sendMsg = async txt => {
@@ -507,6 +507,14 @@
       await load(); return true;
     };
     el.querySelectorAll('[data-q]').forEach(b => b.onclick = () => sendMsg(t('quick')[+b.dataset.q]));
+    if (window.OCF && s) {
+      OCF.init({ role: 'room_staff', creds: {}, sb }); OCF.hydrate($('msgs'));
+      const fb = document.querySelector('#cf [data-ocf-pick]');
+      if (fb) fb.onclick = () => { const inp = $('cf').msg, cap = inp.value.trim(); const langs = D.guests.filter(g => g.stay_id === s.id && !g.removed).map(g => g.lang); langs.push(ADMIN ? 'hu' : 'he', 'en');
+        OCF.pick({ target: { stay: s.id }, caption: cap, lang: LG, translate: x => translateAll(x, LG, langs),
+          onStart: () => { fb.disabled = true; toast(LG === 'he' ? '📤 שולח…' : '📤 Küldés…'); }, onDone: async () => { fb.disabled = false; inp.value = ''; await load(); },
+          onBlocked: () => { fb.disabled = false; toast(t('err'), true); }, onError: x => { fb.disabled = false; toast(x === 'size' ? 'PDF ≤ 5 MB' : t('err'), true); } }); };
+    }
     const cf = $('cf'); if (cf) cf.addEventListener('submit', async e => { e.preventDefault(); const txt = cf.msg.value; cf.msg.value = ''; cf.msg.focus(); const ok = await sendMsg(txt); if (ok === false && $('cf') && !$('cf').msg.value) $('cf').msg.value = txt; });
   }
   function billDetail(lines) {
@@ -576,11 +584,12 @@
     const rows = D.camp.slice().reverse().map(c => {
       const tx = (c.tr && c.tr[LG]) || c.body, hl = c.helpers || [];
       return `<div class="card" style="margin-bottom:8px;${c.sos ? 'border:2px solid var(--bad);' : ''}"><div class="small muted">${c.sos ? '🆘 ' : ''}${esc(c.name)} · ${esc(unitName(c.unit_id))} · ${fWhen(c.created_at)}</div>
-        <div style="margin:4px 0">${esc(tx)}</div>${tx !== c.body ? `<div class="small muted">${esc(c.body)}</div>` : ''}
+        ${c.att && window.OCF ? OCF.att(c.att, { expired: H ? 'הקובץ כבר לא זמין' : 'A fájl már nem érhető el' }) : ''}${c.att && window.OCF && OCF.isDefaultBody(c.body, c.att) ? '' : `<div style="margin:4px 0">${esc(tx)}</div>${tx !== c.body ? `<div class="small muted">${esc(c.body)}</div>` : ''}`}
         ${hl.length ? `<div class="small">🤝 ${esc(hl.map(x => x.name).join(', '))}</div>` : ''}
         <button class="btn b-ghost b-sm" data-crm="${c.id}" style="margin-top:6px">🗑 ${H ? 'הסר' : 'Törlés'}</button></div>`;
     }).join('');
     el.innerHTML = `<p class="small muted">${H ? 'צ׳אט פתוח בין האורחים. ההודעות נמחקות אחרי שבוע. רק „נתקעתי” שולח התראה.' : 'A vendégek közös chatje. Az üzenetek egy hét után törlődnek. Csak a „Elakadtam” küld értesítést.'}</p>${rows || `<div class="empty">${H ? 'אין הודעות' : 'Nincs üzenet'}</div>`}`;
+    if (window.OCF) { OCF.init({ role: 'room_staff', creds: {}, sb }); OCF.hydrate(el); }
     el.querySelectorAll('[data-crm]').forEach(b => b.onclick = async () => { b.disabled = true; try { await upd('community_messages', b.dataset.crm, { removed: true }); D.camp = D.camp.filter(x => x.id !== b.dataset.crm); render(); } catch (e) { b.disabled = false; } });
   }
   function itemModal(m) {
