@@ -378,6 +378,7 @@ label.fl small{font-weight:400;color:var(--muted)}
       <label class="fl"><span data-t="fPass"></span><input class="in" name="d2passport" maxlength="40" dir="ltr"></label>
       <label class="fl"><span data-t="fLic"></span><input class="in" name="d2licence" maxlength="40" dir="ltr"></label>
     </div>
+    <div id="docs"></div>
     <label class="chk"><input type="checkbox" name="age" required><span data-t="cAge"></span></label>
     <label class="chk"><input type="checkbox" name="agree" required><span data-t="cAgree"></span></label>
     <label class="chk"><input type="checkbox" name="agree2" required><span data-t="cAgree2"></span></label>
@@ -401,6 +402,7 @@ label.fl small{font-weight:400;color:var(--muted)}
 </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/rv-docs.js"></script>
 <script>
 const SUPABASE_URL='https://agihjbqthsdcnandfxmm.supabase.co';
 const SUPABASE_KEY='sb_publishable_ACfHU3z5UXEioXVqwsK4DQ_XGJyfDTx';
@@ -415,7 +417,7 @@ camp:'המתחם של Ozora Camp (סימונטורניה)',bud:'בודפשט',ai
 rent:'שכירות',fee:'דמי הזמנה',clean:'ניקיון',gas:'גז ושירותים',deliv:'איסוף והחזרה',tot:'סה״כ',now:'לתשלום עכשיו ל־Ozora Camp (אחרי החתימה)',later:'באיסוף, ישירות לבעל הקרוואן',dep:'פיקדון באיסוף לבעל הקרוואן (חוזר)',
 signT:'פרטים וחתימה',fName:'שם מלא (נהג ראשי)',fPass:'מספר דרכון',fLic:'מספר רישיון נהיגה',fPhone:'טלפון',fEmail:'מייל',fD2:'נהג נוסף (לא חובה)',fD2h:'שם מלא, דרכון ורישיון',
 cAge:'כל הנהגים בני 25 ומעלה, עם לפחות 5 שנות נהיגה.',cAgree:'קראתי את הסכם א׳ (השכרה מול בעל הקרוואן), הבנתי אותו ואני מסכים/ה לכל סעיפיו.',cAgree2:'קראתי את הסכם ב׳ (תיווך מול Ozora Camp), כולל ויתור על תביעות ותקרת אחריות, ואני מסכים/ה לכל סעיפיו.',fSig:'חתימה על הסכם א׳ (השכרה מול בעל הקרוואן)',fSig2:'חתימה על הסכם ב׳ (תיווך מול Ozora Camp)',sigHint:'חתמו עם האצבע או העכבר',sigClear:'ניקוי',signBtn:'שליחת החתימות',
-errFill:'נא למלא שם, דרכון, רישיון וטלפון, לסמן את כל התיבות ולחתום פעמיים.',busyNow:'מצטערים, הקרוואן כבר נסגר בתאריכים האלה על ידי לקוח אחר. כתבו לנו בוואטסאפ ונמצא פתרון.',notReady:'ההזמנה עדיין בבדיקה אצלנו. נשלח לך מייל ברגע שאפשר לחתום.',errSave:'החתימה לא נשמרה. נסו שוב או כתבו לנו בוואטסאפ.',
+errFill:'נא למלא שם, דרכון, רישיון וטלפון, לסמן את כל התיבות ולחתום פעמיים.',errDocs:'צריך להעלות את צילומי המסמכים: רישיון נהיגה משני הצדדים ועמוד התמונה בדרכון – לכל נהג.',errDocsBusy:'רגע, הצילומים עוד עולים.',busyNow:'מצטערים, הקרוואן כבר נסגר בתאריכים האלה על ידי לקוח אחר. כתבו לנו בוואטסאפ ונמצא פתרון.',notReady:'ההזמנה עדיין בבדיקה אצלנו. נשלח לך מייל ברגע שאפשר לחתום.',errSave:'החתימה לא נשמרה. נסו שוב או כתבו לנו בוואטסאפ.',
 doneT:'החוזה נחתם ✅',doneP:'שלחו לנו הודעה, ונשלח לכם את פרטי התשלום. הקרוואן משוריין רק אחרי שהתשלום מתקבל.',doneWa:'שליחת הודעה בוואטסאפ',waMsg:'היי, חתמתי על חוזה הקרוואן. הזמנה מס׳ {r}. אשמח לפרטי התשלום.'},
 en:{invalid:'This contract link is not valid. Please ask us for a new link on WhatsApp.',title:'Motorhome rental contract',ref:'Booking no.',bookT:'Booking details',priceT:'Price and payment',
 rv:'Motorhome',big:'Large motorhome (up to 6 people)',small:'Compact motorhome – Citroën Jumper (up to 3 people)',pick:'Pickup',flight:'Flight',ret:'Return',days:'days',daysL:'Days',ppl:'People',renter:'Booked by',
@@ -423,7 +425,7 @@ camp:'Ozora Camp site (Simontornya)',bud:'Budapest',air:'Budapest Airport',
 rent:'Rental',fee:'Booking fee',clean:'Cleaning',gas:'Gas & toilet service',deliv:'Pickup & return',tot:'Total',now:'Pay now to Ozora Camp (after signing)',later:'At pickup, directly to the owner',dep:'Deposit at pickup to the owner (refundable)',
 signT:'Details and signature',fName:'Full name (main driver)',fPass:'Passport number',fLic:'Driving licence number',fPhone:'Phone',fEmail:'Email',fD2:'Second driver (optional)',fD2h:'Full name, passport and licence',
 cAge:'All drivers are 25 or older, with at least 5 years of driving.',cAgree:'I have read Agreement A (rental with the owner), understand it and accept all its terms.',cAgree2:'I have read Agreement B (agency with Ozora Camp), including the waiver of claims and limit of liability, and accept all its terms.',fSig:'Signature for Agreement A (rental with the owner)',fSig2:'Signature for Agreement B (agency with Ozora Camp)',sigHint:'Sign with your finger or mouse',sigClear:'Clear',signBtn:'Submit signatures',
-errFill:'Please fill in name, passport, licence and phone, tick all boxes and sign twice.',busyNow:'Sorry, the motorhome was already booked for these dates by another customer. Message us on WhatsApp and we will find a solution.',notReady:'Your booking is still being checked. We will email you as soon as you can sign.',errSave:'The signature was not saved. Try again or message us on WhatsApp.',
+errFill:'Please fill in name, passport, licence and phone, tick all boxes and sign twice.',errDocs:'Please upload the document photos: driving licence front and back and passport photo page – for each driver.',errDocsBusy:'Please wait until the photos finish uploading.',busyNow:'Sorry, the motorhome was already booked for these dates by another customer. Message us on WhatsApp and we will find a solution.',notReady:'Your booking is still being checked. We will email you as soon as you can sign.',errSave:'The signature was not saved. Try again or message us on WhatsApp.',
 doneT:'Contract signed ✅',doneP:'Send us a message and we will send you the payment details. The motorhome is reserved only once payment is received.',doneWa:'Message us on WhatsApp',waMsg:'Hi, I signed the motorhome contract. Booking no. {r}. Please send the payment details.'}};
 let L='he';const t=(k,v)=>{let s=(T[L][k]??k);if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -450,7 +452,7 @@ function render(){
  document.getElementById('priceTbl').innerHTML=`<tr><td>${t('rent')} · ${days} ${t('days')}</td><td>${eur(P.rent)}</td></tr>${pr.clean?`<tr><td>${t('clean')}</td><td>${eur(pr.clean)}</td></tr>`:''}${pr.gas?`<tr><td>${t('gas')}</td><td>${eur(pr.gas)}</td></tr>`:''}${pr.legs?`<tr><td>${t('deliv')}</td><td>${eur(P.del)}</td></tr>`:''}${pr.fee?`<tr><td>${t('fee')}</td><td>${eur(pr.fee)}</td></tr>`:''}<tr class="sum"><td>${t('tot')}</td><td>${eur(P.tot)}</td></tr><tr class="hl"><td>${t('now')}</td><td>${eur(P.now)}</td></tr>${P.later?`<tr class="hl"><td>${t('later')}</td><td>${eur(P.later)}</td></tr>`:''}${pr.deposit?`<tr><td>${t('dep')}</td><td>${eur(pr.deposit)}</td></tr>`:''}`;
  document.getElementById('doneWa').href=`https://wa.me/${PHONE}?text=`+encodeURIComponent(t('waMsg',{r:B.ref}));
 }
-document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{L=b.dataset.l;try{localStorage.setItem('lang',L)}catch(e){}render()}));
+document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{L=b.dataset.l;try{localStorage.setItem('lang',L)}catch(e){}render();DOCS&&DOCS.setLang(L)}));
 try{L=localStorage.getItem('lang')||(/^he/.test(navigator.language)?'he':'en')}catch(e){}if(L!=='en')L='he';
 async function init(){
  try{if(/^[a-z0-9-]{1,40}$/.test(B.type||'')){const r=await fetch(SUPABASE_URL+'/rest/v1/rentals?select=slug,capacity,name_he,name_en,owner_name,price,terms_he,terms_en&slug=eq.'+encodeURIComponent(B.type),{headers:{apikey:SUPABASE_KEY},signal:AbortSignal.timeout?AbortSignal.timeout(5000):undefined});if(r.ok){const a=await r.json();if(a&&a[0])U=a[0]}}}catch(e){}
@@ -459,8 +461,10 @@ async function init(){
   if(P.now==null)valid=false}
  if(!valid){document.getElementById('all').hidden=true;document.getElementById('invalid').hidden=false}
  else if(B.name)document.querySelector('[name=name]').value=B.name;
- render();if(valid){S1.size();S2.size()}
+ render();if(valid){S1.size();S2.size();const dEl=document.getElementById('docs');if(dEl&&window.RVDocs){DOCS=RVDocs.mount(dEl,{ref:B.ref,lang:L,d2:false});DOCS.refresh()}}
 }
+let DOCS=null;
+document.querySelector('[name=d2name]').addEventListener('input',e=>{DOCS&&DOCS.setD2(!!e.target.value.trim())});
 /* signature pads */
 function pad(id,clr){const cv=document.getElementById(id),ctx=cv.getContext('2d');const o={cv,drawn:false};let down=false,last=null;
  o.size=()=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;const img=o.drawn?cv.toDataURL():null;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);ctx.lineWidth=2.2;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#1d2a25';if(img){const i=new Image();i.onload=()=>ctx.drawImage(i,0,0,r.width,r.height);i.src=img}};
@@ -475,6 +479,8 @@ window.addEventListener('resize',()=>{if(valid){S1.size();S2.size()}});
 init();
 document.getElementById('sf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target.elements,err=document.getElementById('err');err.textContent='';
  if(!f.name.value.trim()||!f.passport.value.trim()||!f.licence.value.trim()||!f.phone.value.trim()||!f.age.checked||!f.agree.checked||!f.agree2.checked||!S1.drawn||!S2.drawn){err.textContent=t('errFill');return}
+ if(DOCS&&DOCS.busy()){err.textContent=t('errDocsBusy');return}
+ if(!DOCS||DOCS.missing(!!f.d2name.value.trim()).length){err.textContent=t('errDocs');document.getElementById('docs').scrollIntoView({behavior:'smooth',block:'center'});return}
  const btn=document.getElementById('signBtn');btn.disabled=true;
  const data={booking:B,days,price:P,unit:{slug:U.slug,owner_name:U.owner_name,price:U.price,terms_he:U.terms_he||null,terms_en:U.terms_en||null},lang:L,terms_url:location.origin+location.pathname,agreements:['A-rental-v2','B-agency-v2'],agent:'Aviel Abulafia 200893360'};
  try{
