@@ -73,7 +73,8 @@ canvas{width:100%;height:170px;border:1px dashed #9AA8A0;border-radius:12px;back
 <h2>5. Payments</h2>
 <ul>
 <li>The guest pays the full price of the booking to the agent in advance.</li>
-<li>The agent transfers the <b>owner price</b> of the booking to the owner's bank account after the guest's payment is received, and no later than <b>7 days</b> before pickup / check-in. Bank transfer fees are paid by the agent.</li>
+<li data-pay="new">The agent transfers the <b>owner price</b> of the booking to the owner's bank account after the guest's payment is received: an advance and the balance, in the amounts and on the dates agreed in writing (including email) between the agent and the owner. If nothing else was agreed, the full owner price is transferred no later than <b>7 days</b> before pickup / check-in. Bank transfer fees are paid by the agent.</li>
+<li data-pay="old" hidden>The agent transfers the <b>owner price</b> of the booking to the owner's bank account after the guest's payment is received, and no later than <b>7 days</b> before pickup / check-in. Bank transfer fees are paid by the agent.</li>
 <li>At pickup / check-in the owner collects from the guest only the deposit (if any), in cash. The owner holds the deposit and is solely responsible for returning it.</li>
 <li>The owner must not ask the guest for any extra payment that is not in the guest's rental agreement.</li>
 </ul>
@@ -82,7 +83,8 @@ canvas{width:100%;height:170px;border:1px dashed #9AA8A0;border-radius:12px;back
 <li>Guest cancellations are handled by the agent according to the agent's terms with the guest.</li>
 <li>Cancellation more than 30 days before pickup / check-in: the owner receives nothing.</li>
 <li>Cancellation less than 30 days before pickup / check-in: the agent pays the owner <b>25% of the owner price for that booking</b> as compensation, within 14 days. If the dates are rented again, the owner receives nothing for the cancellation.</li>
-<li>If the agent has already transferred the owner price, the owner returns it to the agent within <b>7 days</b> after the cancellation, keeping only the compensation above (if due).</li>
+<li data-pay="new">If the agent has already transferred the owner price or part of it, the owner returns it to the agent within <b>7 days</b> after the cancellation, keeping only the compensation above (if due).</li>
+<li data-pay="old" hidden>If the agent has already transferred the owner price, the owner returns it to the agent within <b>7 days</b> after the cancellation, keeping only the compensation above (if due).</li>
 </ul>
 <h2>7. Obligations of the owner</h2>
 <ul>
@@ -150,7 +152,8 @@ canvas{width:100%;height:170px;border:1px dashed #9AA8A0;border-radius:12px;back
 <h2>5. Fizetés</h2>
 <ul>
 <li>A vendég a foglalás teljes árát előre a közvetítőnek fizeti.</li>
-<li>A közvetítő a foglalás <b>tulajdonosi árát</b> a vendég befizetése után, legkésőbb az átvétel / érkezés előtt <b>7 nappal</b> átutalja a tulajdonos bankszámlájára. Az átutalás díját a közvetítő fizeti.</li>
+<li data-pay="new">A közvetítő a foglalás <b>tulajdonosi árát</b> a vendég befizetése után utalja át a tulajdonos bankszámlájára: előleget és fennmaradó összeget, a közvetítő és a tulajdonos között írásban (e-mailben is) megállapodott összegben és időpontban. Eltérő megállapodás hiányában a teljes tulajdonosi árat legkésőbb az átvétel / érkezés előtt <b>7 nappal</b> utalja át. Az átutalás díját a közvetítő fizeti.</li>
+<li data-pay="old" hidden>A közvetítő a foglalás <b>tulajdonosi árát</b> a vendég befizetése után, legkésőbb az átvétel / érkezés előtt <b>7 nappal</b> átutalja a tulajdonos bankszámlájára. Az átutalás díját a közvetítő fizeti.</li>
 <li>Átvételkor / érkezéskor a tulajdonos a vendégtől csak a kauciót (ha van) szedi be, készpénzben. A kauciót a tulajdonos kezeli, és kizárólag ő felel annak visszafizetéséért.</li>
 <li>A tulajdonos nem kérhet a vendégtől olyan további fizetést, amely nem szerepel a vendég bérleti szerződésében.</li>
 </ul>
@@ -159,7 +162,8 @@ canvas{width:100%;height:170px;border:1px dashed #9AA8A0;border-radius:12px;back
 <li>A vendég lemondásait a közvetítő kezeli, a vendéggel kötött feltételei szerint.</li>
 <li>Az átvétel / érkezés előtt több mint 30 nappal történő lemondás esetén a tulajdonos nem kap semmit.</li>
 <li>Az átvétel / érkezés előtt kevesebb mint 30 nappal történő lemondás esetén a közvetítő az adott foglalás tulajdonosi árának <b>25%-át</b> fizeti meg a tulajdonosnak kártérítésként, 14 napon belül. Ha a napokat újra kiadják, a tulajdonos a lemondásért nem kap semmit.</li>
-<li>Ha a közvetítő a tulajdonosi árat már átutalta, a tulajdonos a lemondást követő <b>7 napon belül</b> visszautalja azt a közvetítőnek, és csak a fenti kártérítést (ha jár) tartja meg.</li>
+<li data-pay="new">Ha a közvetítő a tulajdonosi árat vagy annak egy részét már átutalta, a tulajdonos a lemondást követő <b>7 napon belül</b> visszautalja azt a közvetítőnek, és csak a fenti kártérítést (ha jár) tartja meg.</li>
+<li data-pay="old" hidden>Ha a közvetítő a tulajdonosi árat már átutalta, a tulajdonos a lemondást követő <b>7 napon belül</b> visszautalja azt a közvetítőnek, és csak a fenti kártérítést (ha jár) tartja meg.</li>
 </ul>
 <h2>7. A tulajdonos kötelezettségei</h2>
 <ul>
@@ -224,7 +228,7 @@ canvas{width:100%;height:170px;border:1px dashed #9AA8A0;border-radius:12px;back
 (function(){
 const SUPABASE_URL='https://agihjbqthsdcnandfxmm.supabase.co';
 const KEY='sb_publishable_ACfHU3z5UXEioXVqwsK4DQ_XGJyfDTx';
-const VERSION='owner-agency-v2';
+const VERSION='owner-agency-v3';
 const T={
  en:{title:'Agency agreement',sub:'Between Ozora Camp (the agent) and the owner',annexT:'Annex A – Units and owner prices',signT:'Owner details and signature',fName:'Full name / company name',fAddr:'Address',fTax:'Tax number / ID number',fIban:'Bank account (IBAN) for transfers',
   cAgree:'I have read the agreement and Annex A, and I accept all their terms.',fSig:'Signature',sigHint:'Sign with your finger or mouse',sigClear:'Clear',signBtn:'Sign the agreement',
@@ -270,6 +274,7 @@ rpc('get_owner_agreement',{p_id:id,p_token:k}).then(async r=>{if(!r.ok)throw 0;D
  document.querySelectorAll('.oName').forEach(e=>e.textContent=D.name||'');document.querySelectorAll('.oAddr').forEach(e=>e.textContent=D.address||'');
  const f=$('sf').elements;f.name.value=D.name||'';f.address.value=D.address||'';f.tax.value=D.tax_id||'';f.iban.value=D.iban||'';
  $('all').hidden=false;render();
+ if(D.signed_at&&Date.parse(D.signed_at)<Date.parse('2026-12-24T09:00:00Z'))document.querySelectorAll('[data-pay]').forEach(e=>e.hidden=e.dataset.pay!=='old');
  if(D.signed_at){$('signBox').hidden=true;state()}else size();
 }).catch(()=>{render();show(t('bad'))});
 render();
